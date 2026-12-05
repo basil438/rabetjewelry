@@ -1350,9 +1350,36 @@ main.admin-main {
 }
 
 /* Responsive Stack on Mobile */
-@media (max-width: 640px) {
+@media (max-width: 600px) {
   .admin-form,
   #add-product-form {
     grid-template-columns: 1fr;
   }
+
+  .hero,
+  .hero-card,
+  .hero-content {
+    width: 100%;
+    max-width: 100%;
+    box-sizing: border-box;
+    padding-left: 16px;
+    padding-right: 16px;
+  }
+
+  .hero-features,
+  .trust-badges,
+  features-grid {
+    display: grid;
+    grid-template-columns: 1fr;
+    gap: 14px;
+    width: 100%;
+  }
+
+  .hero-features *,
+  .trust-badges *,
+  .features-grid * {
+    white-space: normal;
+    word-break: break-word;
+  }
 }
+  
