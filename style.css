@@ -1306,9 +1306,19 @@ main.admin-main {
 }
 
 /* All Customer Orders Table — Prevent Column Crowding */
-#admin-panel .table-wrap {
+#admin-panel .grid-2,
+#admin-panel .card {
+  min-width: 0;
+  max-width: 100%;
+  box-sizing: border-box;
+}
+
+#admin-panel .table-wrapper {
+  display: block;
   width: 100%;
+  max-width: 100%;
   overflow-x: auto;
+  -webkit-overflow-scrolling: touch;
   border-radius: 12px;
 }
 
