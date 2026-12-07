@@ -148,7 +148,7 @@
             snap.forEach(docSnap => {
                 const p = docSnap.data();
                 const row = document.createElement("div");
-                row.style.cssText = "display:flex; justify-content:space-between; align-items:center; padding:10px 0; border-bottom:1px solid #262b38;";
+                row.style.cssText = "inventory-item";
                 row.innerHTML = `
                     <div>
                         <strong>${p.name}</strong> (${p.code})<br>
