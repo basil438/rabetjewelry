@@ -1306,47 +1306,41 @@ main.admin-main {
 }
 
 /* All Customer Orders Table — Prevent Column Crowding */
-.orders-table-wrap {
+#admin-panel .table-wrap {
   width: 100%;
   overflow-x: auto;
   border-radius: 12px;
 }
 
-.admin-card table,
-.admin-section table {
+.admin-panel .table-wrapper table,
+.admin-panel .card table {
   width: 100%;
-  border-collapse: seperate;
-  border-spacing: 0 6px;
-  font-size: 0.86rem;
+  min-width: 760%;
+  border-collapse: collapse;
+  font-size: 0.88rem;
 }
 
-.admin-card th,
-.admin-section th {
+.admin-panel .table-wrapper th,
+.admin-panel .table-wrapper td,
+#admin-panel .card th,
+#admin-panel .card td {
   text-align: left;
-  padding: 10px 14px;
-  color: var(--accent, #e5be49);
-  font-size: 0.8rem;
-  letter-spacing: 0.03em;
+  padding: 12px 14px;
+  vertical-align: middle;
   border-bottom: 1px solid rgba(255, 255, 255, 0.22);
+}
+
+#admin-panel .table-wrapper th:nth-child(1),
+#admin-panel .table-wrapper td:nth-child(1),
+#admin-panel .table-wrapper th:nth-child(4),
+#admin-panel .table-wrapper td:nth-child(4),
+#admin-panel .table-wrapper th:nth-child(5),
+#admin-panel .table-wrapper td:nth-child(5) {
   white-space: nowrap;
 }
 
-.admin-card td,
-.admin-section td {
-  padding: 12px 14px;
-  background: rgba(225, 225, 225, 0.025);
-  vertical-align: middle;
-  border-top: 1px solid rgba(225, 225 225, 0.06);
-  border-bottom: 1px solid rgba(255, 255, 255, 0.07);
-}
-
-.admin-card td select,
-.admin-section td select {
-  padding: 7px 10px;
-  border-radius: 8px;
-  background: rgba(11, 13, 18, 0.8);
-  color: var(--text-primary, #f5f7fb);
-  border: 1px solid rgba(255, 255, 255, 0.2);
+#admin-panel .table-wrapper tbody tr:last-child td {
+  border-space: nowrap;
 }
 
 /* Responsive Stack on Mobile */
