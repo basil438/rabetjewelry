@@ -1315,7 +1315,7 @@ main.admin-main {
 .admin-panel .table-wrapper table,
 .admin-panel .card table {
   width: 100%;
-  min-width: 760%;
+  min-width: 780%;
   border-collapse: collapse;
   font-size: 0.88rem;
 }
@@ -1327,7 +1327,12 @@ main.admin-main {
   text-align: left;
   padding: 12px 14px;
   vertical-align: middle;
-  border-bottom: 1px solid rgba(255, 255, 255, 0.22);
+  border-bottom: 1px solid rgba(229, 190, 73, 0.22);
+}
+
+#admin-panel .table-wrapper tbody tr:last-child td,
+#admin-panel .card tbody tr:last-child td {
+  border-bottom: none;
 }
 
 #admin-panel .table-wrapper th:nth-child(1),
@@ -1335,12 +1340,28 @@ main.admin-main {
 #admin-panel .table-wrapper th:nth-child(4),
 #admin-panel .table-wrapper td:nth-child(4),
 #admin-panel .table-wrapper th:nth-child(5),
-#admin-panel .table-wrapper td:nth-child(5) {
+#admin-panel .table-wrapper td:nth-child(5),
+#admin-panel .table-wrapper td:nth-child(6),
+#admin-panel .table-wrapper td:nth-child(6) {
   white-space: nowrap;
 }
 
-#admin-panel .table-wrapper tbody tr:last-child td {
-  border-space: nowrap;
+#admin-panel .table-wrapper th:nth-child(3),
+#admin-panel .table-wrapper td:nth-child(3) {
+  min-width: 190px;
+  white-space: normal;
+  line-height: 1.45;
+}
+
+#admin-panel .table-wrapper th:nth-child(6),
+#admin-panel .table-wrapper td:nth-child(6) {
+  min-width: 210px;
+}
+
+#admin-panel .table-wrapper tbody td:last-child(6) select {
+  width: auto;
+  min-width: 135px;
+  padding: 6px 10px;
 }
 
 /* Responsive Stack on Mobile */
