@@ -79,14 +79,6 @@ body {
   margin-top: 4px;
 }
 
-.nav-row {
-  width: 100%;
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: 12px;
-}
-
 .posh-nav {
   display: flex;
   align-items: center;
