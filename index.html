@@ -29,13 +29,16 @@
     <div class="storefront-page">
 
         <header class="posh-header">
-            <div class="brand-wordmark">RABET JEWELRY</div>
+            <a href="index.html" class="brand-logo" aria-label="Rabet Jewelry Home">
+                <span class="brand-logo__mark">RABET</span>
+                <span class="brand-logo__sub">JEWELRY</span>
+            </a>
 
             <div class="nav-row">
                 <button type="button" id="sidebar-toggle" class="icon-circle-btn" aria-label="Open Menu">☰</button>
 
                 <nav class="pill-nav" aria-label="Primary Navigation">
-                    <a href="#top" class="pill-link active">Home</a>
+                    <a href="index.html" class="active">Home</a>
                     <a href="#catalog-section" class="pill-link">Shop</a>
                     <a href="#new-arrival" class="pill-link">New Arrivals</a>
                     <a href="#categories" class="pill-link">Collections</a>
@@ -43,12 +46,10 @@
                 </nav>
 
                 <div class="header-actions">
-                    <button type="button" id="cart-btn" class="icon-circle-btn cart-pill-btn" aria-label="Cart">
-                        🛍️<span id="cart-count" class="cart-badge">0</span>
-                    </button>
-                    <button type="button" id="theme-toggle" class="theme-toggle-btn" aria-label="Switch color theme">
-                        ☀︎ Theme
-                    </button>
+                    <button type="button" class="icon-btn" aria-label="Search">🔎</button>
+                    <button type="button" class="icon-btn" aria-label="Account">👤</button>
+                    <button type="button" class="icon-btn" aria-label="Shopping Bag">🛍️</button>
+                    <button type="button" id="theme-toggle" class="theme-pill">☀︎ Theme</button>
                 </div>
             </div> 
         </header>
