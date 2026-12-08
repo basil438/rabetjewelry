@@ -661,6 +661,19 @@ body {
    ========================================================= */
 
 /* --- 1. Aside / Sidebar Container --- */
+.main-content {
+  flex: 1;
+  min-width: 0;
+  width: 100%;
+  box-sizing: border-box;
+}
+
+aside.sidebar.closed ~ .main-content,
+aside#sidebar.closed ~ .main-content {
+  margin-left: 0;
+  width: 100%;
+}
+
 aside.sidebar,
 aside#sidebar {
   background: linear-gradient(180deg, #161b26 0%, #0d1017 100%);
