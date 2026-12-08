@@ -79,14 +79,14 @@ body {
   margin-top: 4px;
 }
 
-.posh-nav {
+.posh-header .nav-row {
   display: flex;
   align-items: center;
   gap: 24px;
   flex-wrap: wrap;
 }
 
-.posh-nav a {
+.posh-header .nav-row a {
   text-decoration: none;
   font-size: 0.78rem;
   letter-spacing: 0.14em;
@@ -95,8 +95,8 @@ body {
   transition: color 0.2s ease;
 }
 
-.posh-nav a:hover 
-.posh-nav a.active {
+.posh-header .nav-row a:hover 
+.posh-header .nav-row a.active {
   color: #e5be49 ;
 }
 
@@ -142,14 +142,20 @@ body.light-theme .pill-link.active {
   cursor: pointer;
 }
 
+@media (min-width: 769px) {
+  .posh-header .menu-toggle,
+  .posh-header #sidebar-toggle {
+    display: none;
+  }
+}
+
 @media (max-width: 768px) {
   .posh-header {
     padding: 14px 16px;
     flex-wrap: wrap;
-    gap: 12px;
   }
 
-  .posh-nav {
+  .posh-header .nav-row {
     order: 3;
     width: 100%;
     justify-content: flex-start;
@@ -159,7 +165,7 @@ body.light-theme .pill-link.active {
     padding-bottom: 4px;
   }
 
-  .posh-nav a {
+  .posh-header .nav-row a {
     white-space: nowrap;
     font-size: 0.72rem;
   }
