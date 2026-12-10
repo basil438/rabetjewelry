@@ -147,87 +147,6 @@ body {
   cursor: pointer;
 }
 
-@media (min-width: 768px) {
-  .posh-header .menu-toggle,
-  .posh-header #sidebar-toggle {
-    display: none;
-  }
-}
-
-@media (max-width: 768px) {
-  html,
-  body,
-  .storefront-page,
-  .store-main {
-    max-width: 100%;
-    overflow-x: hidden;
-  }
-  .posh-header {
-    padding: 14px 16px;
-    flex-wrap: wrap;
-    gap: 10px;
-  }
-
-  .posh-header .nav-row {
-    order: 3;
-    width: 100%;
-    justify-content: flex-start;
-    gap: 12px;
-    overflow-x: auto;
-    flex-wrap: nowrap;
-    padding-bottom: 4px;
-    scrollbar-width: none;
-  }
-
-  .posh-header .nav-row nav, 
-  .posh-header .nav-row .pill-nav {
-    margin: 0;
-    gap: 12px;
-  }
-
-  .posh-header .nav-row a {
-    white-space: nowrap;
-    font-size: 0.72rem;
-    letter-spacing: 0.08em;
-  }
-
-  .store-main {
-    padding: 8px 6px 20px;
-  }
-
-  .hero-card,
-  .posh-hero,
-  .store-main > section:first-child {
-   width: 100%;
-   max-width: 100%;
-   margin-left: 0;
-   margin-right: 0;
-   padding: 18px 14px;
-   border-radius: 14px;
-  }
-
-  .hero-card h1,
-  .posh-hero h1 {
-    font-size: 1.7rem;
-    line-height: 1.12;
-    margin-bottom: 8px;
-  }
-
-  .hero-card p,
-  .posh-hero p {
-    font-size: 0.84rem;
-    line-height: 1.38;
-    margin-bottom: 12px;
-  }
-
-  .hero-features,
-  .hero-card .features-grid,
-  .hero-card [class*="grid"] {
-    gap: 10px;
-    margin-top: 12px;
-  }
-}
-
 /* ===== 2. Editorial Hero Showcase ===== */
 .posh-hero {
   position: relative;
@@ -1528,4 +1447,85 @@ main.admin-main {
     word-break: break-word;
   }
 }
+
+@media (min-width: 768px) {
+  .posh-header .menu-toggle,
+  .posh-header #sidebar-toggle {
+    display: none;
+  }
+}
+
+@media (max-width: 768px) {
+  html,
+  body,
+  .storefront-page,
+  .store-main {
+    max-width: 100%;
+    overflow-x: hidden;
+  }
   
+  .posh-header {
+    padding: 14px 16px;
+    flex-wrap: wrap;
+    gap: 10px;
+  }
+
+  .posh-header .nav-row {
+    order: 3;
+    width: 100%;
+    justify-content: flex-start;
+    gap: 12px;
+    overflow-x: auto;
+    flex-wrap: nowrap;
+    padding-bottom: 4px;
+    scrollbar-width: none;
+  }
+
+  .posh-header .nav-row nav, 
+  .posh-header .nav-row .pill-nav {
+    margin: 0;
+    gap: 12px;
+  }
+
+  .posh-header .nav-row a {
+    white-space: nowrap;
+    font-size: 0.72rem;
+    letter-spacing: 0.08em;
+  }
+
+  .store-main {
+    padding: 8px 6px 20px;
+  }
+
+  .hero-card,
+  .posh-hero,
+  .store-main > section:first-child {
+   width: 100%;
+   max-width: 100%;
+   margin-left: 0;
+   margin-right: 0;
+   padding: 18px 14px;
+   border-radius: 14px;
+  }
+
+  .hero-card h1,
+  .posh-hero h1 {
+    font-size: 1.7rem;
+    line-height: 1.12;
+    margin-bottom: 8px;
+  }
+
+  .hero-card p,
+  .posh-hero p {
+    font-size: 0.84rem;
+    line-height: 1.38;
+    margin-bottom: 12px;
+  }
+
+  .hero-features,
+  .hero-card .features-grid,
+  .hero-card [class*="grid"] {
+    gap: 10px;
+    margin-top: 12px;
+  }
+}
