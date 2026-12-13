@@ -5,13 +5,15 @@
         <meta name="viewport" content="width=device-width, initial-scale=1.0">
         <title>Orders & Activity | Rabet Jewelry</title>
         <link rel="icon" type="image/jpeg" href="logo.jpeg">
-        <link rel="stylesheet" href="style.css">
+        <link rel="stylesheet" href="css/style.css">
     </head>
     <body>
+
         <aside class="sidebar closed" id="sidebar">
             <div class="brand">Rabet Jewelry</div>
             <nav class="nav-links">
                 <a href="index.html">Product Catalog</a>
+                <a href="catalog.html" class="active">Catalog</a>
                 <a href="'orders.html" class="active">Orders & Activity</a>
                 <a href="track.html">Order Tracking</a>
                 <a href="profile.html">Customer Profile</a>
@@ -21,8 +23,29 @@
             <div class="user-badge" id="sidebar-user">Loading account...</div>
         </aside>
 
+        <header class="posh-header">
+           <div class="nav-row">
+             <button type="button" class="menu-toggle" id="sidebar-toggle" aria-label="Open menu">☰</button>
+             <nav class="pill-nav" aria-label="Main navigation">
+               <a href="index.html">Catalog</a>
+               <a href="orders.html">Orders</a>
+               <a href="track.html">Tracking</a>
+               <a href="profile.html">Profile</a>
+               <a href="admin.html" class="admin-link active">Admin</a>
+             </nav>
+            </div>
+
+            <a href="index.html" class="brand" aria-label="Rabet Jewelry Home">
+             <h1>RABET</h1>
+             <p>JEWELRY</p>
+            </a>
+
+            <div class="header-actions">
+              <button type="button" id="theme-toggle" class="theme-pill" aria-label="Toggle theme">Theme</button>
+            </div>
+        </header>
+
         <main class="main-content">
-            <button type="button" id="sidebar-toggle" class="menu-toggle">≡ Menu</button>
             <h1>My Orders</h1>
             <p class="subtitle">Review your personal purchase history and current delivery status.</p>
             <div class="card" id="my-orders-list">Loading your orders...</div>
@@ -33,7 +56,7 @@
         </main>
 
         <script type="module">
-            import { auth, db } from "./firebase-config.js";
+            import { auth, db } from "./js/firebase-config.js";
             import { onAuthStateChanged } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-auth.js";
             import {
                 collection,
@@ -75,16 +98,12 @@
                     const safeTotal = Number.isFinite(Number(rawTotal)) ? Number(rawTotal) : 0;
 
                     ordersBox.innerHTML += `
-                        <div style="padding:14px 0; border-bottom:1px solid #262b38; display:flex; justify-content:space-between; align-items:center;">
-                             <div>
-                                 <strong>${itemTitle}</strong> <span style="color:#94a3b8;">${itemCode}</span><br>
-                                 <span style="color:#94a3b8; font-size:0.9rem;">Tracking ID: <strong style="color:#d4af37;">${o.trackingCode || ""}</strong></span>
-                            </div>
-                            <div style="text-align:right;">
-                               <span class="badge">${o.status || "Pending"}</span><br>
-                               <strong style="display:inline-block; margin-top:4px;">KES ${safeTotal.toLocaleString()}</strong>
-                            </div>
-                        </div>
+                      <div style="order-row"></div>
+                        <div class="order-item"><strong>${itemTitle}</strong> <span class="order-code">${itemCode}</span></div>
+                        <div class="order-tracking${o.trackingCode || ""}</div>
+                        <div class="order-status"><span class="badge">${o.status || "Pending"}</span></div>
+                        <div class="order-total">KES ${safeTotal.toLocaleString()}</div>
+                      </div>
                     `;
                 });
             } catch (err) {
@@ -114,11 +133,12 @@
                         : "Just now";
 
                     feed.innerHTML += `
-                        <p style="padding:10px 0; border-bottom:1px solid #262b38; font-size:0.9rem;">
+                        <div class="activity-row">
                             <span class="badge">${log.actionType || "ACTIVITY"}</span>
-                            <strong style="margin-left:6px;">${log.userEmail || "Store"}</strong> - ${log.description || ""}
-                            <span style="float:right; color:#64748b; font-size:0.8rem;">${timeStr}</span>
-                        </p>
+                            <span class="activity-user"><strong>${log.userEmail || "Store"}</strong></span>
+                            <span class="activity-details">${log.details || ""}</span>
+                            <span class="activity-time">${timeStr}</span>
+                        </div>
                     `;
                 });
             } catch (err) {
@@ -138,22 +158,4 @@
                 mainEl.classList.toggle("expanded");
             });
         }
-
-        (function () {
-          const toggleBtn = document.getElementById("theme-toggle");
-          const savedTheme = localStorage.getItem("rabet_theme");
-
-          if (savedTheme === "light" ) {
-            document.body.classList.add("light-theme");
-            if (toggleBtn) toggleBtn.textContent = "🌙 Dark Gold Theme";
-          }
-
-          if (toggleBtn) {
-            toggleBtn.addEventListener("click", () => {
-                const isLight = document.body.classList.toggle("light-theme");
-                localStorage.setItem("rabet_theme", isLight ? "Light" : "dark");
-                toggleBtn.textContent = isLight ? "🌙 Dark Gold Theme" : "☀️Light Theme";
-            });
-          }
-        })();
     </script>
