@@ -4,15 +4,13 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Admin Dashboard | Rabet Jewelry</title>
-    <link rel="icon" type="image/jpeg" href="logo.jpeg">
     <link rel="stylesheet" href="css/style.css">
 </head>
 <body>
-    <aside class="sidebar closed" id="sidebar">
+    <aside class="sidebar">
         <div class="brand">RABET JEWELRY</div>
         <nav class="nav-links">
             <a href="index.html">Products Catalog</a>
-            <a href="catalog.html" class="active">Catalog</a>
             <a href="orders.html">Orders & Activity</a>
             <a href="track.html">Order Tracking</a>
             <a href="profile.html">Customer Profile</a>
@@ -22,29 +20,8 @@
         <div class="user-badge" id="sidebar-user">Loading account...</div>
     </aside>
 
-    <header class="posh-header">
-      <div class="nav-row">
-        <button type="button" class="menu-toggle" id="sidebar-toggle" aria-label="Open menu">☰</button>
-        <nav class="pill-nav" aria-label="Main navigation">
-          <a href="index.html">Catalog</a>
-          <a href="orders.html">Orders</a>
-          <a href="track.html">Tracking</a>
-          <a href="profile.html">Profile</a>
-          <a href="admin.html" class="admin-link active">Admin</a>
-        </nav>
-      </div>
-
-      <a href="index.html" class="brand" aria-label="Rabet Jewelry Home">
-        <h1>RABET</h1>
-        <p>JEWELRY</p>
-      </a>
-
-      <div class="header-actions">
-        <button type="button" id="theme-toggle" class="theme-pill" aria-label="Toggle theme">Theme</button>
-      </div>
-    </header>
-
     <main class="main-content">
+        <button type="button" id="sidebar-toggle" class="menu-toggle">≡ Menu</button>
         <h1>Store Admin Dashboard</h1>
         <p class="subtitle">Manage inventory, add new jewelry pieces, and update customer order statuses.</p>
 
