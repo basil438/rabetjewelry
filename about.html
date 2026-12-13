@@ -5,13 +5,14 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>About Store | Rabet Jewlry</title>
     <link rel="icon" type="image/jpeg" href="logo.jpeg">
-    <link rel="stylesheet" href="style.css">
+    <link rel="stylesheet" href="css/style.css">
 </head>
 <body>
     <aside class="sidebar closed" id="sidebar">
         <div class="brand">RABET JEWELRY</div>
         <nav class="nav-links">
             <a href="index.html">Products Catalog</a>
+            <a href="catalog.html" class="active">Catalog</a>
             <a href="orders.html">Orders & Activity</a>
             <a href="track.html">Order Tracking</a>
             <a href="profile.html">Customer Profile</a>
@@ -21,8 +22,29 @@
         <div class="user-badge" id="sidebar-user">Loading account...</div>
     </aside>
 
+    <header class="posh-header">
+      <div class="nav-row">
+        <button type="button" class="menu-toggle" id="sidebar-toggle" aria-label="Open menu">☰</button>
+        <nav class="pill-nav" aria-label="Main navigation">
+          <a href="index.html">Catalog</a>
+          <a href="orders.html">Orders</a>
+          <a href="track.html">Tracking</a>
+          <a href="profile.html">Profile</a>
+          <a href="admin.html" class="admin-link active">Admin</a>
+        </nav>
+      </div>
+
+      <a href="index.html" class="brand" aria-label="Rabet Jewelry Home">
+        <h1>RABET</h1>
+        <p>JEWELRY</p>
+      </a>
+
+      <div class="header-actions">
+        <button type="button" id="theme-toggle" class="theme-pill" aria-label="Toggle theme">Theme</button>
+      </div>
+    </header>
+
     <main class="main-content">
-        <button type="button" id="sidebar-toggle" class="menu-toggle">≡ Menu</button>
         <h1>About Rabet Jewerly</h1>
         <p class="subtitle">We bring to your reach durable and affordable stylish jewelry and accessories</p>
 
@@ -48,7 +70,7 @@
             </div>
         </div>
 
-        <section class="card concierge-card">
+        <section class="card" style="margin-top: 24px; padding: 28px; border: 1px solid rgba(229, 190, 73, 0.28); background: linear-gradient(145deg, #111622 0%, #0d1118 100%)">
             <div style="font-size: 0.75rem; font-weight: 700; letter-spacing: 0.14em; text-transform: uppercase; color: #e5be49; margin-bottom:6px;">
                 Customer Concierge &amp; Inquiries
             </div>
@@ -86,7 +108,7 @@
         </section>
     </main>
 
-    <script type="module" src="firebase-config.js"></script>
+    <script type="module" src="./js/firebase-config.js"></script>
 
 
     <script>
@@ -100,24 +122,6 @@
                 mainEl.classList.toggle("expanded");
             });
         }
-
-        (function () {
-          const toggleBtn = document.getElementById("theme-toggle");
-          const savedTheme = localStorage.getItem("rabet_theme");
-
-         if (savedTheme === "light" ) {
-            document.body.classList.add("light-theme");
-            if (toggleBtn) toggleBtn.textContent = "🌙 Dark Gold Theme";
-          }
-
-          if (toggleBtn) {
-            toggleBtn.addEventListener("click", () => {
-                const isLight = document.body.classList.toggle("light-theme");
-                localStorage.setItem("rabet_theme", isLight ? "Light" : "dark");
-                toggleBtn.textContent = isLight ? "🌙 Dark Gold Theme" : "☀️Light Theme";
-            });
-           }
-        })();
     </script>
 </body>
 </html>
