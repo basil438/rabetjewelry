@@ -5,13 +5,15 @@
         <meta name="viewport" content="width=device-width, initial-scale=1.0">
         <title>Order Tracking | Rabet Jewelry</title>
         <link rel="icon" type="image/jpeg" href="logo.jpeg">
-        <link rel="stylesheet" href="style.css">
+        <link rel="stylesheet" href="css/style.css">
     </head>
     <body>
+
         <aside class="sidebar closed" id="sidebar">
             <div class="brand">Rabet Jewelry</div>
             <nav class="nav-links">
                 <a href="index.html">Products Catalog</a>
+                <a href="catalog.html" class="active">Catalog</a>
                 <a href="orders.html">Orders & Activity</a>
                 <a href="track.html" class="active">Order Tracking</a>
                 <a href="profile.html">Customer Profile</a>
@@ -20,8 +22,29 @@
             <div class="user-badge" id="sidebar-user">Loading account...</div>
         </aside>
 
+        <header class="posh-header">
+          <div class="nav-row">
+            <button type="button" class="menu-toggle" id="sidebar-toggle" aria-label="Open menu">☰</button>
+            <nav class="pill-nav" aria-label="Main navigation">
+              <a href="index.html">Catalog</a>
+              <a href="orders.html">Orders</a>
+              <a href="track.html">Tracking</a>
+              <a href="profile.html">Profile</a>
+              <a href="admin.html" class="admin-link active">Admin</a>
+            </nav>
+          </div>
+
+          <a href="index.html" class="brand" aria-label="Rabet Jewelry Home">
+            <h1>RABET</h1>
+            <p>JEWELRY</p>
+          </a>
+
+          <div class="header-actions">
+            <button type="button" id="theme-toggle" class="theme-pill" aria-label="Toggle theme">Theme</button>
+          </div>
+        </header>
+
         <main class="main-content">
-            <button type="button" id="sidebar-toggle" class="menu-toggle">≡ Menu</button>
             <h1>Track Your Order</h1>
             <p class="subtitle">Enter your tracking code (e.g. TRK-A9B2C1) to check real-time fulfillment progress.</p>
 
@@ -35,7 +58,7 @@
         </main>
 
         <script type="module">
-            import { auth, db, logStoreActivity } from "./firebase-config.js";
+            import { auth, db, logStoreActivity } from "./js/firebase-config.js";
             import { collection, query, where, getDocs } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
 
             document.getElementById("track-form").addEventListener("submit", async (e) => {
@@ -47,31 +70,66 @@
                 const q = query(collection(db, "orders"), where("trackingCode", "==", code));
                 const snap = await getDocs(q);
 
+                if (snap.empty) {
+                  resultBox.innerHTML = `<p class="track-error">No order found with tracking code <strong>${code}</strong>.</p>`;
+                  return;
+                }
+
+                const order = snap.docs[0].data();
+                const currentStatus = (order.status || "Pending").trim();
+
+                const stages = [
+                  { key: "Pending", label: "Order Placed", icon: "📝" },
+                  { key: "Order Confirmed", label: "Confirmed", icon: "✅" },
+                  { key: "Processing", label: "Preparing", icon: "💎" },
+                  { key: "Shipped", label: "Dispatched", icon: "🚚" },
+                  { key: "Delivered", label: "Delivered", icon: "📦" }
+                ];
+
+                const activeIndex = Math.max(
+                  0,
+                  stages.findIndex((s) => s.key.toLowerCase() === currentStatus.toLowerCase())
+                );
+
+                const progressPercent = (activeIndex / (stages.length - 1)) * 100;
+
+                const stepsHtml = stages
+                   .map((stage, index) => {
+                     const stateClass =
+                       index < activeIndex
+                         ? "is-done"
+                         : index === activeIndex
+                         ? "is-active"
+                         : "";
+                     return `
+                       <div class="track-step ${stateClass}">
+                         <div class="track-icon">${stage.icon}</div>
+                         <span class="track-label">${stage.label}</span>
+                       </div>
+                     `;
+                    })
+                    .join("");
+
+                resultBox.innerHTML = `
+                    <div class="track-summary">
+                      <div>
+                        <strong>${order.productName || "Rabet Jewelry Order"}</strong>
+                        <p class="track-meta">Tracking Code: <span>${code}</span></p>
+                      </div>
+                      <span class="badge">${currentStatus}</span>
+                    </div>
+
+                    <div class="track-stepper" style="--progress: ${progressPercent}%;">
+                      <div class="track-line"></div>
+                      ${stepsHtml}
+                    </div>
+                   `;
+
                 await logStoreActivity("Track_LOOKUP", `Checked tracking status for ${code}`, auth.currentUser?.email || "Guest");
 
                 if (snap.empty) {
                     resultBox.innerHTML = `<p style="#ef4444;">No order found matching tracking code <strong>${code}</strong>.</p>`;
-                } else {
-                    const order = snap.docs[0].data();
-                    const steps = ["Order Confirmed", "Processing", "Shipped", "Delivered"];
-                    const currentIdx = steps.indexOf(order.status);
-
-                    const timelineHtml = steps.map((step, index) => {
-                        const active = index <= currentIdx;
-                        return `<span style="padding:6px 12px; border-radius:6px; font-size:0.85rem; margin-right:8px; display:inline-block; margin-bottom:6px; background:${active ? '#d4af37' : '#0c0e13'}; color:${active ? '#0c0e13' : '#64748b'}; font-weight:700;">${index + 1}. ${step}</span>`;
-                    }).join("");
-
-                    resultBox.innerHTML = `
-                        <div style="border-top:1px solid #262b38; padding-top:18px;">
-                            <div style="margin-bottom:14px;">${timelineHtml}</div>
-                            <h3>${order.productName} (${order.productCode})</h3>
-                            <p style="margin-top:8px;"<strong>Tracking Code:</strong>${order.trackingCode}</p>
-                            <p><strong>Customer Email:</strong> ${order.userEmail}</p>
-                            <p><strong>Order Value:</strong> KES ${Number(order.price).toLocaleString()}</p>
-                            <p><strong>Current Status:</strong> <span class="badge">${order.status}</span></p>
-                        </div>
-                    `;
-                }
+                };
             });
 
             const sidebarToggle = document.getElementById("sidebar-toggle");
@@ -84,24 +142,6 @@
                     mainEl.classList.toggle("expanded");
                 });
             }
-
-            (function () {
-              const toggleBtn = document.getElementById("theme-toggle");
-              const savedTheme = localStorage.getItem("rabet_theme");
-
-              if (savedTheme === "light" ) {
-                document.body.classList.add("light-theme");
-                if (toggleBtn) toggleBtn.textContent = "🌙 Dark Gold Theme";
-              }
-
-              if (toggleBtn) {
-                toggleBtn.addEventListener("click", () => {
-                  const isLight = document.body.classList.toggle("light-theme");
-                  localStorage.setItem("rabet_theme", isLight ? "Light" : "dark");
-                  toggleBtn.textContent = isLight ? "🌙 Dark Gold Theme" : "☀️Light Theme";
-                });
-             }
-           })();
         </script>
     </body>
 </html>
