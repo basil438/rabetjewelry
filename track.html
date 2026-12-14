@@ -45,117 +45,290 @@
             </div>
         </header>
 
-        <main class="main-content">
-            <h1>My Orders</h1>
-            <p class="subtitle">Review your personal purchase history and current delivery status.</p>
-            <div class="card" id="my-orders-list">Loading your orders...</div>
+        <main class="track-page">
+          <section class="track-card">
+            <div class="track-header">
+              <span class="track-kicker">RABET CONCIERGE TRACKING</span>
+              <h1>Track Your Order</h1>
+              <p class="track-subtitle">Enter your tracking code (e.g. <strong>TRK-A9B2C1</strong>) to view real-time fulfillment progress.</p>
+            </div>
 
-            <h2 style="margin-top:34px;">Recent Store Activity Log</h2>
-            <p class="subtitle">Real-time database log of actions recorded across Rabet Jewelry.</p>
-            <div class="card" id="activity-feed">Loading activity logs...</div>
+            <form id="track-form" class="track-search-row">
+              <div class="track-input-wrap">
+                <svg class="input-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true">
+                  <circle cx="11" cy="11" r="7"></circle>
+                  <path d="M20 20l-3.5-3.5"></path>
+                </svg>
+                <input
+                  type="text"
+                  id="tracking-input"
+                  placeholder="Enter Tracking Code..."
+                  autocomplete="off"
+                  required
+                />
+              </div>
+              <button type="submit" id="track-btn" class="btn-track">Track Package</button>
+            </form>
+
+            <div id="tracking-result" class="tracking-result" style="display: none;">
+              <div class="track-order-meta">
+                <div>
+                  <h2 id="order-title">Rabet Jewelry Order</h2>
+                  <p class="track-code-label">Tracking Code: <span id="order-code-display">TRK-EXDUEE</span></p>
+                </div>
+                <span id="order-status-badge" class="status-pill">
+                  <span class="status-dot"></span>
+                  <span id="order-status-text">Shipped</span>
+                </span>
+              </div>
+
+              <div class="track-timeline" id="track-timeline" style="--progress: 75%;">
+                <div class="track-line-bg"></div>
+                <div class="track-line-fill" id="track-line-fill"></div>
+
+                <div class="track-step completed" data-step="placed">
+                  <div class="step-node"></div>
+                  <span class="step-label">Order Placed</span>
+                </div>
+
+                <div class="track-step completed" data-step="confirmed">
+                  <div class="step-node"></div>
+                  <span class="step-label">Confirmed</span>
+                </div>
+
+                <div class="track-step completed" data-step="preparing">
+                  <div class="step-node"></div>
+                  <span class="step-label">Preparing</span>
+                </div>
+
+                <div class="track-step active" data-step="dispatched">
+                  <div class="step-node"></div>
+                  <span class="step-label">Dispatched</span>
+                </div>
+
+                <div class="track-step" data-step="delivered">
+                  <div class="step-node"></div>
+                  <span class="step-label">Delivered</span>
+                 </div>
+              </div>
+
+              <!-- Eye-catching luxury shipment metadata strip -->
+              <div class="track-details-grid">
+                <div class="detail-tile">
+                  <span class="detail-label">Estimated Delivery</span>
+                  <strong class="detail-value" id="detail-eta">Within 24–48 Hours</strong>
+                </div>
+                <div class="detail-tile">
+                  <span class="detail-label">Current Stage</span>
+                  <strong class="detail-value" id="detail-stage">In Transit — Courier</strong>
+                </div>
+                <div class="detail-tile">
+                  <span class="detail-label">Packaging</span>
+                  <strong class="detail-value">Signature Rabet Box</strong>
+                </div>
+              </div>
+            </div>
+          </section>
         </main>
 
         <script type="module">
-            import { auth, db } from "./firebase-config.js";
-            import { onAuthStateChanged } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-auth.js";
-            import {
-                collection,
-                query,
-                where,
-                orderBy,
-                limit,
-                getDocs
-            } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
+          import { db } from "./firebase-config.js";
+          import {
+            collection,
+            query,
+            where,
+            getDocs,
+            doc,
+            getDoc
+          } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
 
-            onAuthStateChanged(auth, async (user) => {
-                const ordersBox = document.getElementById("my-orders-list");
-                if (!ordersBox) return;
-
-            if (!user) {
-               ordersBox.innerHTML = `<p>Please <a href="profile.html" style="color:#d4af37;">sign in</a> to view your personal orders.</p>`;
-               return;
-            }
-
-            try {
-                const q = query(collection(db, "orders"), where("userId", "==", user.uid));
-                const snapshot = await getDocs(q);
-
-                if (snapshot.empty) {
-                   ordersBox.innerHTML = `<p>No orders placed yet. Visit <a href="index.html" style="color:#d4af37;">Products Catalog</a> to place one.</p>`;
-                   return;
-                }
-
-                ordersBox.innerHTML = "";
-                snapshot.forEach((docSnap) => {
-                    const o = docSnap.data();
-
-                    const itemTitle = Array.isArray(o.items) && o.items.length
-                        ? o.items.map((item) => `${item.name || "Item"} x${Number(item.qty || 1)}`).join(", ")
-                        : (o.productName || "Jewelry Order");
-
-                    const itemCode = o.productCode || (Array.isArray(o.items) && o.items[0]?.code) || "";
-                    const rawTotal = o.totalAmount ?? o.price ?? 0;
-                    const safeTotal = Number.isFinite(Number(rawTotal)) ? Number(rawTotal) : 0;
-
-                    ordersBox.innerHTML += `
-                      <div style="order-row"></div>
-                        <div class="order-item"><strong>${itemTitle}</strong> <span class="order-code">${itemCode}</span></div>
-                        <div class="order-tracking${o.trackingCode || ""}</div>
-                        <div class="order-status"><span class="badge">${o.status || "Pending"}</span></div>
-                        <div class="order-total">KES ${safeTotal.toLocaleString()}</div>
-                      </div>
-                    `;
-                });
-            } catch (err) {
-                console.error("Failed to load personal orders:", err);
-                ordersBox.innerHTML = `<p style="color:#ef4444;">Unable to load orders right now.</p>`;
-            }
-        });
-
-        async function loadActivityLogs() {
-            const feed = document.getElementById("activity-feed");
-            if (!feed) return;
-
-            try {
-                const q = query(collection(db, "activity_logs"), orderBy("timestamp", "desc"), limit(20));
-                const snap = await getDocs(q);
-
-                if (snap.empty) {
-                   feed.innerHTML = `<p>No store activities recorded yet.</p>`;
-                   return;
-                }
-
-                feed.innerHTML = "";
-                snap.forEach((docSnap) => {
-                    const log = docSnap.data();
-                    const timeStr = log.timestamp && typeof log.timestamp.toDate === "function"
-                        ? log.timestamp.toDate().toLocaleString()
-                        : "Just now";
-
-                    feed.innerHTML += `
-                        <div class="activity-row">
-                            <span class="badge">${log.actionType || "ACTIVITY"}</span>
-                            <span class="activity-user"><strong>${log.userEmail || "Store"}</strong></span>
-                            <span class="activity-details">${log.details || ""}</span>
-                            <span class="activity-time">${timeStr}</span>
-                        </div>
-                    `;
-                });
-            } catch (err) {
-                console.error("Failed to load activity logs:", err);
-            }
-        }
-
-        loadActivityLogs();
-
-        const sidebarToggle = document.getElementById("sidebar-toggle");
-        const sidebarEl = document.querySelector(".sidebar");
-        const mainEl = document.querySelector(".main-content");
-
-        if (sidebarToggle && sidebarEl && mainEl) {
+          // 1. Sidebar toggle
+          const sidebarToggle = document.getElementById("sidebar-toggle");
+          const sidebarEl = document.getElementById("sidebar");
+          if (sidebarToggle && sidebarEl) {
             sidebarToggle.addEventListener("click", () => {
-                sidebarEl.classList.toggle("closed");
-                mainEl.classList.toggle("expanded");
+              sidebarEl.classList.toggle("closed");
             });
-        }
-    </script>
+          }
+
+          // 2. Theme toggle (Noir / Light)
+          const themeToggle = document.getElementById("theme-toggle");
+          if (localStorage.getItem("rabet-theme") === "light") {
+            document.body.classList.add("light-theme");
+          }
+          if (themeToggle) {
+            themeToggle.addEventListener("click", () => {
+              document.body.classList.toggle("light-theme");
+              localStorage.setItem(
+                "rabet-theme",
+                document.body.classList.contains("light-theme") ? "light" : "dark"
+              );
+            });
+          }
+
+          // 3. Step icons & status config
+          const ICONS = {
+            check: '<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"></polyline></svg>',
+            placed: '<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9"><path d="M6 2L3 6v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2V6l-3-4z"></path><line x1="3" y1="6" x2="21" y2="6"></line></svg>',
+            confirmed: '<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"></path></svg>',
+            preparing: '<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9"><polygon points="12 2 15 8.5 22 9.3 17 14 18.2 21 12 17.8 5.8 21 7 14 2 9.3 9 8.5 12 2"></polygon></svg>',
+            dispatched: '<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9"><rect x="1" y="3" width="15" height="13"></rect><polygon points="16 8 20 8 23 11 23 16 16 16 16 8"></polygon><circle cx="5.5" cy="18.5" r="2.5"></circle><circle cx="18.5" cy="18.5" r="2.5"></circle></svg>',
+            delivered: '<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9"><path d="M22 11.08V12a10 10 0 1 1-5.93-9.14"></path><polyline points="22 4 12 14.01 9 11.01"></polyline></svg>'
+          };
+
+          const STEPS_ORDER = ["placed", "confirmed", "preparing", "dispatched", "delivered"];
+          const STATUS_META = {
+            placed:     { label: "Order Placed", eta: "Processing Order",   stage: "Received at Boutique" },
+            confirmed:  { label: "Confirmed",    eta: "2–3 Business Days",  stage: "Payment & Stock Verified" },
+            preparing:  { label: "Preparing",    eta: "1–2 Business Days",  stage: "Polishing & Gift Boxing" },
+            dispatched: { label: "Shipped",      eta: "Within 24–48 Hours", stage: "In Transit — Courier" },
+            delivered:  { label: "Delivered",    eta: "Arrived",            stage: "Signed & Delivered" }
+          };
+
+          function normalizeStatus(rawStatus) {
+            const s = String(rawStatus || "placed").toLowerCase().trim();
+            if (s.includes("deliver")) return "delivered";
+            if (s.includes("ship") || s.includes("dispatch") || s.includes("transit")) return "dispatched";
+            if (s.includes("prepar") || s.includes("pack") || s.includes("process")) return "preparing";
+            if (s.includes("confirm") || s.includes("paid") || s.includes("approv")) return "confirmed";
+            return "placed";
+          }
+
+          const trackForm = document.getElementById("track-form");
+          const trackBtn = document.getElementById("track-btn");
+          const trackingInput = document.getElementById("tracking-input");
+          const trackingResult = document.getElementById("tracking-result");
+          const orderTitle = document.getElementById("order-title");
+          const orderCodeDisplay = document.getElementById("order-code-display");
+          const orderStatusText = document.getElementById("order-status-text");
+          const detailEta = document.getElementById("detail-eta");
+          const detailStage = document.getElementById("detail-stage");
+          const timelineEl = document.getElementById("track-timeline");
+          const stepNodes = document.querySelectorAll(".track-step");
+
+          window.updateTrackingTimeline = function ({ code, title = "Rabet Jewelry Order", status = "placed" }) {
+            const mappedStatus = normalizeStatus(status);
+            const activeIndex = Math.max(0, STEPS_ORDER.indexOf(mappedStatus));
+            const meta = STATUS_META[mappedStatus] || STATUS_META.placed;
+
+            if (orderTitle) orderTitle.textContent = title;
+            if (orderCodeDisplay) orderCodeDisplay.textContent = code.toUpperCase();
+            if (orderStatusText) orderStatusText.textContent = meta.label;
+            if (detailEta) detailEta.textContent = meta.eta;
+            if (detailStage) detailStage.textContent = meta.stage;
+
+            const progressPercent = (activeIndex / (STEPS_ORDER.length - 1)) * 100;
+            if (timelineEl) {
+              timelineEl.style.setProperty("--progress", `${progressPercent}%`);
+            }
+
+           stepNodes.forEach((stepEl, idx) => {
+              const stepKey = STEPS_ORDER[idx];
+              stepEl.classList.remove("completed", "active");
+              const nodeIcon = stepEl.querySelector(".step-node");
+
+              if (idx < activeIndex) {
+                stepEl.classList.add("completed");
+                if (nodeIcon) nodeIcon.innerHTML = ICONS.check;
+              } else if (idx === activeIndex) {
+                stepEl.classList.add("active");
+                if (nodeIcon) nodeIcon.innerHTML = ICONS[stepKey];
+              } else {
+                if (nodeIcon) nodeIcon.innerHTML = ICONS[stepKey];
+              }
+            });
+
+            if (trackingResult) {
+              trackingResult.style.display = "block";
+              trackingResult.classList.remove("fade-in");
+              void trackingResult.offsetWidth;
+              trackingResult.classList.add("fade-in");
+            }
+          };
+
+          async function handleLookup(e) {
+            if (e) e.preventDefault();
+            const rawCode = (trackingInput?.value || "").trim().toUpperCase();
+            if (!rawCode) return;
+
+            if (trackBtn) {
+              trackBtn.disabled = true;
+              trackBtn.textContent = "Searching...";
+            }
+
+            let matchedOrder = null;
+            let errMsg = "";
+
+            try {
+              const savedOrders = JSON.parse(localStorage.getItem("rabet_orders") || "[]");
+              matchedOrder = savedOrders.find((o) => {
+                const c = String(o.trackingCode || o.tracking_code || o.orderCode || o.code || o.id || "")
+                  .trim()
+                  .toUpperCase();
+                return c === rawCode;
+              });
+
+              if (!matchedOrder) {
+                for (const field of ["trackingCode", "tracking_code", "orderCode", "code"]) {
+                  const snap = await getDocs(query(collection(db, "orders"), where(field, "==", rawCode)));
+                  if (!snap.empty) {
+                    matchedOrder = { id: snap.docs[0].id, ...snap.docs[0].data() };
+                    break;
+                  }
+                }
+              }
+
+              if (!matchedOrder) {
+                const directSnap = await getDoc(doc(db, "orders", rawCode));
+                if (directSnap.exists()) {
+                  matchedOrder = { id: directSnap.id, ...directSnap.data() };
+                }
+              }
+            } catch (err) {
+              errMsg = err?.message || "Firestore query failed";
+              console.error("Lookup error:", err);
+            } finally {
+              if (trackBtn) {
+                trackBtn.disabled = false;
+                trackBtn.textContent = "Track Package";
+              }
+            }
+
+            if (matchedOrder) {
+              window.updateTrackingTimeline({
+                code: rawCode,
+                title: matchedOrder.summary || matchedOrder.itemsSummary || matchedOrder.title || "Rabet Jewelry Order",
+                status: matchedOrder.status || matchedOrder.fulfillmentStatus || "placed"
+              });
+            } else if (trackingResult) {
+              trackingResult.style.display = "block";
+              if (orderTitle) orderTitle.textContent = errMsg ? "Lookup Error" : "Tracking Code Not Found";
+              if (orderCodeDisplay) orderCodeDisplay.textContent = rawCode;
+              if (orderStatusText) orderStatusText.textContent = errMsg ? "Error" : "Not Found";
+              if (detailEta) detailEta.textContent = "—";
+              if (detailStage) detailStage.textContent = errMsg || "Check tracking code or create order in Admin";
+              if (timelineEl) timelineEl.style.setProperty("--progress", "0%");
+              stepNodes.forEach((stepEl, idx) => {
+                stepEl.classList.remove("completed", "active");
+                const nodeIcon = stepEl.querySelector(".step-node");
+                if (nodeIcon) nodeIcon.innerHTML = ICONS[STEPS_ORDER[idx]];
+              });
+            }
+          }
+
+          if (trackForm) {
+            trackForm.addEventListener("submit", handleLookup);
+          }
+          if (trackBtn) {
+            trackBtn.addEventListener("click", handleLookup);
+          }
+
+          const urlCode = new URLSearchParams(window.location.search).get("code");
+          if (urlCode && trackingInput) {
+            trackingInput.value = urlCode.toUpperCase();
+            handleLookup();
+          }
+        </script>
+      </body>
+    </html>
+  
