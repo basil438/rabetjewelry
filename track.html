@@ -328,6 +328,23 @@
             trackingInput.value = urlCode.toUpperCase();
             handleLookup();
           }
+
+           const themeToggle = document.getElementById("theme-toggle");
+
+           function applyRabetTheme() {
+             const isLight = localStorage.getItem("rabet-theme") === "light";
+              document.body.classList.toggle("light-theme", isLight);
+            }
+
+            applyRabetTheme();
+
+            if (themeToggle) {
+              themeToggle.addEventListener("click", () => {
+                const nextIsLight = !document.body.classList.contains("light-theme");
+                document.body.classList.toggle("light-theme", nextIsLight);
+                localStorage.setItem("rabet-theme", nextIsLight ? "light" : "dark");
+              });
+            } 
         </script>
       </body>
     </html>
