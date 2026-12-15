@@ -321,6 +321,19 @@ body.light-theme #menu-toggle,
   box-shadow: 0 4px 16px rgba(15, 23, 42, 0.08);
 }
 
+body.light-theme .posh-header button svg,
+body.light-theme .posh-header .header-actions button svg {
+   color: #0f172a;
+   stroke: currentColor;
+}
+
+body.light-theme #cart-count,
+body.light-theme .cart-count {
+   background: rgba(15, 23, 42, 0.14);
+   border-color: rgba(15, 23, 42, 0.22);
+   color: #0f172a;
+}
+
 /* =========================================================
    1. HERO BANNER (HOME)
    ========================================================= */
