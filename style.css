@@ -193,7 +193,7 @@ img {
 }
 
 .posh-header .nav-row {
-  justify-content: start;
+  justify-self: start;
   display: flex;
   align-items: center;
   gap: 12px;
@@ -203,7 +203,7 @@ img {
 .posh-header .nav-row nav,
 .posh-header .nav-row .pill-nav,
 .posh-header .nav-links {
-  display: flex;
+  display: none;
   align-items: center;
   gap: 18px;
   margin: 0 auto;
@@ -255,12 +255,24 @@ img {
   letter-spacing: 0.03em;
   display: inline-flex;
   align-items: center;
+  justify-content: center;
   gap: 8px;
   cursor: pointer;
   box-shadow:
     0 4px 20px rgba(0, 0, 0, 0.25),
     inset 0 1px 0 rgba(255, 255, 255, 0.25);
   transition: all 0.25s ease;
+}
+
+/* Keep icon-only menu toggle circular & centered */
+.posh-header .menu-toggle,
+.posh-header #sidebar-toggle {
+  width: 38px;
+  height: 38px;
+  padding: 0;
+  gap: 0;
+  line-height: 1;
+  flex-shrink: 0;
 }
 
 .posh-header button:hover,
@@ -294,6 +306,9 @@ img {
   line-height: 1.2;
 }
 
+body.light-theme .posh-header button,
+body.light-theme .posh-header .menu-toggle,
+body.light-theme .posh-header #sidebar-toggle,
 body.light-theme .header-actions .theme-pill,
 body.light-theme .header-actions .icon-btn,
 body.light-theme #menu-toggle,
@@ -1043,8 +1058,24 @@ textarea:focus {
 
   .posh-header {
     padding: 10px 12px;
-    flex-wrap: wrap;
+    grid-template-columns: auto 1fr auto;
+    align-items: center;
     gap: 8px;
+  }
+
+  .posh-header .menu-toggle,
+  .posh-header #sidebar-toggle {
+    order: -1;
+    justify-self: start;
+    width: 36px;
+    height: 36px;
+    padding: 0;
+    display: inline-flex;
+    visibility: visible;
+  }
+
+  .posh-header .brand {
+    justify-self: center;
   }
 
   .posh-header .brand h1,
@@ -1053,39 +1084,16 @@ textarea:focus {
   }
 
   .posh-header .nav-row {
-    order: 3;
-    flex: 0 0 100%;
-    width: 100%;
-    max-width: 100%;
-    justify-content: flex-start;
-    overflow-x: auto;
-    flex-wrap: nowrap;
-    gap: 10px;
-    padding-bottom: 4px;
-    scrollbar-width: none;
-    -webkit-overflow-scrolling: touch;
+    display: flex;
+    justify-self: start;
   }
 
-  .posh-header .nav-row::-webkit-scrollbar {
-    display: none;
+  .posh-header .header-actions {
+    justify-self: end;
+    gap: 6px;
   }
 
-  .posh-header .nav-row nav,
-  .posh-header .nav-row .pill-nav,
-  .posh-header .nav-links {
-    margin: 0;
-    gap: 12px;
-    flex-wrap: nowrap;
-  }
-
-  .posh-header .nav-row a,
-  .posh-header .nav-links a {
-    font-size: 0.7rem;
-    letter-spacing: 0.08em;
-    flex-shrink: 0;
-  }
-
-  .posh-header button,
+  .posh-header button:not(.menu-toggle):not(#sidebar-toggle),
   .posh-header .header-actions button {
     height: 32px;
     min-width: 32px;
@@ -1229,7 +1237,7 @@ textarea:focus {
   }
 
   .product-grid {
-    grid-template-columns: repeat(4, 2fr);
+    grid-template-columns: repeat(4, 1fr);
     gap: 18px;
   }
 
@@ -1272,8 +1280,6 @@ textarea:focus {
    SECONDARY PAGES, ASIDE DRAWER & CART STYLING
    (Tracking, Orders, About, Customer Profile, Admin)
    ========================================================= */
-
-/* Shared Page Layout & Cards */
 .page-shell,
 .tracking-page,
 .orders-page,
@@ -1672,16 +1678,24 @@ textarea:focus {
   font-weight: 600;
 }
 
-/* Light Theme Compatibility */
+/* Light Theme — Tracking Page */
 body.light-theme .track-card {
-  background: rgba(255, 255, 255, 0.78);
+  background: rgba(255, 255, 255, 0.85);
   border-color: rgba(15, 23, 42, 0.1);
   box-shadow: 0 20px 50px rgba(15, 23, 42, 0.08);
+}
+
+body.light-theme .tracking-result {
+  border-top-color: rgba(15, 23, 42, 0.1);
 }
 
 body.light-theme .track-search-row input {
   background: rgba(15, 23, 42, 0.04);
   border-color: rgba(15, 23, 42, 0.14);
+}
+
+body.light-theme .track-line-bg {
+  background: rgba(15, 23, 42, 0.12);
 }
 
 body.light-theme .step-node {
@@ -1765,7 +1779,12 @@ body.light-theme .detail-tile {
   background: rgba(255, 255, 255, 0.03);
 }
 
-/* Subtle left accent stripe on each row */
+body.light-theme #my-orders-list > div:hover,
+body.light-theme #my-orders-list > .order-row:hover,
+body.light-theme #activity-feed > div:hover {
+  background: rgba(15, 23, 42, 0.03);
+}
+
 #my-orders-list > div,
 #my-orders-list > .order-row {
   display: grid;
@@ -1779,7 +1798,6 @@ body.light-theme .detail-tile {
   border-left-color: var(--accent);
 }
 
-/* Keep tracking codes crisp and monospace-like */
 #my-orders-list .order-code,
 #my-orders-list > div > :nth-child(2) {
   font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
@@ -1788,7 +1806,6 @@ body.light-theme .detail-tile {
   color: var(--text-secondary);
 }
 
-/* Highlight total amount in KES */
 #my-orders-list .order-total,
 #my-orders-list > div > :last-child {
   font-weight: 700;
@@ -1796,7 +1813,6 @@ body.light-theme .detail-tile {
   white-space: nowrap;
 }
 
-/* Activity log action pill feel */
 #activity-feed > div > :first-child {
   display: inline-block;
   padding: 3px 8px;
@@ -1866,6 +1882,90 @@ body.light-theme .detail-tile {
   color: var(--text-secondary);
 }
 
+main.main-content > .card {
+  margin-top: 16px;
+  padding: 22px 24px;
+  border-radius: 16px;
+  background: var(--bg-surface);
+  border: 1px solid var(--border-soft);
+}
+
+main.main-content .grid-2 {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
+  gap: 18px;
+  margin-top: 18px;
+}
+
+main.main-content .grid-2 > .card {
+  padding: 20px 22px;
+  border-radius: 16px;
+  background: var(--bg-surface);
+  border: 1px solid var(--border-soft);
+}
+
+main.main-content > .card,
+main.main-content .grid-2 > .card {
+  position: relative;
+  overflow: hidden;
+  border-top: 2px solid rgba(212, 175, 55, 0.45);
+  transition: transform 0.2s ease, border-color 0.2s ease, box-shadow 0.2s ease;
+}
+
+main.main-content > .card:hover,
+main.main-content .grid-2 > .card:hover {
+  transform: translateY(-2px);
+  border-color: rgba(212, 175, 55, 0.65);
+  box-shadow: 0 10px 24px rgba(0, 0, 0, 0.28);
+}
+
+main.main-content section.card {
+  position: relative;
+  overflow: hidden;
+  margin-top: 24px !important;
+  padding: 28px !important;
+  border-radius: 18px !important;
+  background: var(--bg-surface);
+  border: 1px solid var(--border-soft);
+  box-shadow: 0 12px 30px rgba(0, 0, 0, 0.24);
+}
+
+main.main-content section.card::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background: radial-gradient(circle at top right, rgba(212, 175, 55, 0.14), transparent 55%);
+  pointer-events: none;
+}
+
+main.main-content section.card > div:last-child {
+  display: grid !important;
+  grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)) !important;
+  gap: 14px !important;
+  margin-top: 4px;
+}
+
+main.main-content section.card > div:last-child > a {
+  display: flex !important;
+  align-items: center !important;
+  justify-content: center !important;
+  gap: 10px !important;
+  padding: 14px 18px !important;
+  border-radius: 12px !important;
+  text-decoration: none;
+  font-weight: 600;
+  backdrop-filter: blur(8px);
+  -webkit-backdrop-filter: blur(8px);
+  box-shadow: 0 6px 16px rgba(0, 0, 0, 0.22), inset 0 1px 0 rgba(255, 255, 255, 0.22);
+  transition: transform 0.16s ease, filter 0.2s ease, box-shadow 0.2s ease;
+}
+
+main.main-content section.card > div:last-child > a:hover {
+  transform: translateY(-2px);
+  filter: brightness(1.08);
+  box-shadow: 0 0 20px rgba(212, 175, 55, 0.28), inset 0 1px 0 rgba(255, 255, 255, 0.35);
+}
+
 /* =========================================================
    4. CUSTOMER PROFILE PAGE
    ========================================================= */
@@ -1920,7 +2020,6 @@ body.light-theme .detail-tile {
   border-radius: 10px;
 }
 
-/* Guest Registration & Sign-In Cards */
 #auth-forms.grid-2 {
   display: grid;
   grid-template-columns: repeat(auto-fit, minmax(290px, 1fr));
@@ -1946,7 +2045,6 @@ body.light-theme .detail-tile {
   display: grid;
   grid-template-columns: 1fr;
   gap: 12px;
-
 }
 
 #register-form input,
@@ -1995,6 +2093,14 @@ body.light-theme .detail-tile {
   box-shadow: 0 0 26px rgba(212, 175, 55, 0.55), inset 0 1px 0 rgba(255, 255, 255, 0.35);
 }
 
+body.light-theme #register-form .btn,
+body.light-theme #login-form .btn {
+  background: rgba(184, 107, 94, 0.16);
+  border-color: var(--accent);
+  color: var(--accent-dark);
+  box-shadow: none;
+}
+
 /* =========================================================
    5. ADMIN PAGE
    ========================================================= */
@@ -2005,7 +2111,6 @@ body.light-theme .detail-tile {
   align-items: start;
 }
 
-/* Keep Add New Jewelry Item compact & sticky while scrolling */
 #admin-panel .grid-2 > .card:first-child {
   position: sticky;
   top: 84px;
@@ -2021,7 +2126,6 @@ body.light-theme .detail-tile {
   gap: 12px;
 }
 
-/* Keep Current Store Inventory clean & bounded so it doesn't push Orders way down */
 #admin-panel .grid-2 > .card:last-child {
   padding: 24px;
   border-radius: 18px;
@@ -2036,7 +2140,6 @@ body.light-theme .detail-tile {
   padding-right: 6px;
 }
 
-/* Inventory row polish */
 #admin-panel .grid-2 > .card:last-child > div > div {
   padding: 12px 14px;
   border-radius: 12px;
@@ -2049,7 +2152,10 @@ body.light-theme .detail-tile {
   border-left-color: var(--accent);
 }
 
-/* Glassy Gold ADD PRODUCT TO STORE button */
+body.light-theme #admin-panel .grid-2 > .card:last-child > div > div:hover {
+  background: rgba(15, 23, 42, 0.03);
+}
+
 #admin-panel form button[type="submit"],
 #admin-panel .grid-2 > .card:first-child .btn {
   background: rgba(212, 175, 55, 0.22);
@@ -2071,7 +2177,14 @@ body.light-theme .detail-tile {
   box-shadow: 0 0 26px rgba(212, 175, 55, 0.55), inset 0 1px 0 rgba(255, 255, 255, 0.35);
 }
 
-/* Refined Crimson Glass DELETE buttons */
+body.light-theme #admin-panel form button[type="submit"],
+body.light-theme #admin-panel .grid-2 > .card:first-child .btn {
+  background: rgba(184, 107, 94, 0.16);
+  border-color: var(--accent);
+  color: var(--accent-dark);
+  box-shadow: none;
+}
+
 #admin-panel button[class*="delete"],
 #admin-panel .grid-2 > .card:last-child button {
   background: rgba(239, 68, 68, 0.16);
@@ -2091,7 +2204,13 @@ body.light-theme .detail-tile {
   box-shadow: 0 0 14px rgba(239, 68, 68, 0.35);
 }
 
-/* All Customer Orders (Update Status) Card */
+body.light-theme #admin-panel button[class*="delete"],
+body.light-theme #admin-panel .grid-2 > .card:last-child button {
+  background: rgba(220, 38, 38, 0.1);
+  border-color: rgba(220, 38, 38, 0.35);
+  color: #b91c1c;
+}
+
 #admin-panel > .card {
   margin-top: 22px;
   padding: 24px;
@@ -2109,7 +2228,10 @@ body.light-theme .detail-tile {
   background: rgba(255, 255, 255, 0.03);
 }
 
-/* Glassy Gold SAVE buttons in Orders table */
+body.light-theme #admin-panel table tbody tr:hover {
+  background: rgba(15, 23, 42, 0.03);
+}
+
 #admin-panel table button {
   background: rgba(212, 175, 55, 0.2);
   border: 1px solid rgba(212, 175, 55, 0.55);
@@ -2120,7 +2242,12 @@ body.light-theme .detail-tile {
   transition: all 0.2s ease;
 }
 
-/* ===== RESET & FIX ALL CUSTOMER ORDERS TABLE ===== */
+body.light-theme #admin-panel table button {
+  background: rgba(184, 107, 94, 0.14);
+  border-color: var(--accent);
+  color: var(--accent-dark);
+}
+
 #admin-panel table {
   width: 100%;
   border-collapse: collapse;
@@ -2144,7 +2271,6 @@ body.light-theme .detail-tile {
   color: var(--text-secondary);
 }
 
-/* Undo accidental gold/pill styling on table cells */
 #admin-panel table td:first-child,
 #admin-panel table td:nth-child(2) {
   display: table-cell !important;
@@ -2163,7 +2289,6 @@ body.light-theme .detail-tile {
   white-space: nowrap;
 }
 
-/* Keep Amount, Status, and Update controls neat */
 #admin-panel table td:nth-child(4) {
   white-space: nowrap;
   font-weight: 600;
@@ -2197,6 +2322,7 @@ body.light-theme .detail-tile {
     position: static;
   }
 }
+
 /* =========================================================
    6. ASIDE / SIDEBAR DRAWER & BACKDROP
    ========================================================= */
@@ -2435,89 +2561,7 @@ aside#cart-section.is-hidden,
 }
 
 /* =========================================================
-   3. ABOUT PAGE
-   ========================================================= */
-main.main-content > .card {
-  margin-top: 16px;
-  padding: 22px 24px;
-  border-radius: 16px;
-}
-
-main.main-content .grid-2 {
-  display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
-  gap: 18px;
-  margin-top: 18px;
-}
-
-main.main-content .grid-2 > .card {
-  padding: 20px 22px;
-  border-radius: 16px;
-}
-
-main.main-content > .card,
-main.main-content .grid-2 > .card {
-  position: relative;
-  overflow: hidden;
-  border-top: 2px solid rgba(212, 175, 55, 0.45);
-  transition: transform 0.2s ease, border-color 0.2s ease, box-shadow 0.2s ease;
-}
-
-main.main-content > .card:hover,
-main.main-content .grid-2 > .card:hover {
-  transform: translateY(-2px);
-  border-color: rgba(212, 175, 55, 0.65);
-  box-shadow: 0 10px 24px rgba(0, 0, 0, 0.28);
-}
-
-/* Customer Concierge & Inquiries Card */
-main.main-content section.card {
-  position: relative;
-  overflow: hidden;
-  margin-top: 24px !important;
-  padding: 28px !important;
-  border-radius: 18px !important;
-  box-shadow: 0 12px 30px rgba(0, 0, 0, 0.24);
-}
-
-main.main-content section.card::before {
-  content: "";
-  position: absolute;
-  inset: 0;
-  background: radial-gradient(circle at top right, rgba(212, 175, 55, 0.14), transparent 55%);
-  pointer-events: none;
-}
-
-main.main-content section.card > div:last-child {
-  display: grid !important;
-  grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)) !important;
-  gap: 14px !important;
-  margin-top: 4px;
-}
-
-main.main-content section.card > div:last-child > a {
-  display: flex !important;
-  align-items: center !important;
-  justify-content: center !important;
-  gap: 10px !important;
-  padding: 14px 18px !important;
-  border-radius: 12px !important;
-  text-decoration: none;
-  font-weight: 600;
-  backdrop-filter: blur(8px);
-  -webkit-backdrop-filter: blur(8px);
-  box-shadow: 0 6px 16px rgba(0, 0, 0, 0.22), inset 0 1px 0 rgba(255, 255, 255, 0.22);
-  transition: transform 0.16s ease, filter 0.2s ease, box-shadow 0.2s ease;
-}
-
-main.main-content section.card > div:last-child > a:hover {
-  transform: translateY(-2px);
-  filter: brightness(1.08);
-  box-shadow: 0 0 20px rgba(212, 175, 55, 0.28), inset 0 1px 0 rgba(255, 255, 255, 0.35);
-}
-
-/* =========================================================
-   6. CATALOG PAGE (SLIDESHOW, SEARCH, FILTER & GRID)
+   8. CATALOG PAGE (SLIDESHOW, SEARCH, FILTER & GRID)
    ========================================================= */
 .catalog-page .catalog-head {
   display: flex;
@@ -2538,7 +2582,6 @@ main.main-content section.card > div:last-child > a:hover {
   border: 1px solid rgba(212, 175, 55, 0.35);
 }
 
-/* Slideshow */
 .catalog-slideshow {
   position: relative;
   border-radius: 18px;
@@ -2645,7 +2688,6 @@ main.main-content section.card > div:last-child > a:hover {
   background: var(--accent);
 }
 
-/* Search & Filter Bar */
 .catalog-controls {
   display: flex;
   flex-direction: column;
@@ -2653,6 +2695,8 @@ main.main-content section.card > div:last-child > a:hover {
   padding: 18px 20px;
   border-radius: 16px;
   margin-bottom: 22px;
+  background: var(--bg-surface);
+  border: 1px solid var(--border-soft);
 }
 
 .catalog-controls input[type="search"] {
@@ -2690,14 +2734,13 @@ main.main-content section.card > div:last-child > a:hover {
   color: #f8e396;
 }
 
-/* Product Grid & Cards */
 .catalog-grid {
   display: grid;
   grid-template-columns: repeat(auto-fill, minmax(245px, 1fr));
   gap: 18px;
 }
 
-.product-card {
+.catalog-grid .product-card {
   display: flex;
   flex-direction: column;
   overflow: hidden;
@@ -2706,7 +2749,7 @@ main.main-content section.card > div:last-child > a:hover {
   transition: transform 0.2s ease, box-shadow 0.2s ease, border-color 0.2s ease;
 }
 
-.product-card:hover {
+.catalog-grid .product-card:hover {
   transform: translateY(-3px);
   border-color: rgba(212, 175, 55, 0.7);
   box-shadow: 0 12px 26px rgba(0, 0, 0, 0.28);
@@ -2771,6 +2814,9 @@ main.main-content section.card > div:last-child > a:hover {
 .product-stock.in-stock { color: #6ee7b7; }
 .product-stock.out-stock { color: #fca5a5; }
 
+body.light-theme .product-stock.in-stock { color: #047857; }
+body.light-theme .product-stock.out-stock { color: #b91c1c; }
+
 .product-title {
   font-size: 1rem;
   line-height: 1.35;
@@ -2801,6 +2847,7 @@ main.main-content section.card > div:last-child > a:hover {
   border: 1px solid rgba(212, 175, 55, 0.65);
   color: #f8e396;
   font-weight: 600;
+  cursor: pointer;
 }
 
 .product-order-btn:hover {
@@ -2808,10 +2855,10 @@ main.main-content section.card > div:last-child > a:hover {
   color: #ffffff;
 }
 
-/* Light Theme — Catalog */
+/* Light Theme — Catalog & Secondary Pages */
 body.light-theme .catalog-slideshow,
 [data-theme="light"] .catalog-slideshow {
-  background: linear-gradient(135deg, #ffffff 0%, #f8fafc 70%, rgba(180, 134, 24, 0.12) 100%);
+  background: linear-gradient(135deg, #ffffff 0%, #f8fafc 70%, rgba(184, 107, 94, 0.14) 100%);
   box-shadow: 0 10px 26px rgba(15, 23, 42, 0.08);
 }
 
@@ -2822,8 +2869,79 @@ body.light-theme .slide-overlay p,
 
 body.light-theme .filter-btn.active,
 [data-theme="light"] .filter-btn.active {
-  color: #8f6b10;
-  background: rgba(180, 134, 24, 0.16);
+  color: var(--accent-dark);
+  border-color: var(--accent);
+  background: rgba(184, 107, 94, 0.14);
+}
+
+body.light-theme .product-media {
+  background: radial-gradient(circle at top, rgba(184, 107, 94, 0.14), #f1ece9);
+}
+
+body.light-theme .product-badge,
+body.light-theme .product-order-btn,
+body.light-theme .cart-item-actions button,
+body.light-theme .cart-checkout-btn {
+  background: rgba(184, 107, 94, 0.14);
+  border-color: var(--accent);
+  color: var(--accent-dark);
+}
+
+body.light-theme .product-order-btn:hover,
+body.light-theme .cart-checkout-btn:hover {
+  background: var(--accent);
+  color: var(--accent-ink);
+}
+
+body.light-theme .surface-card,
+body.light-theme .panel-box,
+body.light-theme .order-card,
+body.light-theme .tracking-card,
+body.light-theme .profile-card,
+body.light-theme .admin-card,
+body.light-theme #profile-view.card,
+body.light-theme #auth-forms .card,
+body.light-theme #admin-panel .grid-2 > .card:first-child,
+body.light-theme #admin-panel .grid-2 > .card:last-child,
+body.light-theme #admin-panel > .card,
+body.light-theme main.main-content > .card,
+body.light-theme main.main-content .grid-2 > .card,
+body.light-theme main.main-content section.card {
+  box-shadow: 0 8px 24px rgba(15, 23, 42, 0.06);
+}
+
+/* Mobile 2-column catalog grid */
+@media (max-width: 600px) {
+  .catalog-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 10px;
+  }
+
+  .product-media {
+    height: 140px;
+  }
+
+  .product-body {
+    padding: 10px;
+    gap: 8px;
+  }
+
+  .product-title {
+    font-size: 0.88rem;
+  }
+
+  .product-footer {
+    flex-direction: column;
+    align-items: stretch;
+    gap: 8px;
+  }
+
+  .product-order-btn {
+    width: 100%;
+    text-align: center;
+    padding: 7px 8px;
+    font-size: 0.74rem;
+  }
 }
 
 .cart-backdrop {
