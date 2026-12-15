@@ -5,7 +5,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>Catalog | Rabet Jewelry</title>
   <link rel="icon" type="image/jpeg" href="logo.jpeg">
-  <link rel="stylesheet" href="style.css">
+  <link rel="stylesheet" href="css/style.css" />
 </head>
 <body>
 
@@ -102,12 +102,10 @@
       <div class="filter-pills" id="category-filters" role="group" aria-label="Filter by category">
         <button type="button" class="filter-btn active" data-category="all">All</button>
         <button type="button" class="filter-btn" data-category="Necklaces">Necklaces</button>
-        <button type="button" class="filter-btn" data-category="Watches">Watches</button>
-        <button type="button" class="filter-btn" data-category="Handbags">Handbags</button>
-        <button type="button" class="filter-btn" data-category="Totebags">Totebags</button>
-        <button type="button" class="filter-btn" data-category="Chestbags">Chestbags</button>
-        <button type="button" class="filter-btn" data-category="Fannypacks">Fannypacks</button>
-        <button type="button" class="filter-btn" data-category="Sidebags">Sidebags</button>
+        <button type="button" class="filter-btn" data-category="Watch and bracelet">Watch &amp; Bracelet</button>
+        <button type="button" class="filter-btn" data-category="Watch and necklace">Watch &amp; Necklace</button>
+        <button type="button" class="filter-btn" data-category="Rings">Rings</button>
+        <button type="button" class="filter-btn" data-category="Bracelets">Bracelets</button>
       </div>
     </section>
 
@@ -173,9 +171,9 @@
     </div>
   </aside>
 
-  <script type="module" src="./firebase-config.js"></script>
+  <script type="module" src="./js/firebase-config.js"></script>
   <script type="module">
-    import { db, logStoreActivity } from "./firebase-config.js";
+    import { db, logStoreActivity } from "./js/firebase-config.js";
     import { collection, getDocs } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
 
     // Sidebar toggle
@@ -585,26 +583,27 @@ renderCart();
         btn.classList.add("active");
         activeCategory = btn.dataset.category;
         renderProducts();
-        loadProducts();
-        
-        const themeToggle = document.getElementById("theme-toggle");
-
-        function applyRabetTheme() {
-          const isLight = localStorage.getItem("rabet-theme") === "light";
-          document.body.classList.toggle("light-theme", isLight);
-        }
-
-        applyRabetTheme();
-
-        if (themeToggle) {
-          themeToggle.addEventListener("click", () => {
-            const nextIsLight = !document.body.classList.contains("light-theme");
-            document.body.classList.toggle("light-theme", nextIsLight);
-            localStorage.setItem("rabet-theme", nextIsLight ? "light" : "dark");
-          });
-        }
       });
     });
+
+    loadProducts();
+    
+    const themeToggle = document.getElementById("theme-toggle");
+
+    function applyRabetTheme() {
+      const isLight = localStorage.getItem("rabet-theme") === "light";
+      document.body.classList.toggle("light-theme", isLight);
+    }
+
+    applyRabetTheme();
+
+    if (themeToggle) {
+      themeToggle.addEventListener("click", () => {
+        const nextIsLight = !document.body.classList.contains("light-theme");
+        document.body.classList.toggle("light-theme", nextIsLight);
+        localStorage.setItem("rabet-theme", nextIsLight ? "light" : "dark");
+      });
+    }
   </script>
 </body>
 </html>
