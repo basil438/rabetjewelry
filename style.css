@@ -3197,6 +3197,7 @@ body.light-theme main.main-content section.card {
 /* Mobile Filter Pills — Horizontal Compact Strip */
 @media (max-width: 768px) {
   .filter-pills,
+   #category-filters,
   .filter-bar,
   .category-filters,
   .catalog-filters {
@@ -3212,14 +3213,17 @@ body.light-theme main.main-content section.card {
   }
 
   .filter-pills::-webkit-scrollbar,
+   #category-filters:-webkit-scrollbar,
   .filter-bar::-webkit-scrollbar,
   .category-filters::-webkit-scrollbar,
   .catalog-filters::-webkit-scrollbar {
     display: none;
   }
 
+  .filter-btn,
   .filter-pill,
   .filter-pills button,
+   #category-filters button,
   .filter-bar button,
   .category-filters button,
   .catalog-filters button {
