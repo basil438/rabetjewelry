@@ -3193,3 +3193,41 @@ body.light-theme main.main-content section.card {
     grid-template-columns: repeat(4, 1fr);
   }
 }
+
+/* Mobile Filter Pills — Horizontal Compact Strip */
+@media (max-width: 768px) {
+  .filter-pills,
+  .filter-bar,
+  .category-filters,
+  .catalog-filters {
+    display: flex;
+    flex-direction: row;
+    flex-wrap: nowrap;
+    align-items: center;
+    gap: 8px;
+    overflow-x: auto;
+    -webkit-overflow-scrolling: touch;
+    scrollbar-width: none;
+    padding-bottom: 4px;
+  }
+
+  .filter-pills::-webkit-scrollbar,
+  .filter-bar::-webkit-scrollbar,
+  .category-filters::-webkit-scrollbar,
+  .catalog-filters::-webkit-scrollbar {
+    display: none;
+  }
+
+  .filter-pill,
+  .filter-pills button,
+  .filter-bar button,
+  .category-filters button,
+  .catalog-filters button {
+    flex: 0 0 auto;
+    width: auto;
+    white-space: nowrap;
+    padding: 8px 14px;
+    font-size: 0.82rem;
+    border-radius: 999px;
+  }
+}
