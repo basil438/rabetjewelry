@@ -1026,6 +1026,95 @@ footer {
   font-size: 0.84rem;
 }
 
+/* Customer Concierge Section — Dark (Default) */
+.concierge-card {
+  margin-top: 24px;
+  padding: 28px;
+  border: 1px solid rgba(229, 190, 73, 0.28);
+  background: linear-gradient(145deg, #111622 0%, #0d1118 100%);
+}
+
+.concierge-eyebrow {
+  font-size: 0.75rem;
+  font-weight: 700;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  color: #e5be49;
+  margin-bottom: 6px;
+}
+
+.concierge-title {
+  margin: 0 0 10px;
+  font-size: 1.5rem;
+  color: #ffffff;
+}
+
+.concierge-desc {
+  margin: 0 0 22px;
+  color: #94a3b8;
+  font-size: 0.95rem;
+  line-height: 1.6;
+  max-width: 620px;
+}
+
+.concierge-actions {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+  gap: 14px;
+}
+
+.concierge-btn {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 10px;
+  padding: 14px 18px;
+  border-radius: 10px;
+  font-weight: 600;
+  text-decoration: none;
+}
+
+.concierge-btn-whatsapp {
+  background: #25d366;
+  color: #0c0e13;
+}
+
+.concierge-btn-call {
+  background: #e5be49;
+  color: #0c0e13;
+}
+
+.concierge-btn-email {
+  background: #1a2230;
+  color: #f8fafc;
+  border: 1px solid rgba(248, 250, 252, 0.14);
+}
+
+/* Customer Concierge Section — Light Theme */
+body.light-theme .concierge-card {
+  background: #ffffff;
+  border: 1px solid rgba(15, 23, 42, 0.14);
+  box-shadow: 0 8px 24px rgba(15, 23, 42, 0.06);
+}
+
+body.light-theme .concierge-eyebrow {
+  color: #9a6b16;
+}
+
+body.light-theme .concierge-title {
+  color: #0f172a;
+}
+
+body.light-theme .concierge-desc {
+  color: #475569;
+}
+
+body.light-theme .concierge-btn-email {
+  background: #f1f5f9;
+  color: #0f172a;
+  border: 1px solid rgba(15, 23, 42, 0.18);
+}
+
 /* Cart Drawer & Overlay */
 #cart-section,
 .cart-drawer {
