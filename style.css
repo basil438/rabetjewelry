@@ -984,7 +984,7 @@ footer {
   margin-bottom: 20px;
 }
 
-.main.main-content > h1,
+main.main-content > h1,
 .page-hero h1,
 .page-header h1 {
   font-family: var(--font-serif);
@@ -993,7 +993,7 @@ footer {
   letter-spacing: 0.03em;
   background: linear-gradient(135deg, #f5d3c8 0%, #d4958a 52%, #e8b094 100%);
   -webkit-background-clip: text;
-  -background-clip: text;
+  background-clip: text;
   -webkit-text-fill-color: transparent;
   color: var(--text-primary);
   margin-bottom: 8px;
