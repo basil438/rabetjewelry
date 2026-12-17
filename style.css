@@ -2081,7 +2081,7 @@ main.main-content section.card::before {
   pointer-events: none;
 }
 
-main.main-content section.card > div:last-child {
+main.main-content section.card > div:last-child:not(#category-filters) {
   display: grid;
   grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
   gap: 14px;
