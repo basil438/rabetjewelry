@@ -2065,9 +2065,9 @@ main.main-content .grid-2 > .card:hover {
 main.main-content section.card {
   position: relative;
   overflow: hidden;
-  margin-top: 24px !important;
-  padding: 28px !important;
-  border-radius: 18px !important;
+  margin-top: 24px;
+  padding: 28px;
+  border-radius: 18px;
   background: var(--bg-surface);
   border: 1px solid var(--border-soft);
   box-shadow: 0 12px 30px rgba(0, 0, 0, 0.24);
@@ -2082,19 +2082,19 @@ main.main-content section.card::before {
 }
 
 main.main-content section.card > div:last-child {
-  display: grid !important;
-  grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)) !important;
-  gap: 14px !important;
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+  gap: 14px;
   margin-top: 4px;
 }
 
 main.main-content section.card > div:last-child > a {
-  display: flex !important;
-  align-items: center !important;
-  justify-content: center !important;
-  gap: 10px !important;
-  padding: 14px 18px !important;
-  border-radius: 12px !important;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 10px;
+  padding: 14px 18px;
+  border-radius: 12px;
   text-decoration: none;
   font-weight: 600;
   backdrop-filter: blur(8px);
