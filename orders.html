@@ -119,7 +119,7 @@
 
           const q = isAdmin
             ? query(activityRef, orderBy("timestamp", "desc"), limit(30))
-            : query(activityRef, where("userId", "==", user.uid), limit(40));
+            : query(activityRef, where("userEmail", "==", user.email), limit(40));
 
           const snap = await getDocs(q);
           renderActivityRows(feed, snap);
