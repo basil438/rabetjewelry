@@ -1328,6 +1328,59 @@ textarea:focus {
     font-size: 0.82rem;
     border-radius: 999px;
   }
+
+   #my-orders-list,
+  #activity-feed {
+    padding: 4px 14px;
+  }
+
+  .order-row {
+    display: flex !important;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px 10px;
+    padding: 14px 0;
+  }
+
+  .order-row > * {
+    min-width: 0;
+    max-width: 100%;
+  }
+
+  .order-row .order-item {
+    flex: 1 1 100%;
+    word-break: break-word;
+  }
+
+  .order-row .order-status {
+    margin-left: auto;
+    flex-shrink: 0;
+  }
+
+  .order-row .order-total {
+    flex: 1 1 100%;
+    font-weight: 700;
+  }
+
+  .activity-row {
+    display: flex !important;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 6px 10px;
+    padding: 14px 0;
+  }
+
+  .activity-row > * {
+    min-width: 0;
+    max-width: 100%;
+    word-break: break-word;
+  }
+
+  .activity-row .activity-details,
+  .activity-row .activity-time {
+    flex: 1 1 100%;
+  }
 }
 
 /* =========================================================
