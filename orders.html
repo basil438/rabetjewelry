@@ -67,85 +67,117 @@
                 getDocs
             } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
 
-            onAuthStateChanged(auth, async (user) => {
-                const ordersBox = document.getElementById("my-orders-list");
-                if (!ordersBox) return;
+        async function checkIsAdmin(user) {
+        if (!user) return false;
+        // Option A: check a Firestore user profile doc (e.g. users/{uid} -> { role: "admin" })
+        // const userSnap = await getDoc(doc(db, "users", user.uid));
+        // return userSnap.exists() && userSnap.data().role === "admin";
 
-            if (!user) {
-               ordersBox.innerHTML = `<p>Please <a href="profile.html" style="color:#d4af37;">sign in</a> to view your personal orders.</p>`;
-               return;
-            }
+        // Option B: check Firebase ID token custom claim (if set via backend/Admin SDK)
+        const tokenResult = await user.getIdTokenResult();
+        return tokenResult.claims.admin === true || tokenResult.claims.role === "admin";
+      }
 
-            try {
-                const q = query(collection(db, "orders"), where("userId", "==", user.uid));
-                const snapshot = await getDocs(q);
-
-                if (snapshot.empty) {
-                   ordersBox.innerHTML = `<p>No orders placed yet. Visit <a href="index.html" style="color:#d4af37;">Products Catalog</a> to place one.</p>`;
-                   return;
-                }
-
-                ordersBox.innerHTML = "";
-                snapshot.forEach((docSnap) => {
-                    const o = docSnap.data();
-
-                    const itemTitle = Array.isArray(o.items) && o.items.length
-                        ? o.items.map((item) => `${item.name || "Item"} x${Number(item.qty || 1)}`).join(", ")
-                        : (o.productName || "Jewelry Order");
-
-                    const itemCode = o.productCode || (Array.isArray(o.items) && o.items[0]?.code) || "";
-                    const rawTotal = o.totalAmount ?? o.price ?? 0;
-                    const safeTotal = Number.isFinite(Number(rawTotal)) ? Number(rawTotal) : 0;
-
-                    ordersBox.innerHTML += `
-                      <div style="order-row"></div>
-                        <div class="order-item"><strong>${itemTitle}</strong> <span class="order-code">${itemCode}</span></div>
-                        <div class="order-tracking${o.trackingCode || ""}</div>
-                        <div class="order-status"><span class="badge">${o.status || "Pending"}</span></div>
-                        <div class="order-total">KES ${safeTotal.toLocaleString()}</div>
-                      </div>
-                    `;
-                });
-            } catch (err) {
-                console.error("Failed to load personal orders:", err);
-                ordersBox.innerHTML = `<p style="color:#ef4444;">Unable to load orders right now.</p>`;
-            }
-        });
-
-        async function loadActivityLogs() {
-            const feed = document.getElementById("activity-feed");
-            if (!feed) return;
-
-            try {
-                const q = query(collection(db, "activity_logs"), orderBy("timestamp", "desc"), limit(20));
-                const snap = await getDocs(q);
-
-                if (snap.empty) {
-                   feed.innerHTML = `<p>No store activities recorded yet.</p>`;
-                   return;
-                }
-
-                feed.innerHTML = "";
-                snap.forEach((docSnap) => {
-                    const log = docSnap.data();
-                    const timeStr = log.timestamp && typeof log.timestamp.toDate === "function"
-                        ? log.timestamp.toDate().toLocaleString()
-                        : "Just now";
-
-                    feed.innerHTML += `
-                        <div class="activity-row">
-                            <span class="badge">${log.actionType || "ACTIVITY"}</span>
-                            <span class="activity-user"><strong>${log.userEmail || "Store"}</strong></span>
-                            <span class="activity-details">${log.details || ""}</span>
-                            <span class="activity-time">${timeStr}</span>
-                        </div>
-                    `;
-                });
-            } catch (err) {
-                console.error("Failed to load activity logs:", err);
-            }
+      function renderActivityRows(feed, snap) {
+        if (snap.empty) {
+          feed.innerHTML = `<p>No activity recorded for your account yet.</p>`;
+          return;
         }
 
+        feed.innerHTML = "";
+        snap.forEach((docSnap) => {
+          const log = docSnap.data();
+          const timeStr = log.timestamp && typeof log.timestamp.toDate === "function"
+            ? log.timestamp.toDate().toLocaleString()
+            : "Just now";
+
+          feed.innerHTML += `
+            <div class="activity-row">
+              <span class="badge">${log.actionType || "ACTIVITY"}</span>
+              <span class="activity-user"><strong>${log.userEmail || "Account"}</strong></span>
+              <span class="activity-details">${log.details || ""}</span>
+              <span class="activity-time">${timeStr}</span>
+            </div>
+          `;
+        });
+      }
+
+      async function loadActivityLogs(user) {
+        const feed = document.getElementById("activity-feed");
+        if (!feed) return;
+
+        if (!user) {
+          feed.innerHTML = `<p>Please <a href="profile.html" style="color:#d4af37;">sign in</a> to view your account activity.</p>`;
+          return;
+        }
+
+        feed.innerHTML = `<p>Loading activity logs...</p>`;
+
+        try {
+          const isAdmin = await checkIsAdmin(user);
+          const activityRef = collection(db, "activity_logs");
+
+          const q = isAdmin
+            ? query(activityRef, orderBy("timestamp", "desc"), limit(30))
+            : query(activityRef, where("userId", "==", user.uid), orderBy("timestamp", "desc"), limit(20));
+
+          const snap = await getDocs(q);
+          renderActivityRows(feed, snap);
+        } catch (err) {
+          console.error("Failed to load activity logs:", err);
+          feed.innerHTML = `<p style="color:#ef4444;">Unable to load activity logs right now.</p>`;
+        }
+      }
+
+      onAuthStateChanged(auth, async (user) => {
+        const ordersBox = document.getElementById("my-orders-list");
+
+        // Always update activity feed for the current auth state
+        loadActivityLogs(user);
+
+        if (!ordersBox) return;
+
+        if (!user) {
+          ordersBox.innerHTML = `<p>Please <a href="profile.html" style="color:#d4af37;">sign in</a> to view your personal orders.</p>`;
+          return;
+        }
+
+        try {
+          const q = query(collection(db, "orders"), where("userId", "==", user.uid));
+          const snapshot = await getDocs(q);
+
+          if (snapshot.empty) {
+            ordersBox.innerHTML = `<p>No orders placed yet. Visit <a href="index.html" style="color:#d4af37;">Products Catalog</a> to place one.</p>`;
+            return;
+          }
+
+          ordersBox.innerHTML = "";
+          snapshot.forEach((docSnap) => {
+            const o = docSnap.data();
+
+            const itemTitle = Array.isArray(o.items) && o.items.length
+              ? o.items.map((item) => `${item.name || "Item"} x${Number(item.qty || 1)}`).join(", ")
+              : (o.productName || "Jewelry Order");
+
+            const itemCode = o.productCode || (Array.isArray(o.items) && o.items[0]?.code) || "";
+            const rawTotal = o.totalAmount ?? o.price ?? 0;
+            const safeTotal = Number.isFinite(Number(rawTotal)) ? Number(rawTotal) : 0;
+
+            ordersBox.innerHTML += `
+              <div class="order-row">
+                <div class="order-item"><strong>${itemTitle}</strong> <span class="order-code">${itemCode}</span></div>
+                <div class="order-tracking">${o.trackingCode || ""}</div>
+                <div class="order-status"><span class="badge">${o.status || "Pending"}</span></div>
+                <div class="order-total">KES ${safeTotal.toLocaleString()}</div>
+              </div>
+            `;
+          });
+        } catch (err) {
+          console.error("Failed to load personal orders:", err);
+          ordersBox.innerHTML = `<p style="color:#ef4444;">Unable to load orders right now.</p>`;
+        }
+      });
+            
         loadActivityLogs();
 
         const sidebarToggle = document.getElementById("sidebar-toggle");
