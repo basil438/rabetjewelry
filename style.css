@@ -984,6 +984,7 @@ footer {
   margin-bottom: 20px;
 }
 
+.main.main-content > h1,
 .page-hero h1,
 .page-header h1 {
   font-family: var(--font-serif);
@@ -995,7 +996,7 @@ footer {
   -background-clip: text;
   -webkit-text-fill-color: transparent;
   color: var(--text-primary);
-  margin-bottom: 6px;
+  margin-bottom: 8px;
 }
 
 .concierge-grid,
