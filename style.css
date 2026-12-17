@@ -999,6 +999,16 @@ main.main-content > h1,
   margin-bottom: 8px;
 }
 
+main.main-content > h1 + p,
+main.main-content > p.subtitle {
+  font-family: var(--font-sans);
+  font-size: 0.9rem;
+  line-height: 1.5;
+  color: var(--text-secondary);
+  max-width: 540px;
+  margin-bottom: 20px;
+}
+
 .concierge-grid,
 .info-grid {
   display: grid;
