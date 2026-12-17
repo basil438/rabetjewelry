@@ -119,13 +119,13 @@
 
           const q = isAdmin
             ? query(activityRef, orderBy("timestamp", "desc"), limit(30))
-            : query(activityRef, where("userId", "==", user.uid), orderBy("timestamp", "desc"), limit(20));
+            : query(activityRef, where("userId", "==", user.uid), limit(40));
 
           const snap = await getDocs(q);
           renderActivityRows(feed, snap);
         } catch (err) {
           console.error("Failed to load activity logs:", err);
-          feed.innerHTML = `<p style="color:#ef4444;">Unable to load activity logs right now.</p>`;
+          feed.innerHTML = `<p style="color:#ef4444;">Unable to load activity logs (${err.code || err.message}).</p>`;
         }
       }
 
