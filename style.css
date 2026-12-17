@@ -2391,6 +2391,11 @@ body.light-theme #admin-panel .grid-2 > .card:last-child > div > div:hover {
   border-radius: 10px;
   box-shadow: 0 0 18px rgba(212, 175, 55, 0.35), inset 0 1px 0 rgba(255, 255, 255, 0.25);
   transition: all 0.2s ease;
+   width: 100%;
+   padding: 13px 20px;
+   margin-top: 8px;
+   font-size: 0.9rem;
+   letter-spacing: 0.04em;
 }
 
 #admin-panel form button[type="submit"]:hover,
