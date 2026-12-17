@@ -1000,7 +1000,7 @@ main.main-content > h1,
 }
 
 main.main-content > h1 + p,
-main.main-content > p.subtitle {
+main.main-content > .subtitle {
   font-family: var(--font-sans);
   font-size: 0.9rem;
   line-height: 1.5;
