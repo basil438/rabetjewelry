@@ -268,13 +268,13 @@
                     const loc = data?.deliveryLocation;
                     renderAvatar(data?.photoURL || user.photoURL || "", data?fullName || user.email);
                     document.getElementById("photo-url-input").value = data?.photoURL || "";
-                    initialDeliveryMap(
+                    initDeliveryMap(
                         typeof loc?.lat === "number" ? loc.lat : -1.3961,
                         typeof loc?.lng === "number" ? loc.lng : 36.7595,
                         loc?.landmark || ""
                     );
                 } else {
-                    document.getElementById("prof-name").tectContent = user.email;
+                    document.getElementById("prof-name").textContent = user.email;
                     document.getElementById("prof-email").textContent = user.email;
                 }
             } else {
