@@ -1,0 +1,6 @@
+User-agent:  *
+Allow: /
+Disallow: /admin.html
+Disallow: /orders.html
+
+Sitemap: https://basil438.github.io/rabetjewel/sitemap.xml
