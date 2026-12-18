@@ -1162,6 +1162,53 @@ textarea:focus {
   border-color: var(--accent);
 }
 
+/* Style the primary .btn (fixes "Save Delivery Pin") */
+.btn {
+  background: var(--accent, #d4af37);
+  color: #141112;
+  border: 1px solid var(--accent, #d4af37);
+  border-radius: 999px;
+  padding: 10px 18px;
+  font-size: 0.78rem;
+  font-weight: 700;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  cursor: pointer;
+  transition: opacity 0.2s ease, transform 0.15s ease;
+}
+
+.btn:hover {
+  opacity: 0.9;
+  transform: translateY(-1px);
+}
+
+/* Style the native "Choose File" button */
+input[type="file"] {
+  font-size: 0.82rem;
+  color: inherit;
+  cursor: pointer;
+}
+
+input[type="file"]::file-selector-button {
+  background: transparent;
+  color: var(--accent, #d4af37);
+  border: 1px solid var(--accent, #d4af37);
+  border-radius: 999px;
+  padding: 8px 16px;
+  margin-right: 12px;
+  font-size: 0.75rem;
+  font-weight: 700;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  cursor: pointer;
+  transition: background 0.2s ease, color 0.2s ease;
+}
+
+input[type="file"]::file-selector-button:hover {
+  background: var(--accent, #d4af37);
+  color: #141112;
+}
+
 /* =========================================================
    MOBILE LAYOUT (<= 768px — iPhone SE & Redmi A3X)
    ========================================================= */
