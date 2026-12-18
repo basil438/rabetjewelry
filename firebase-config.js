@@ -3,8 +3,10 @@ import { getAuth, onAuthStateChanged } from "https://www.gstatic.com/firebasejs/
 import {
     getFirestore,
     collection,
+    doc,
+    getDoc,
     addDoc,
-    getDocs ,
+    getDocs,
     serverTimestamp
 } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
 
@@ -39,7 +41,7 @@ export async function logStoreActivity(actionType, description, userEmail = "Gue
 }
 
 export async function seedDefaultProductsIfEmpty() {
-    const snap = await getDocs(collection(db,"products"));
+    const snap = await getDocs(collection(db, "products"));
     if (snap.empty) {
         const defaults = [
             {
@@ -48,7 +50,7 @@ export async function seedDefaultProductsIfEmpty() {
                 category: "Necklaces",
                 price: 4500,
                 stock: 2,
-                image: "https://images.unsplash.com/photo-1599643478518-a784e5dc4c8f?auto=formart&fit=crop&q=80"
+                image: "https://images.unsplash.com/photo-1599643478518-a784e5dc4c8f?auto=format&fit=crop&q=80"
             }
         ];
 
@@ -58,14 +60,71 @@ export async function seedDefaultProductsIfEmpty() {
     }
 }
 
-onAuthStateChanged(auth, (user) => {
+function getInitials(label = "RJ") {
+    const parts = String(label).trim().split(/\s+/);
+    return ((parts[0]?.[0] || "") + (parts[1]?.[0] || "")).toUpperCase() || "RJ";
+}
+
+function escapeHtml(value = "") {
+    return String(value)
+        .replaceAll("&", "&amp;")
+        .replaceAll("<", "&lt;")
+        .replaceAll(">", "&gt;")
+        .replaceAll('"', "&quot;");
+}
+
+export async function renderSidebarUser(user = auth.currentUser) {
     const badge = document.getElementById("sidebar-user");
-    if (badge) {
-        if (user) {
-            const roleTag = user.email === ADMIN_EMAIL ? ` <span class="badge">ADMIN</span>` : "";
-            badge.innerHTML = `Signed in as:${roleTag}<br><strong style="color:#d4af37;">${user.email}</strong>`;
-        } else {
-            badge.innerHTML = `Status: <strong>Guest Visitor</strong><br><a href="profile.html" style="color:#d4af37; text-decoration:none;">Sign In / Create Profile -></a>`;
-        }
+    if (!badge) return;
+
+    if (!user) {
+        badge.innerHTML = `
+            <div class="sidebar-user-row">
+                <span class="sidebar-avatar-fallback">RJ</span>
+                <div class="sidebar-user-meta">
+                    <span class="sidebar-user-name">Guest Visitor</span>
+                    <a href="profile.html" class="sidebar-user-sub" style="color:#d4af37; text-decoration:none;">Sign In / Create Profile -&gt;</a>
+                </div>
+            </div>
+        `;
+        return;
     }
+
+    let profile = {};
+    try {
+        const snap = await getDoc(doc(db, "users", user.uid));
+        if (snap.exists()) profile = snap.data();
+    } catch (error) {
+        console.warn("Could not load user profile for sidebar:", error);
+    }
+
+    const isAdmin = user.email === ADMIN_EMAIL || profile.role === "admin";
+    const displayName = profile.fullName || user.displayName || user.email || "Member";
+    const subText = profile.username ? `@${profile.username}` : (user.email || "");
+    const photoURL = profile.photoURL || user.photoURL || "";
+    const initials = getInitials(displayName);
+    const roleTag = isAdmin ? ` <span class="badge">ADMIN</span>` : "";
+
+    badge.innerHTML = `
+        <div class="sidebar-user-row">
+            ${
+                photoURL
+                    ? `<img src="${escapeHtml(photoURL)}" alt="${escapeHtml(displayName)}" class="sidebar-avatar" onerror="this.style.display='none'; this.nextElementSibling.style.display='inline-flex';">
+                       <span class="sidebar-avatar-fallback" style="display:none;">${escapeHtml(initials)}</span>`
+                    : `<span class="sidebar-avatar-fallback">${escapeHtml(initials)}</span>`
+            }
+            <div class="sidebar-user-meta">
+                <span class="sidebar-user-name">${escapeHtml(displayName)}${roleTag}</span>
+                <span class="sidebar-user-sub">${escapeHtml(subText)}</span>
+            </div>
+        </div>
+    `;
+}
+
+onAuthStateChanged(auth, (user) => {
+    renderSidebarUser(user);
+});
+
+window.addEventListener("rabet-profile-updated", () => {
+    renderSidebarUser(auth.currentUser);
 });
