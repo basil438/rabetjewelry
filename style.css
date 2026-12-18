@@ -3272,6 +3272,59 @@ body.light-theme main.main-content section.card {
   font-weight: 600;
 }
 
+.sidebar-user-row {
+   display: flex;
+   align-items: center;
+   gap: 10px;
+}
+
+.sidebar-avatar {
+   width: 34px;
+   height: 34px;
+   border-radius: 50%;
+   object-fit: cover;
+   border: 1.5x solid var(--accent, #d4af37);
+   flex-shrink: 0;
+}
+
+.sidebar-avatar-fallback {
+   width: 34px;
+   height: 34px;
+   border-radius: 50%;
+   display: inline-flex;
+   align-items: center;
+   justify-content: center;
+   background: var(--bg-elevated, #1e1a1d);
+   border: 1.5px solid var(--accent, #d4af37);
+   color: var(--accent-light, #f8e396);
+   font-size: 0.78rem;
+   font-weight 700;
+   flex-shrink: 0;
+}
+
+.sidebar-user-meta {
+   min-width: 0;
+   line-height: 1,25;
+}
+
+.sidebar-user-name {
+   display: block;
+   font-size: 0.85rem;
+   font-weight: 600;
+   white-space: nowrap;
+   overflow: hidden;
+   text-overflow: ellipsis;
+}
+
+.sidebar-user-sub {
+   display: block;
+   font-size: 0.72rem;
+   opacity: 0.75;
+   white-space: nowrap;
+   overflow: hidden;
+   text-overflow: ellipsis;
+}
+
 /* =========================================================
    MOBILE & DESKTOP REFINEMENTS FOR SECONDARY PAGES
    ========================================================= */
