@@ -65,11 +65,12 @@
             </div>
 
             <div style="margin-bottom:18px;">
-                <label for="photo-url-input" style="display:block; font-size:0.85rem; margin-bottom:6px;"><strong>Profile Picture URL</strong></label>
-                <div style="display:flex; gap:8px; flex-wrap:wrap;">
-                    <input type="url" id="photo-url-input" placeholder="Paste image URL (https://...)" style="flex:1 1 220px;">
-                    <button type="button" id="save-photo-btn" class="btn" style="max-width:160px;">Save Photo</button>
+                <label for="photo-file-input" style="display:block; font-size:0.85rem; margin-bottom:6px;"><strong>Profile Picture (Phone Gallery / Computer)</strong></label>
+                <div style="display:flex; gap:8px; flex-wrap:wrap; align-items:center;">
+                    <input type="file" id="photo-file-input" accept="image/*" style="flex:1 1 220px;">
+                    <button type="button" id="remove-photo-btn" class="btn btn-outline" style="max-width:160px;">Remove Photo</button>
                 </div>
+                <p id="photo-status-text" class="subtitle" style="font-size:0.8rem; margin-top:6px; margin-bottom:0;">Select an image from your device to upload automatically.</p>
             </div>
 
             <p style="margin-bottom:8px;"><strong>Email:</strong> <span id="prof-email"></span></p>
@@ -133,6 +134,8 @@
         const statusMsg = document.getElementById("status-msg");
         const profileView = document.getElementById("profile-view");
         const authForms = document.getElementById("auth-forms");
+        const photoFileInput = document.getElementById("photo-file-input");
+        const photoStatusText = document.getElementById("photo-status-text");
 
         let deliveryMap = null;
         let deliveryMarker = null;
@@ -153,6 +156,28 @@
                 img.style.display = "none";
                 initials.style.display = "block";
             }
+        }
+
+        function fileToCompressedDataUrl(file, maxSize = 256, quality = 0.8) {
+            return new Promise((resolve, reject) => {
+                const reader = new FileReader();
+                reader.onload = () => {
+                    const img = new Image();
+                    img.onload = () => {
+                        const canvas = document.createElement("canvas");
+                        const scale = Math.min(maxSize / img.width, maxSize / img.height, 1);
+                        canvas.width = Math.max(1, Math.round(img.width * scale));
+                        canvas.height = Math.max(1, Math.round(img.height * scale));
+                        const ctx = canvas.getContext("2d");
+                        ctx.drawImage(img, 0, 0, canvas.width, canvas.height);
+                        resolve(canvas.toDataURL("image/jpeg", quality));
+                    };
+                    img.onerror = () => reject(new Error("Could not decode the selected image."));
+                    img.src = reader.result;
+                };
+                reader.onerror = () => reject(new Error("Could not read the selected file."));
+                reader.readAsDataURL(file);
+            });
         }
 
         function initDeliveryMap(lat, lng, landmark = "") {
@@ -201,7 +226,6 @@
 
                     const loc = data?.deliveryLocation;
                     renderAvatar(data?.photoURL || user.photoURL || "", data?.fullName || user.email);
-                    document.getElementById("photo-url-input").value = data?.photoURL || "";
                     initDeliveryMap(
                         typeof loc?.lat === "number" ? loc.lat : -1.3961,
                         typeof loc?.lng === "number" ? loc.lng : 36.7595,
@@ -265,16 +289,46 @@
             await signOut(auth);
         });
 
-        document.getElementById("save-photo-btn").addEventListener("click", async () => {
+        photoFileInput.addEventListener("change", async (e) => {
+            const file = e.target.files?.[0];
+            const user = auth.currentUser;
+            if (!file || !user) return;
+
+            if (!file.type.startsWith("image/")) {
+                statusMsg.innerHTML = `<div class="card" style="border-color:#ef4444;">Please choose an image file.</div>`;
+                return;
+            }
+
+            const fullName = document.getElementById("prof-name").textContent || user.email;
+            photoStatusText.textContent = "Compressing and saving photo...";
+
+            try {
+                const photoDataUrl = await fileToCompressedDataUrl(file);
+                if (photoDataUrl.length > 900000) {
+                    throw new Error("That photo is still too large after compression. Try a smaller image.");
+                }
+                await setDoc(doc(db, "users", user.uid), { photoURL: photoDataUrl }, { merge: true });
+                renderAvatar(photoDataUrl, fullName);
+                photoStatusText.textContent = "Profile picture updated from your device.";
+                statusMsg.innerHTML = `<div class="card" style="border-color:#10b981;">Profile picture updated.</div>`;
+            } catch (err) {
+                photoStatusText.textContent = "Select an image from your device to upload automatically.";
+                statusMsg.innerHTML = `<div class="card" style="border-color:#ef4444;">${err.message}</div>`;
+            } finally {
+                photoFileInput.value = "";
+            }
+        });
+
+        document.getElementById("remove-photo-btn").addEventListener("click", async () => {
             const user = auth.currentUser;
             if (!user) return;
-            const photoURL = document.getElementById("photo-url-input").value.trim();
             const fullName = document.getElementById("prof-name").textContent || user.email;
 
             try {
-                await setDoc(doc(db, "users", user.uid), { photoURL }, { merge: true });
-                renderAvatar(photoURL, fullName);
-                statusMsg.innerHTML = `<div class="card" style="border-color:#10b981;">Profile picture updated.</div>`;
+                await setDoc(doc(db, "users", user.uid), { photoURL: "" }, { merge: true });
+                renderAvatar("", fullName);
+                photoStatusText.textContent = "Profile picture removed.";
+                statusMsg.innerHTML = `<div class="card" style="border-color:#10b981;">Profile picture removed.</div>`;
             } catch (err) {
                 statusMsg.innerHTML = `<div class="card" style="border-color:#ef4444;">${err.message}</div>`;
             }
