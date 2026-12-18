@@ -6,6 +6,7 @@
     <title>Customer Profile | Rabet Jewelry</title>
     <link rel="icon" type="image/jpeg" href="logo.jpeg">
     <link rel="stylesheet" href="style.css">
+    <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
 </head>
 <body>
     <aside class="sidebar closed" id="sidebar">
@@ -49,15 +50,47 @@
         <p class="subtitle">Create your unique customer profile to place orders and save your delivery details.</p>
         <div id="status-msg"></div>
 
-        <!-- Logged-In Profile View -->
         <div id="profile-view" class="card" style="display:none;">
-            <h2 id="prof-name" style="color:#d4af37; margin-bottom:4px;"></h2>
-            <p id="prof-username" class="subtitle" style="margin-bottom:18px;"></p>
-            <p style="margin-bottom:8px;"><strong>Email:</strong> <span id="prof-email"></span></p>
-            <p style="margin-bottom:8px;"><strong>Phone Number:</strong> <span id="prof-phone"></span></p>
-            <p style="margin-bottom:22px;"><strong>Shipping Address:</strong> <span id="prof-address"></span></p>
-            <button id="logout-btn" class="btn btn-outline" style="max-width:200px;">Sign Out</button>
-        </div>
+            <div style="display:flex; align-items:center; gap:16px; flex-wrap:wrap; margin-bottom:18px;">
+                <div id="prof-avatar-wrap" style="width:72px; height:72px; border-radius:50%; overflow:hidden; border:2px solid var(--accent); display:flex; align-items:center; justify-content:center; background:var(--bg-elevated); font-family:var(--font-serif); font-size:1.4rem; font-weight:700; color:var(--accent-light); flex-shrink:0;">
+                    <span id="prof-initials">RJ</span>
+                    <img id="prof-avatar-img" alt="Profile photo" style="display:none; width:100%; height:100%; object-fit:cover;">
+                </div>
+                <div>
+                    <h2 id="prof-name" style="margin-bottom:4px;"></h2>
+                    <p id="prof-username" class="subtitle" style="margin-bottom:0;"></p>
+                </div>
+             </div>
+
+             <div style="margin-bottom:18px;">
+                 <label for="photo-url-input" style="display:block; font-size:0.85rem; margin-bottom:6px;"><strong>Profile Picture URL</strong></label>
+                 <div style="display:flex; gap:8px; flex-wrap:wrap;">
+                     <input type="url" id="photo-url-input" placeholder="Paste image URL (https://...)" style="flex:1 1 220px;">
+                     <button type="button" id="save-photo-btn" class="btn" style="max-width:160px;">Save Photo</button>
+                 </div>
+             </div>
+
+             <p style="margin-bottom:8px;"><strong>Email:</strong> <span id="prof-email"></span></p>
+             <p style="margin-bottom:8px;"><strong>Phone Number:</strong> <span id="prof-phone"></span></p>
+             <p style="margin-bottom:18px;"><strong>Shipping Address:</strong> <span id="prof-address"></span></p>
+
+             <hr style="border:none; border-top:1px solid var(--border-soft); margin:20px 0;">
+
+             <h3 style="margin-bottom:6px;">Exact Delivery Pin</h3>
+             <p class="subtitle" style="margin-bottom:12px;">Tap on the map or use your current location to set where deliveries should go.</p>
+
+             <div style="display:flex; gap:8px; flex-wrap:wrap; margin-bottom:10px;">
+                 <button type="button" id="locate-me-btn" class="btn btn-outline" style="max-width:220px;">Use My Current Location</button>
+                 <button type="button" id="save-location-btn" class="btn" style="max-width:180px;">Save Delivery Pin</button>
+             </div>
+
+             <div id="delivery-map" style="height:260px; width:100%; border-radius:14px; overflow:hidden; border:1px solid var(--border-soft); margin-bottom:10px; touch-action:none;"></div>
+
+             <input type="text" id="delivery-landmark" placeholder="Landmark / Apartment / Gate instructions (optional)" style="margin-bottom:8px;">
+             <p id="saved-coords-text" class="subtitle" style="font-size:0.8rem; margin-bottom:20px;">No map pin saved yet.</p>
+
+             <button id="logout-btn" class="btn btn-outline" style="max-width:200px;">Sign Out</button>
+         </div>
 
         <!-- Guest Registration / Login -->
         <div id="auth-forms" class="grid-2">
@@ -165,6 +198,140 @@
             const email = auth.currentUser?.email || "User";
             await logStoreActivity("USER_LOGOUT", "Signed out of profile", email);
             await signOut(auth);
+        });
+
+        let deliveryMap = null;
+        let deliveryMarker = null;
+        let selectedCoords = { lat: -1.3961, lng: 36.7595 };
+
+        function renderAvatar(photoURL, fullName) {
+          const img = document.getElementById("prof-avatar-img");
+          const initials = document.getElementById("prof-initials");
+          const parts = (fullName || "RJ").trim().split(/\s+/);
+          initials.textContent = ((parts[0]?.[0] || "") + (parts[1]?.[0] || "")).toUpperCase() || "RJ";
+
+          if (photoURL) {
+            img.src = photoURL;
+            img.style.display = "block";
+            initials.style.display = "none";
+          } else {
+            img.removeAttribute("src");
+            img.style.display = "none";
+            initials.style.display = "block";
+          }
+        }
+
+        function initDeliveryMap(lat, lng, landmark = "") {
+          selectedCoords = { lat, lng };
+          document.getElementById("delivery-landmark").value = landmark;
+          document.getElementById("saved-coords-text").textContent =
+            `Selected pin: ${lat.toFixed(5)}, ${lng.toFixed(5)}`;
+
+          if (!deliveryMap) {
+            deliveryMap = L.map("delivery-map").setView([lat, lng], 14);
+            L.tileLayer("https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png", {
+              attribution: "&copy; OpenStreetMap contributors"
+            }).addTo(deliveryMap);
+
+            deliveryMarker = L.marker([lat, lng], { draggable: true }).addTo(deliveryMap);
+
+            const updatePin = (newLatLng) => {
+              selectedCoords = { lat: newLatLng.lat, lng: newLatLng.lng };
+              deliveryMarker.setLatLng(newLatLng);
+              document.getElementById("saved-coords-text").textContent =
+                `Selected pin: ${newLatLng.lat.toFixed(5)}, ${newLatLng.lng.toFixed(5)}`;
+            };
+
+            deliveryMap.on("click", (e) => updatePin(e.latlng));
+            deliveryMarker.on("dragend", () => updatePin(deliveryMarker.getLatLng()));
+          } else {
+            deliveryMap.setView([lat, lng], 15);
+            deliveryMarker.setLatLng([lat, lng]);
+          }
+
+          setTimeout(() => deliveryMap.invalidateSize(), 120);
+        }
+
+        onAuthStateChanged(auth, async (user) => {
+            if (user) {
+                authForms.style.display = "none";
+                profileView.style.display = "block";
+                const snap = await getDoc(doc(db, "users", user.uid));
+                if (snap.exists()) {
+                    const data = snap.data();
+                    document.getElementById("prof-name").textContent = data.fullName;
+                    document.getElementById("prof-username").textContent = "@" + data.username;
+                    document.getElementById("prof-email").textContent = data.email;
+                    document.getElementById("prof-phone").textContent = data.phone;
+                    document.getElementById("prof-address").textContent = data.address;
+
+                    const loc = data?.deliveryLocation;
+                    renderAvatar(data?.photoURL || user.photoURL || "", data?fullName || user.email);
+                    document.getElementById("photo-url-input").value = data?.photoURL || "";
+                    initialDeliveryMap(
+                        typeof loc?.lat === "number" ? loc.lat : -1.3961,
+                        typeof loc?.lng === "number" ? loc.lng : 36.7595,
+                        loc?.landmark || ""
+                    );
+                } else {
+                    document.getElementById("prof-name").tectContent = user.email;
+                    document.getElementById("prof-email").textContent = user.email;
+                }
+            } else {
+                authForms.style.display = "grid";
+                profileView.style.display = "none";
+            }
+        });
+
+        document.getElementById("save-photo-btn").addEventListener("click", async () => {
+            const user = auth.currentUser;
+            if (!user) return;
+            const photoURL = document.getElementById("photo-url-input").value.trim();
+            const fullName = document.getElementById("prof-name").textContent || user.email;
+
+            try {
+                await setDoc(doc(db, "users", user.uid), { photoURL }, { merge: true });
+                renderAvatar(photoURL, fullName);
+                statusMsg.innerHTML = `<div class="card" style="border-color:#10b981;">Profile picture updated.</div>`;
+            } catch (err) {
+                statusMsg.innerHTML = `<div class="card" style="border-color:#ef4444;">${err.message}</div>`;
+            }
+        });
+
+        document.getElementById("locate-me-btn").addEventListener("click", () => {
+            if (!navigator.geolocation) {
+                statusMsg.innerHTML = `<div class="card" style="border-color:#ef4444;">Geolocation is not supported on this browser.</div>`;
+                return;
+            }
+            navigator.geolocation.getCurrentPosition(
+                (pos) => {
+                    const landmark = document.getElementById("delivery-landmark").value.trim();
+                    initDeliveryMap(pos.coords.latitude, pos.coords.longitude, landmark);
+                },
+                (err) => {
+                    statusMsg.innerHTML = `<div class="card" style="border-color:#ef4444;">Could not fetch GPS location: ${err.message}</div>`;
+                }
+            );
+        });
+
+        document.getElementById("save-location-btn").addEventListener("click", async () => {
+            const user = auth.currentUser;
+            if (!user) return;
+            const landmark = document.getElementById("delivery-landmark").value.trim();
+
+            try {
+                await setDoc(doc(db, "users", user.uid), {
+                    deliveryLocation: {
+                        lat: selectedCoords.lat,
+                        lng: selectedCoords.lng,
+                        landmark,
+                        updatedAt: serverTimestamp()
+                    }
+                }, { merge: true });
+                statusMsg.innerHTML = `<div class="card" style="border-color:#10b981;">Delivery pin saved to your profile.</div>`;
+            } catch (err) {
+                statusMsg.innerHTML = `<div class="card" style="border-color:#ef4444;">${err.message}</div>`;
+            }
         });
 
         const sidebarToggle = document.getElementById("sidebar-toggle");
