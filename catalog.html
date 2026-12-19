@@ -1,844 +1,609 @@
 <!DOCTYPE html>
 <html lang="en">
 <head>
-    <meta charset="UTF-8" />
-    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <title>RABET JEWELRY - Wear The Moment</title>
-    <link rel="icon" type="image/jpeg" href="/rabetjewelry/logo.jpeg" />
-    <link rel="shortcut icon" type="image/jpeg" href="/rabetjewelry/logo.jpeg" />
-    <link rel="apple-touch-icon" href="/rabetjewelry/logo.jpeg" />
-
-    <link rel="preconnect" href="https://fonts.googleapis.com">
-    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-    <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,600;0,700;1,600&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
-    <link rel="stylesheet" href="style.css">
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Catalog | Rabet Jewelry</title>
+  <link rel="icon" type="image/jpeg" href="logo.jpeg">
+  <link rel="stylesheet" href="css/style.css" />
 </head>
-
 <body>
-    <aside class="sidebar closed" id="sidebar">
-        <div class="brand">RABET JEWELRY</div>
-        <nav class="nav-links">
-            <a href="index.html" class="active">Product Catalog</a>
-            <a href="catalog.html">Catalog</a>
-            <a href="orders.html">Orders &amp; Activity</a>
-            <a href="profile.html">Order Tracking</a>
-            <a href="about.html">Customer Profile</a>
-            <a href="admin.html" class="admin-link">Admin Dashboard</a>
-        </nav>
-        <div class="user-badge" id="sidebar-user">Loading account...</div>
-    </aside>
 
-    <div class="announcement-bar" aria-label="Store announcements">
-        <div class="announcement-track">
-            <span>Complimentary Gift Packaging</span>
-            <span>Nairobi &amp; Ongata Rongai Dispatch</span>
-            <span>Budget friendly; Fine Finishes</span>
-            <span>Complimentary Gift Packaging</span>
-            <span>Nairobi &amp; Ongata Rongai Dispatch</span>
-            <span>Stylish &amp; Fine Finishes</span>
-        </div>
-    </div>
+    <aside class="sidebar closed" id="sidebar">
+        <div class="brand">Rabet Jewelry</div>
+          <nav class="nav-links">
+              <a href="index.html">Products Catalog</a>
+              <a href="catalog.html" class="active">Catalog</a>
+              <a href="orders.html">Orders & Activity</a>
+              <a href="track.html" class="active">Order Tracking</a>
+              <a href="profile.html">Customer Profile</a>
+              <a href="admin.html" class="admin-link">Admin Dashboard</a>
+            </nav>
+            <div class="user-badge" id="sidebar-user">Loading account...</div>
+    </aside>
 
     <header class="posh-header">
       <div class="nav-row">
         <button type="button" class="menu-toggle" id="sidebar-toggle" aria-label="Open menu">☰</button>
         <nav class="pill-nav" aria-label="Main navigation">
-          <a href="index.html" class="active">Catalog</a>
+          <a href="index.html">Catalog</a>
           <a href="orders.html">Orders</a>
-          <a href="profile.html">Tracking</a>
-          <a href="about.html">Profile</a>
-          <a href="admin.html" class="admin-link">Admin</a>
+          <a href="track.html">Tracking</a>
+          <a href="profile.html">Profile</a>
+          <a href="admin.html" class="admin-link active">Admin</a>
         </nav>
       </div>
 
-      <a href="#top" class="brand" aria-label="Rabet Jewelry Home">
+      <a href="index.html" class="brand" aria-label="Rabet Jewelry Home">
         <h1>RABET</h1>
         <p>JEWELRY</p>
       </a>
 
       <div class="header-actions">
-        <button type="button" id="theme-toggle" class="theme-pill" aria-label="Toggle theme">Theme ☀︎</button>
-        <button type="button" id="cart-toggle" class="icon-btn" aria-label="Open shopping cart">🛒 <span id="cart-count">0</span></button>
+        <button type="button" id="theme-toggle" class="theme-pill" aria-label="Toggle theme">Theme☀︎</button>
+        <button type="button" id="open-cart" class="icon-btn cart-btn" aria-label="Open shopping cart">🛒 <span id="cart-count">0</span></button>
       </div>
     </header>
 
-    <main class="store-main" id="top">
-      <div id="alert-box"></div>
+  <main class="main-content catalog-page">
+    <div class="catalog-head">
+      <div>
+        <h1>Jewelry Catalog</h1>
+        <p class="subtitle">Explore available jewelry and accessories.</p>
+      </div>
+      <span id="catalog-count" class="catalog-pill">Loading pieces...</span>
+    </div>
 
-      <!-- 1. FULL-BLEED EDITORIAL HERO -->
-      <section class="posh-hero">
-        <div class="hero-image-bg">
-          <img src="images/watchcombo1.jpeg" alt="Timeless Elegance Jewelry" class="hero-bg-img">
-        </div>
-        <div class="hero-overlay"></div>
-        <div class="hero-copy">
-          <span class="hero-eyebrow">TIMELESS ELEGANCE</span>
-          <h1>Jewelry That<br>Tells Your Story</h1>
-          <p>Discover exquisite pieces crafted for your unique moments.</p>
-          <a href="catalog.html" class="btn-primary">SHOP THE COLLECTION →</a>
-          <div class="hero-pagination">
-            <span class="active">01</span>
-            <span>02</span>
-            <span>03</span>
-            <div class="page-bar"><div class="page-progress"></div></div>
+    <!-- Slideshow Section -->
+    <section class="catalog-slideshow" aria-label="Featured Jewelry Slideshow">
+      <div class="slides-track" id="slides-track">
+        <div class="slide active">
+          <img src="images/comboblack.jpeg" alt="Elegant black watch combo" onerror="this.style.display='none'" />
+          <div class="slide-overlay">
+            <span class="slide-tag">FEATURED DROP</span>
+            <h2>Black watch combo</h2>
+            <p>Luminous everyday statement pieces crafted without traditional retail markups.</p>
           </div>
         </div>
-      </section>
-
-      <!-- 2. TRUST STRIP -->
-      <div class="trust-strip">
-        <div class="trust-item">
-          <span class="trust-icon">✦</span>
-          <div>
-            <h4>Premium Quality</h4>
-            <p>Guaranteed Craftsmanship</p>
+        <div class="slide">
+          <img src="images/butterflynecklace1.jpeg" alt="One of many" onerror="this.style.display='none'" />
+          <div class="slide-overlay">
+            <span class="slide-tag">SIGNATURE SETS</span>
+            <h2>Elegant butterfly necklace</h2>
+            <p>Eye catching necklace ready for gifting or daily styling.</p>
           </div>
         </div>
-        <div class="trust-item">
-          <span class="trust-icon">📦</span>
-          <div>
-            <h4>Free Shipping</h4>
-            <p>Doorstep Delivery</p>
-          </div>
-        </div>
-        <div class="trust-item">
-          <span class="trust-icon">🛡️</span>
-          <div>
-            <h4>Secure Payment</h4>
-            <p>100% Fully Encrypted</p>
-          </div>
-        </div>
-        <div class="trust-item">
-          <span class="trust-icon">🎧</span>
-          <div>
-            <h4>Dedicated Support</h4>
-            <p>24/7 Priority Help</p>
+        <div class="slide">
+          <img src="images/handbags1.jpeg" alt="Stylish bag" onerror="this.style.display='none'" />
+          <div class="slide-overlay">
+            <span class="slide-tag">QUALITY INSPECTED</span>
+            <h2>An everyday accessory masterpiece</h2>
+            <p>Move heads with the masterpiece</p>
           </div>
         </div>
       </div>
 
-      <!-- 3. SHOP BY CATEGORY -->
-      <section class="category-showcase" id="categories">
-        <div class="section-divider">
-          <span>SHOP BY CATEGORY</span>
-        </div>
-        <div class="category-scroll-wrapper">
-          <div class="category-grid">
-            <a href="catalog.html" class="category-circle-card cat-feature-card" data-category="Necklaces">
-              <div class="circle-img-box">
-                <img src="images/butterflynecklace1.jpeg" alt="Necklaces">
-              </div>
-              <h4>Necklaces</h4>
-              <span class="shop-now-link">Shop Now →</span>
-            </a>
-            <a href="catalog.html" class="category-circle-card cat-feature-card" data-category="Watches">
-              <div class="circle-img-box">
-                <img src="images/watchcombo1.jpeg" alt="Watches">
-              </div>
-              <h4>Watches</h4>
-              <span class="shop-now-link">Shop Now →</span>
-            </a>
-            <a href="catalog.html" class="category-circle-card cat-feature-card" data-category="Handbags">
-              <div class="circle-img-box">
-                <img src="images/handbags1.jpeg" alt="Handbags">
-              </div>
-              <h4>Handbags</h4>
-              <span class="shop-now-link">Shop Now →</span>
-            </a>
-            <a href="catalog.html" class="category-circle-card cat-feature-card" data-category="Totebags">
-              <div class="circle-img-box">
-                <img src="images/totebag1.jpeg" alt="Totebags">
-              </div>
-              <h4>Totebags</h4>
-              <span class="shop-now-link">Shop Now →</span>
-            </a>
-            <a href="catalog.html" class="category-circle-card cat-feature-card" data-category="Chestbags">
-              <div class="circle-img-box">
-                <img src="images/chestbag1.jpeg" alt="Chestbags">
-              </div>
-              <h4>Chestbags</h4>
-              <span class="shop-now-link">Shop Now →</span>
-            </a>
-            <a href="catalog.html" class="category-circle-card cat-feature-card" data-category="Fannypacks">
-              <div class="circle-img-box">
-                <img src="images/fannypack1.jpeg" alt="Fannypacks">
-              </div>
-              <h4>Fannypacks</h4>
-              <span class="shop-now-link">Shop Now →</span>
-            </a>
-            <a href="catalog.html" class="category-circle-card cat-feature-card" data-category="Sidebags">
-              <div class="circle-img-box">
-                <img src="images/sidebag1.jpeg" alt="Sidebag">
-              </div>
-              <h4>Sidebags</h4>
-              <span class="shop-now-link">Shop Now →</span>
-            </a>
-          </div>
-        </div>
-      </section>
+      <button class="slide-btn prev" id="prev-slide" type="button" aria-label="Previous slide">‹</button>
+      <button class="slide-btn next" id="next-slide" type="button" aria-label="Next slide">›</button>
+      <div class="slide-dots" id="slide-dots"></div>
+    </section>
 
-      <!-- 4. EDITORIAL PROMO BANNERS -->
-      <section class="promo-banners">
-        <div class="promo-card dark-silk">
-          <div class="promo-content">
-            <h3>Shine Brighter</h3>
-            <p>With Our Exclusive Watch Collection</p>
-            <a href="catalog.html" class="btn-outline">EXPLORE WATCH COLLECTION →</a>
-          </div>
-          <div class="promo-img-wrapper">
-            <img src="images/LEDbracelet.jpeg" alt="LED watch combo">
-          </div>
-        </div>
-        <div class="promo-card smoky-slate">
-          <div class="promo-content">
-            <h3>Everyday Elegance</h3>
-            <p>Perfect Pieces for Every Occasion</p>
-            <a href="catalog.html" class="btn-outline">EXPLORE MORE →</a>
-          </div>
-          <div class="promo-img-wrapper">
-            <img src="images/heartnecklace.jpeg" alt="Heart Necklace">
-          </div>
-        </div>
-      </section>
-
-      <!-- 5. FEATURED PRODUCTS SECTION -->
-      <section class="catalog-section" id="catalog-section">
-        <div class="section-divider">
-          <span>FEATURED PRODUCTS</span>
-        </div>
-        <div class="product-grid" id="product-grid">
-          <div class="product-card" data-id="featured-watch-combo">
-            <div class="prod-img-box">
-              <img src="images/watchcombo1.jpeg" alt="Watch combination">
-              <button type="button" class="wishlist-btn" aria-label="Add to wishlist">♡</button>
-            </div>
-            <div class="prod-info">
-              <h3>Watch combination</h3>
-              <p class="price">KSh 600</p>
-              <button type="button" class="add-to-cart-btn" data-id="featured-watch-combo">🛒 ADD TO CART</button>
-            </div>
-          </div>
-
-          <div class="product-card" data-id="featured-watch-pair">
-            <div class="prod-img-box">
-              <img src="images/watchpair1.jpeg" alt="Watch pair">
-              <button type="button" class="wishlist-btn" aria-label="Add to wishlist">♡</button>
-            </div>
-            <div class="prod-info">
-              <h3>Watch pair</h3>
-              <p class="price">KSh 650</p>
-              <button type="button" class="add-to-cart-btn" data-id="featured-watch-pair">🛒 ADD TO CART</button>
-            </div>
-          </div>
-
-          <div class="product-card" data-id="featured-couple-bracelet">
-            <div class="prod-img-box">
-              <img src="images/hisandhers.jpeg" alt="Couple Bracelet">
-              <button type="button" class="wishlist-btn" aria-label="Add to wishlist">♡</button>
-            </div>
-            <div class="prod-info">
-              <h3>Couple Bracelet</h3>
-              <p class="price">KSh 450</p>
-              <button type="button" class="add-to-cart-btn" data-id="featured-couple-bracelet">🛒 ADD TO CART</button>
-            </div>
-          </div>
-
-          <div class="product-card" data-id="featured-bow-necklace">
-            <div class="prod-img-box">
-              <img src="images/bownecklace1.jpeg" alt="Bow Necklace">
-              <button type="button" class="wishlist-btn" aria-label="Add to wishlist">♡</button>
-            </div>
-            <div class="prod-info">
-              <h3>Bow Necklace</h3>
-              <p class="price">KSh 300</p>
-              <button type="button" class="add-to-cart-btn" data-id="featured-bow-necklace">🛒 ADD TO CART</button>
-            </div>
-          </div>
-        </div>
-      </section>
-
-      <!-- 6. GIFT & TESTIMONIAL SPLIT -->
-      <section class="editorial-split">
-        <div class="gift-banner">
-          <div class="gift-content">
-            <h3>The Perfect Gift</h3>
-            <p>Make every moment special with Rabet.</p>
-            <a href="catalog.html" class="btn-outline">SHOP GIFT IDEAS →</a>
-          </div>
-          <div class="gift-img-box">
-            <img src="https://images.unsplash.com/photo-1549465220-1a8b9238cd48?q=80&w=400&auto=format&fit=crop" alt="Gift Box">
-          </div>
-        </div>
-        <div class="testimonial-card">
-          <span class="test-header">What Our Customers Say</span>
-          <div class="stars">★★★★★</div>
-          <p class="quote">"Absolutely stunning jewelry! The quality is beyond expectations. Refined, radiant, and turned heads immediately."</p>
-          <div class="author-row">
-            <img src="logo.jpeg" alt="Rabet Basil" class="author-avatar">
-            <div>
-              <h4>Basil Osieko</h4>
-              <p>Verified Customer</p>
-            </div>
-          </div>
-        </div>
-      </section>
-
-      <!-- 7. NEWSLETTER -->
-      <section class="newsletter-bar">
-        <div class="news-content">
-          <h3>Subscribe to Our Newsletter</h3>
-          <p>Get the latest offers and collection updates.</p>
-        </div>
-        <form class="news-form" onsubmit="event.preventDefault();">
-          <input type="email" placeholder="Your Email Address" required>
-          <button type="submit">SUBSCRIBE</button>
-        </form>
-      </section>
-    </main>
-
-    <aside id="cart-section" class="cart-drawer cart-is-hidden" aria-label="Shopping cart">
-      <div class="cart-header">
-        <h2>Your Bag</h2>
-        <button type="button" id="close-cart-btn" class="btn-outline" aria-label="Close cart">✕</button>
-      </div>
-
-      <div id="cart-items" class="cart-items">
-        <p class="empty-cart-msg" style="color: var(--text-muted); font-size: 0.84rem;">Your bag is currently empty.</p>
-      </div>
-
-      <div id="checkout-customer-fields" style="display:flex; flex-direction:column; gap:8px; margin-bottom:12px;">
+    <!-- Search & Filter Section -->
+    <section class="catalog-controls card">
+      <div class="search-box">
         <input
-          type="text"
-          id="customer-name"
-          placeholder="Full Name"
-          style="padding:8px 10px; border-radius:6px; border:1px solid #334155; background:#0f172a; color:#f8fafc;"
-        />
-        <input
-          type="tel"
-          id="customer-phone"
-          placeholder="WhatsApp Number (e.g. 0712345678)"
-          style="padding:8px 10px; border-radius:6px; border:1px solid #334155; background:#0f172a; color:#f8fafc;"
+          type="search"
+          id="catalog-search"
+          placeholder="Search by name, code (e.g. RJ-N111), or category..."
+          autocomplete="off"
         />
       </div>
 
-      <div id="whatsapp-order-box"></div>
-
-      <div id="cart-footer" class="cart-footer">
-        <div class="cart-subtotal-row">
-          <span>Subtotal</span>
-          <span id="cart-subtotal">KSh 0</span>
-        </div>
-        <button type="button" id="checkout-btn" class="btn-primary">Proceed to Checkout</button>
+      <div class="filter-pills" id="category-filters" role="group" aria-label="Filter by category">
+        <button type="button" class="filter-btn active" data-category="all">All</button>
+        <button type="button" class="filter-btn" data-category="Necklaces">Necklaces</button>
+        <button type="button" class="filter-btn" data-category="Watch and bracelet">Watch &amp; Bracelet</button>
+        <button type="button" class="filter-btn" data-category="Watch and necklace">Watch &amp; Necklace</button>
+        <button type="button" class="filter-btn" data-category="Rings">Rings</button>
+        <button type="button" class="filter-btn" data-category="Bracelets">Bracelets</button>
       </div>
-    </aside>
+    </section>
 
-    <script>
-      (function () {
-        const toggleBtn = document.getElementById("theme-toggle");
-        if (localStorage.getItem("rabet_theme") === "light") {
-          document.body.classList.add("light-theme");
-          if (toggleBtn) toggleBtn.textContent = "☾ Dark Gold";
-        }
+    <!-- Dynamic Products Grid (Populated from Admin) -->
+    <section id="catalog-grid" class="catalog-grid">
+      <p class="subtitle">Loading jewelry collection...</p>
+    </section>
+  </main>
 
-        if (toggleBtn) {
-          toggleBtn.addEventListener("click", () => {
-            const isLight = document.body.classList.toggle("light-theme");
-            localStorage.setItem("rabet_theme", isLight ? "light" : "dark");
-            toggleBtn.textContent = isLight ? "☾ Dark Gold" : "☀︎ Light";
+  <!-- Cart Drawer & Backdrop -->
+  <div id="cart-backdrop" class="cart-backdrop" hidden></div>
+  <aside id="cart-drawer" class="cart-drawer" aria-hidden="true">
+    <div class="cart-drawer-header">
+      <h3>Your Jewelry Bag</h3>
+      <button id="close-cart" type="button" aria-label="Close cart">✕</button>
+    </div>
+    <div id="cart-items" class="cart-items"></div>
+    <div class="cart-drawer-footer">
+      <div class="cart-total-row">
+        <span>Total</span>
+        <strong id="cart-total">KES 0</strong>
+      </div>
+
+      <div id="cart-footer" class="cart-footer" style="margin-top:16px; border-top:1px solid #1e293b; padding-top:12px;">
+        <div id="checkout-customer-fields" style="display:flex; flex-direction:column; gap:8px; margin-bottom:12px;">
+          <input
+            type="text"
+            id="customer-name"
+            placeholder="Full Name"
+            style="padding:8px 10px; border-radius:6px; border:1px solid #334155; background:#0f172a; color:#f8fafc;"
+          />
+          <input
+            type="tel"
+            id="customer-phone"
+            placeholder="WhatsApp Number (e.g. 0712345678)"
+            style="padding:8px 10px; border-radius:6px; border:1px solid #334155; background:#0f172a; color:#f8fafc;"
+          />
+          <input
+            type="text"
+            id="customer-address"
+            placeholder="Delivery Location / Address (Optional)"
+            style="padding:8px 10px; border-radius:6px; border:1px solid #334155; background:#0f172a; color:#f8fafc;"
+          />
+        </div>
+
+        <button type="button" id="checkout-btn" style="width:100%; padding:12px; border:none; border-radius:6px; font-weight:700; cursor:pointer;">
+          PROCEED TO CHECKOUT
+        </button>
+
+        <div id="cart-whatsapp-box" style="display:none; margin-top:12px; padding:10px; border:1px solid #334155; border-radius:8px; background:#0f172a;">
+          <div style="font-size:0.8rem; color:#94a3b8; margin-bottom:6px;">Your Encoded WhatsApp Order:</div>
+          <a
+            id="cart-whatsapp-link"
+            href="#"
+            target="_blank"
+            rel="noopener noreferrer"
+            style="display:block; text-align:center; background:#25D366; color:#0c0e13; font-weight:700; padding:10px; border-radius:6px; text-decoration:none;"
+          >
+          Send Order on WhatsApp
+          </a>
+        </div>
+      </div>
+    </div>
+  </aside>
+
+  <script type="module" src="./js/firebase-config.js"></script>
+  <script type="module">
+    import { db, logStoreActivity } from "./js/firebase-config.js";
+    import { collection, getDocs } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
+
+    // Sidebar toggle
+    const sidebarToggle = document.getElementById("sidebar-toggle");
+    const sidebarEl = document.getElementById("sidebar");
+    const mainEl = document.querySelector(".main-content");
+    if (sidebarToggle && sidebarEl && mainEl) {
+      sidebarToggle.addEventListener("click", () => {
+        sidebarEl.classList.toggle("closed");
+        mainEl.classList.toggle("expanded");
+      });
+    }
+
+    // Slideshow logic
+    const slides = Array.from(document.querySelectorAll(".slide"));
+    const dotsContainer = document.getElementById("slide-dots");
+    let currentSlide = 0;
+    let slideTimer;
+
+    slides.forEach((_, idx) => {
+      const dot = document.createElement("button");
+      dot.type = "button";
+      dot.className = "slide-dot" + (idx === 0 ? " active" : "");
+      dot.setAttribute("aria-label", `Go to slide ${idx + 1}`);
+      dot.addEventListener("click", () => goToSlide(idx));
+      dotsContainer.appendChild(dot);
+    });
+
+    const dots = Array.from(document.querySelectorAll(".slide-dot"));
+
+    function goToSlide(index) {
+      slides[currentSlide].classList.remove("active");
+      dots[currentSlide].classList.remove("active");
+      currentSlide = (index + slides.length) % slides.length;
+      slides[currentSlide].classList.add("active");
+      dots[currentSlide].classList.add("active");
+      resetTimer();
+    }
+
+    function resetTimer() {
+      clearInterval(slideTimer);
+      slideTimer = setInterval(() => goToSlide(currentSlide + 1), 4500);
+    }
+
+    document.getElementById("prev-slide").addEventListener("click", () => goToSlide(currentSlide - 1));
+    document.getElementById("next-slide").addEventListener("click", () => goToSlide(currentSlide + 1));
+    resetTimer();
+
+    // Catalog products + search + filter
+    const gridEl = document.getElementById("catalog-grid");
+    const countEl = document.getElementById("catalog-count");
+    const searchInput = document.getElementById("catalog-search");
+    const filterButtons = Array.from(document.querySelectorAll(".filter-btn"));
+
+    let allProducts = [];
+    let activeCategory = "all";
+    let searchQuery = "";
+
+    async function loadProducts() {
+      let items = [];
+      try {
+        if (db) {
+          const snap = await getDocs(collection(db, "products"));
+          snap.forEach((docSnap) => {
+            items.push({ id: docSnap.id, ...docSnap.data() });
           });
         }
-
-        // Smooth scroll & filter trigger when clicking "Shop By Category" cards
-        document.querySelectorAll(".cat-feature-card").forEach((card) => {
-          card.addEventListener("click", (e) => {
-            const cat = card.getAttribute("data-category");
-            const matchingPill = document.querySelector(`.filter-pill[data-cat="${cat}"]`);
-            if (matchingPill && typeof window.rabetFadeFilter === "function") {
-              e.preventDefault();
-              window.rabetFadeFilter(() => matchingPill.click());
-            }
-            document.getElementById("catalog-section")?.scrollIntoView({ behavior: "smooth" });
-          });
-        });
-      })();
-    </script>
-
-    <script type="module">
-      import { auth, db, logStoreActivity } from "./firebase-config.js";
-      import { collection, addDoc, serverTimestamp } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
-
-      const STORE_WHATSAPP = "254119871223";
-      let allProducts = [];
-      let cart = [];
-      let selectedCollection = "ALL";
-      let selectedCategory = "ALL";
-
-      const alertBox = document.getElementById("alert-box");
-      const cartItemsEl = document.getElementById("cart-items");
-      const catalogGrid = document.getElementById("product-grid");
-      const cartDrawerEl = document.getElementById("cart-section");
-      const whatsappOrderBox = document.getElementById("whatsapp-order-box");
-
-      // 1. Sidebar menu toggle
-      const sidebarToggle = document.getElementById("sidebar-toggle");
-      const sidebarEl = document.querySelector(".sidebar");
-      const storefrontEl = document.querySelector(".storefront-page");
-
-      if (sidebarToggle && sidebarEl) {
-        sidebarToggle.addEventListener("click", () => {
-          sidebarEl.classList.toggle("closed");
-          if (storefrontEl) {
-            storefrontEl.classList.toggle("expanded");
-          }
-        });
+      } catch (err) {
+        console.warn("Firestore product load fallback:", err);
       }
 
-      // 2. Helpers
-      function normalizePhone(phone) {
-        return String(phone || "").replace(/\D/g, "");
+      if (!items.length) {
+        const localSaved = JSON.parse(localStorage.getItem("rabet_products") || "[]");
+        items = localSaved;
       }
 
-      function generateTrackingRef() {
-        return "TRK-" + Math.random().toString(36).substring(2, 8).toUpperCase();
-      }
+      allProducts = items;
+      renderProducts();
+    }
 
-      function showAlert(message, type = "success") {
-        if (!alertBox) return;
-        const borderColor = type === "error" ? "#ef4444" : "#10b981";
-        alertBox.innerHTML = `
-          <div class="card" style="border-color:${borderColor}; margin-bottom:16px;">
-            ${message}
+    function formatKes(amount) {
+      const num = Number(amount || 0);
+      return "KES " + num.toLocaleString("en-KE");
+    }
+
+    function renderProducts() {
+      const q = searchQuery.trim().toLowerCase();
+
+      const filtered = allProducts.filter((p) => {
+        const name = (p.name || p.title || "").toLowerCase();
+        const code = (p.code || p.sku || "").toLowerCase();
+        const category = (p.category || "").toLowerCase();
+
+        const matchesCategory =
+          activeCategory === "all" || category === activeCategory.toLowerCase();
+        const matchesSearch =
+          !q || name.includes(q) || code.includes(q) || category.includes(q);
+
+        return matchesCategory && matchesSearch;
+      });
+
+      countEl.textContent = `${filtered.length} ${filtered.length === 1 ? "piece" : "pieces"}`;
+
+      if (!filtered.length) {
+        gridEl.innerHTML = `
+          <div class="card catalog-empty">
+            <h3>No matching jewelry pieces found</h3>
+            <p class="subtitle">Try clearing your search or adding new items from the Admin page.</p>
           </div>
         `;
+        return;
       }
 
-      function addItemToCart(productId, btnEl = null) {
-        let found = productId ? allProducts.find((p) => p.id === productId) : null;
+      gridEl.innerHTML = filtered
+        .map((p) => {
+          const name = p.name || p.title || "Jewelry Piece";
+          const code = p.code || p.sku || "";
+          const category = p.category || "Collection";
+          const stock = Number(p.stock ?? 0);
+          const image = p.image || p.imageUrl || "";
 
-        if (!found && btnEl) {
-          const card = btnEl.closest(".product-card");
-          if (!card) return;
-          const name = card.querySelector("h3")?.textContent.trim() || "Jewelry Item";
-          const priceText = card.querySelector(".price")?.textContent || "0";
-          const price = Number(priceText.replace(/[^\d.]/g, "")) || 0;
-          const image = card.querySelector("img")?.getAttribute("src") || "";
-          const fallbackId = productId || name.toLowerCase().replace(/\s+/g, "-");
-          found = { id: fallbackId, item: { name, price, image, stock: 99 } };
-        }
-
-        if (!found) return;
-
-        const maxStock = Number(found.item.stock ?? 99);
-        if (maxStock <= 0) {
-          alert("This item is currently out of stock.");
-          return;
-        }
-
-        const targetId = found.id;
-        const existing = cart.find((c) => c.id === targetId);
-        if (existing) {
-          if (existing.qty >= maxStock) {
-            alert(`Only ${maxStock} left in stock.`);
-            return;
-          }
-          existing.qty += 1;
-        } else {
-          cart.push({
-            id: targetId,
-            code: found.item.code || String(targetId || "").slice(0, 6).toUpperCase(),
-            name: found.item.name || "Untitled Item",
-            price: Number(found.item.price || 0),
-            stock: maxStock,
-            qty: 1
-          });
-        }
-
-        updateCart();
-        setCartOpen(true);
-      }
-
-      // 4. Render filtered catalog cards (used if Firestore products are loaded)
-      function renderCatalog() {
-        if (!catalogGrid || !allProducts.length) return;
-        const runRender = () => {
-          const query = (document.getElementById("search-input")?.value || "").trim().toLowerCase();
-          catalogGrid.innerHTML = "";
-
-          const matches = allProducts.filter(({ item }) => {
-            const col = (item.collection || item.gender || "ALL").toLowerCase();
-            const cat = (item.category || "").toLowerCase();
-
-            const matchesCol = selectedCollection === "ALL" || col === selectedCollection.toLowerCase();
-            const matchesCat = selectedCategory === "ALL" || cat === selectedCategory.toLowerCase();
-            const matchesSearch =
-              !query ||
-              (item.name || "").toLowerCase().includes(query) ||
-              (item.code || "").toLowerCase().includes(query) ||
-              (item.category || "").toLowerCase().includes(query) ||
-              (item.description || "").toLowerCase().includes(query);
-
-            return matchesCol && matchesCat && matchesSearch;
-          });
-
-          if (!matches.length) {
-            catalogGrid.innerHTML = `<p style="grid-column: 1 / -1; color: #94a3b8;">No matching items found.</p>`;
-            return;
-          }
-
-          matches.forEach(({ id, item }) => {
-            const stockCount = Number(item.stock ?? 0);
-            const outOfStock = stockCount <= 0;
-            const card = document.createElement("article");
-            card.className = "product-card";
-            card.dataset.id = id;
-
-            card.innerHTML = `
-              <div class="prod-img-box">
-                ${item.image ? `<img src="${item.image}" alt="${item.name || "Jewelry item"}">` : ""}
-                <button type="button" class="wishlist-btn" aria-label="Add to wishlist">♡</button>
+          return `
+            <article class="product-card card">
+              <div class="product-media">
+                ${
+                  image
+                    ? `<img src="${image}" alt="${name}" loading="lazy" onerror="this.parentElement.classList.add('no-img'); this.remove();" />`
+                    : `<span class="product-monogram">RJ</span>`
+                }
+                <span class="product-badge">${category}</span>
               </div>
-              <div class="prod-info">
-                <h3>${item.name || "Untitled Item"}</h3>
-                <p class="price">KSh ${Number(item.price || 0).toLocaleString()}</p>
-                <button
-                  type="button"
-                  class="add-to-cart-btn"
-                  data-id="${id}"
-                  ${outOfStock ? "disabled" : ""}
-                >
-                  ${outOfStock ? "Out of Stock" : "🛒 ADD TO CART"}
-                </button>
-              </div>
-            `;
-
-            catalogGrid.appendChild(card);
-          });
-        };
-
-        if (typeof window.rabetFadeFilter === "function") {
-          window.rabetFadeFilter(runRender);
-        } else {
-          runRender();
-        }
-      }
-
-      // 5. Update cart UI
-      function updateCart() {
-        const totalQty = cart.reduce((sum, entry) => sum + entry.qty, 0);
-        const totalAmount = cart.reduce((sum, entry) => sum + Number(entry.price) * entry.qty, 0);
-
-        const headerCount = document.getElementById("header-cart-count");
-        const drawerCount = document.getElementById("cart-count");
-        const drawerTotal =
-          document.getElementById("cart-total") ||
-          document.querySelector(".cart-total, #cart-subtotal");
-
-        if (headerCount) headerCount.textContent = totalQty;
-        if (drawerCount) drawerCount.textContent = totalQty;
-        document.querySelectorAll(".drawer-cart-count").forEach((el) => {
-          el.textContent = totalQty;
-        });
-        if (drawerTotal) drawerTotal.textContent = `KSh ${totalAmount.toLocaleString()}`;
-
-        if (!cartItemsEl) return;
-
-        if (!cart.length) {
-          cartItemsEl.innerHTML = `<p class="empty-cart-msg" style="color: var(--text-muted); font-size: 0.84rem;">Your bag is currently empty.</p>`;
-          return;
-        }
-
-        cartItemsEl.innerHTML = cart
-          .map(
-            (entry, idx) => `
-            <div style="display:flex; justify-content:space-between; align-items:center; gap:8px; padding:8px 0; border-bottom:1px solid #262c3a;">
-              <div>
-                <div style="font-size:0.85rem; font-weight:600;">${entry.name}</div>
-                <div style="font-size:0.75rem; color:#e5be49;">
-                  KSh ${(Number(entry.price) * entry.qty).toLocaleString()} (${entry.qty}x)
+              <div class="product-body">
+                <div class="product-meta-top">
+                  ${code ? `<span class="product-code">${code}</span>` : `<span></span>`}
+                  <span class="product-stock ${stock > 0 ? "in-stock" : "out-stock"}">
+                    ${stock > 0 ? `Stock: ${stock}` : "Out of stock"}
+                  </span>
+                </div>
+                <h3 class="product-title">${name}</h3>
+                <div class="product-footer">
+                  <strong class="product-price">${formatKes(p.price)}</strong>
+                  <button
+                    type="button"
+                    class="btn product-order-btn add-to-cart-btn"
+                    data-id="${p.id || code || name}"
+                    data-code="${code}"
+                    data-name="${name}"
+                    data-price="${Number(p.price || 0)}"
+                    data-image="${image}"
+                    ${stock <= 0 ? "disabled" : ""}
+                  >
+                    ${stock > 0 ? "Add to Cart" : "Sold Out"}
+                  </button>
                 </div>
               </div>
-              <div style="display:flex; gap:6px;">
-                <button type="button" class="qty-dec" data-idx="${idx}">-</button>
-                <button type="button" class="qty-inc" data-idx="${idx}">+</button>
-                <button type="button" class="qty-rem" data-idx="${idx}">x</button>
-              </div>
-            </div>
-          `
-          )
-          .join("");
-      }
-
-      // 7. Open / close cart drawer
-      function setCartOpen(isOpen) {
-        if (!cartDrawerEl) return;
-        cartDrawerEl.classList.toggle("cart-is-hidden", !isOpen);
-        cartDrawerEl.classList.toggle("closed", !isOpen);
-        cartDrawerEl.classList.toggle("open", isOpen);
-      }
-
-      document.getElementById("cart-toggle")?.addEventListener("click", () => {
-        const currentlyHidden =
-          cartDrawerEl?.classList.contains("cart-is-hidden") ||
-          cartDrawerEl?.classList.contains("closed") ||
-          !cartDrawerEl?.classList.contains("open");
-        setCartOpen(currentlyHidden);
-      });
-
-      document.getElementById("close-cart-btn")?.addEventListener("click", () => {
-        setCartOpen(false);
-      });
-
-      // 8. Add product to cart
-      catalogGrid?.addEventListener("click", (e) => {
-        const wishBtn = e.target.closest(".wishlist-btn");
-        if (wishBtn) {
-          wishBtn.classList.toggle("active");
-          wishBtn.textContent = wishBtn.classList.contains("active") ? "♥" : "♡";
-          return;
-        }
-        const btn = e.target.closest(".add-to-cart-btn");
-        if (!btn || btn.disabled) return;
-        addItemToCart(btn.dataset.id, btn);
-      });
-
-      // 9. Adjust quantity or remove item in cart
-      cartItemsEl?.addEventListener("click", (e) => {
-        const idx = Number(e.target.dataset.idx);
-        if (Number.isNaN(idx) || !cart[idx]) return;
-
-        if (e.target.classList.contains("qty-inc")) {
-          if (cart[idx].qty < cart[idx].stock) {
-            cart[idx].qty += 1;
-          } else {
-            alert(`Maximum stock (${cart[idx].stock}) reached.`);
-          }
-        } else if (e.target.classList.contains("qty-dec")) {
-          if (cart[idx].qty > 1) {
-            cart[idx].qty -= 1;
-          } else {
-            cart.splice(idx, 1);
-          }
-        } else if (e.target.classList.contains("qty-rem")) {
-          cart.splice(idx, 1);
-        }
-
-        updateCart();
-      });
-
-      // 10. Checkout -> Save order to Firestore + open WhatsApp
-      document.getElementById("checkout-btn")?.addEventListener("click", async () => {
-        if (!cart.length) {
-          alert("Your cart is empty.");
-          return;
-        }
-
-        const customerName = (document.getElementById("customer-name")?.value || "").trim();
-        const customerPhone = normalizePhone(document.getElementById("customer-phone")?.value || "");
-        const customerAddress = (document.getElementById("customer-address")?.value || "").trim();
-
-        if (!customerName || !customerPhone) {
-          alert("Please enter your full name and WhatsApp phone number.");
-          return;
-        }
-
-        const trackingRef = generateTrackingRef();
-        const totalAmount = cart.reduce((sum, entry) => sum + entry.price * entry.qty, 0);
-
-        try {
-          await addDoc(collection(db, "orders"), {
-            trackingCode: trackingRef,
-            customerName,
-            customerPhone,
-            customerAddress: customerAddress || "Not specified",
-            items: cart.map(({ id, code, name, price, qty }) => ({ id, code, name, price, qty })),
-            totalAmount,
-            status: "Pending",
-            userId: auth.currentUser ? auth.currentUser.uid : null,
-            createdAt: serverTimestamp()
-          });
-
-          if (typeof logStoreActivity === "function") {
-            await logStoreActivity("ORDER_CREATED", `New order ${trackingRef} by ${customerName}`);
-          }
-        } catch (err) {
-          console.error("Error saving order:", err);
-        }
-
-        const lines = cart
-          .map((entry, idx) => `${idx + 1}. ${entry.name} (${entry.code || String(entry.id || "").slice(0, 6).toUpperCase()}) x${entry.qty} - KSh ${(entry.price * entry.qty).toLocaleString()}`)
-          .join("\n");
-
-        const message = [
-          "*NEW ORDER - RABET JEWELRY*",
-          `*Ref:* ${trackingRef}`,
-          `*Customer:* ${customerName}`,
-          `*Phone:* ${customerPhone}`,
-          `*Address:* ${customerAddress || "Not specified"}`,
-          "",
-          "*Items:*",
-          lines,
-          "",
-          `*Total:* KSh ${totalAmount.toLocaleString()}`,
-        ].join("\n");
-
-        const waUrl = `https://wa.me/${STORE_WHATSAPP}?text=${encodeURIComponent(message)}`;
-
-        if (whatsappOrderBox) {
-          whatsappOrderBox.innerHTML = `
-            <div style="margin-top:12px; padding:12px; border:1px solid #10b981; border-radius:8px; background:#0f172a;">
-              <div style="font-size:0.85rem; color:#10b981; font-weight:600; margin-bottom:8px;">
-                Order Confirmed (${trackingRef})
-              </div>
-              <a href="${waUrl}" target="_blank" rel="noopener noreferrer"
-                style="display:block; text-align:center; background:#25D366; color:#0c0e13; font-weight:700; padding:10px; border-radius:8px; text-decoration:none;">
-                Send Order on WhatsApp
-              </a>
-            </div>
+            </article>
           `;
-        }
+        })
+        .join("");
+    }
 
-        showAlert(
-          `Order confirmed for <strong>${trackingRef}</strong>! <a href="track.html" style="color:#d4af37; margin-left:10px;">Track Order</a>`,
-          "success"
-        );
+    // ===== SIDEBAR & CART OPEN / CLOSE + ADD TO CART LOGIC =====
+const cartDrawer = document.getElementById("cart-drawer");
+const cartBackdrop = document.getElementById("cart-backdrop");
+const openCartBtn = document.getElementById("open-cart") || document.querySelector("[data-open-cart], .cart-btn");
+const closeCartBtn = document.getElementById("close-cart");
+const cartItemsEl = document.getElementById("cart-items");
+const cartTotalEl = document.getElementById("cart-total");
+const cartCountBadges = document.querySelectorAll("#cart-count, .cart-count");
 
-        window.open(waUrl, "_blank", "noopener,noreferrer");
-        cart = [];
-        updateCart();
+const CART_STORAGE_KEY = "rabet_cart";
+
+function getCart() {
+  try {
+    return JSON.parse(localStorage.getItem(CART_STORAGE_KEY) || "[]");
+  } catch {
+    return [];
+  }
+}
+
+function saveCart(cart) {
+  localStorage.setItem(CART_STORAGE_KEY, JSON.stringify(cart));
+  renderCart();
+}
+
+function openCart() {
+  if (!cartDrawer) return;
+  cartDrawer.classList.add("open");
+  cartDrawer.setAttribute("aria-hidden", "false");
+  if (cartBackdrop) {
+    cartBackdrop.hidden = false;
+    cartBackdrop.classList.add("open");
+  }
+}
+
+function closeCart() {
+  if (!cartDrawer) return;
+  cartDrawer.classList.remove("open");
+  cartDrawer.setAttribute("aria-hidden", "true");
+  if (cartBackdrop) {
+    cartBackdrop.classList.remove("open");
+    cartBackdrop.hidden = true;
+  }
+}
+
+function closeSidebar() {
+  if (sidebarEl && !sidebarEl.classList.contains("closed")) {
+    sidebarEl.classList.add("closed");
+    if (mainEl) mainEl.classList.remove("expanded");
+  }
+}
+
+// Open / Close Listeners
+if (openCartBtn) {
+  openCartBtn.addEventListener("click", () => {
+    closeSidebar();
+    openCart();
+  });
+}
+
+if (closeCartBtn) {
+  closeCartBtn.addEventListener("click", closeCart);
+}
+
+if (cartBackdrop) {
+  cartBackdrop.addEventListener("click", closeCart);
+}
+
+document.addEventListener("keydown", (e) => {
+  if (e.key === "Escape") {
+    closeCart();
+    closeSidebar();
+  }
+});
+
+// Add to Cart (Event Delegation on #catalog-grid)
+gridEl.addEventListener("click", (e) => {
+  const btn = e.target.closest(".add-to-cart-btn");
+  if (!btn || btn.disabled) return;
+
+  const item = {
+    id: btn.dataset.id,
+    code: btn.dataset.code || "",
+    name: btn.dataset.name,
+    price: Number(btn.dataset.price || 0),
+    image: btn.dataset.image || "",
+    qty: 1,
+  };
+
+  const cart = getCart();
+  const existing = cart.find((entry) => entry.id === item.id);
+  if (existing) {
+    existing.qty += 1;
+  } else {
+    cart.push(item);
+  }
+
+  saveCart(cart);
+
+  // Brief button feedback + open drawer
+  const originalLabel = btn.textContent;
+  btn.textContent = "Added ✓";
+  setTimeout(() => {
+    btn.textContent = originalLabel;
+  }, 900);
+
+  openCart();
+});
+
+// Quantity +/- and Remove inside Cart Drawer
+if (cartItemsEl) {
+  cartItemsEl.addEventListener("click", (e) => {
+    const actionBtn = e.target.closest("[data-cart-action]");
+    if (!actionBtn) return;
+
+    const id = actionBtn.dataset.id;
+    const action = actionBtn.dataset.cartAction;
+    let cart = getCart();
+    const index = cart.findIndex((entry) => entry.id === id);
+    if (index === -1) return;
+
+    if (action === "inc") {
+      cart[index].qty += 1;
+    } else if (action === "dec") {
+      cart[index].qty -= 1;
+      if (cart[index].qty <= 0) cart.splice(index, 1);
+    } else if (action === "remove") {
+      cart.splice(index, 1);
+    }
+
+    saveCart(cart);
+  });
+}
+
+function renderCart() {
+  const cart = getCart();
+  const totalQty = cart.reduce((sum, item) => sum + item.qty, 0);
+  const totalAmount = cart.reduce((sum, item) => sum + item.price * item.qty, 0);
+
+  cartCountBadges.forEach((badge) => {
+    badge.textContent = totalQty;
+  });
+
+  if (cartTotalEl) {
+    cartTotalEl.textContent = formatKes(totalAmount);
+  }
+
+  if (!cartItemsEl) return;
+
+  if (!cart.length) {
+    cartItemsEl.innerHTML = `<p class="subtitle" style="padding:16px 0;">Your bag is currently empty.</p>`;
+    return;
+  }
+
+  cartItemsEl.innerHTML = cart
+    .map(
+      (item) => `
+      <div class="cart-item-row">
+        <div class="cart-item-info">
+          <strong>${item.name}</strong>
+          <span>${formatKes(item.price)} × ${item.qty}</span>
+        </div>
+        <div class="cart-item-actions">
+          <button type="button" data-cart-action="dec" data-id="${item.id}">−</button>
+          <span>${item.qty}</span>
+          <button type="button" data-cart-action="inc" data-id="${item.id}">+</button>
+          <button type="button" data-cart-action="remove" data-id="${item.id}" aria-label="Remove item">✕</button>
+        </div>
+      </div>
+    `
+    )
+    .join("");
+}
+
+const businessWhatsApp = "254119871223"; 
+
+document.getElementById("checkout-btn")?.addEventListener("click", (e) => {
+  e.preventDefault();
+
+  const activeCart = 
+    typeof cart !== "undefined" && Array.isArray(cart) && cart.length
+      ? cart
+      : JSON.parse(localStorage.getItem("rabet_cart") || localStorage.getItem("cart") || "[]");
+
+  if (!activeCart.length) {
+    alert("Your cart is empty.");
+    return;
+  }
+
+  const customerName = document.getElementById("customer-name")?.value.trim() || "";
+  const customerPhone = document.getElementById("customer-phone")?.value.trim() || "";
+  const customerAddress = document.getElementById("customer-address")?.value.trim() || "Not specified";
+
+  if (!customerName || !customerPhone) {
+    alert("Please enter your full name and WhatsApp phone number.");
+    return;
+  }
+
+  const totalAmount = activeCart.reduce(
+    (sum, entry) => sum + Number(entry.price || 0) * Number(entry.qty || 1),
+    0
+  );
+
+  const itemLines = activeCart.map((entry, idx) => {
+    const qty = Number(entry.qty || 1);
+    const subtotal = Number(entry.price || 0) * qty;
+    const code = entry.code || String(entry.id || "").slice(0, 6).toUpperCase();
+    return `${idx + 1}. ${entry.name}${code ? ` [${code}]` : ""} x${qty} - KES ${subtotal.toLocaleString()}`;
+  });
+
+  const rawMessage = [
+    "*NEW ORDER - RABET JEWELRY*",
+    `*Customer:* ${customerName}`,
+    `*Phone:* ${customerPhone}`,
+    `*Address:* ${customerAddress}`,
+    "",
+    "*Items:*",
+    ...itemLines,
+    "",
+    `*Total:* KES ${totalAmount.toLocaleString()}`
+  ].join("\n");
+
+  const waUrl = `https://wa.me/${businessWhatsApp}?text=${encodeURIComponent(rawMessage)}`;
+
+  const waBox = document.getElementById("cart-whatsapp-box");
+  const waLink = document.getElementById("cart-whatsapp-link");
+
+  if (waLink && waBox) {
+    waLink.href = waUrl;
+    waBox.style.display = "block";
+  }
+
+  window.open(waUrl, "_blank", "noopener,noreferrer");
+});
+
+// Initialize cart state on page load
+renderCart();
+
+    searchInput.addEventListener("input", (e) => {
+      searchQuery = e.target.value;
+      renderProducts();
+    });
+
+    filterButtons.forEach((btn) => {
+      btn.addEventListener("click", () => {
+        filterButtons.forEach((b) => b.classList.remove("active"));
+        btn.classList.add("active");
+        activeCategory = btn.dataset.category;
+        renderProducts();
       });
+    });
 
-      // 12. Initialize
-      updateCart();
-    </script>
+    loadProducts();
+    
+    const themeToggle = document.getElementById("theme-toggle");
 
-    <!-- Batch 2 Animation Hooks: Scroll Progress, Scroll Reveals, Filter Fade & Cart Pop -->
-    <script>
-      (() => {
-        const prefersReduced = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+    function applyRabetTheme() {
+      const isLight = localStorage.getItem("rabet-theme") === "light";
+      document.body.classList.toggle("light-theme", isLight);
+    }
 
-        // 1. Top scroll progress bar (--scroll-progress)
-        let progressBar = document.querySelector(".scroll-progress-bar");
-        if (!progressBar) {
-          progressBar = document.createElement("div");
-          progressBar.className = "scroll-progress-bar";
-          progressBar.setAttribute("aria-hidden", "true");
-          document.body.prepend(progressBar);
-        }
+    applyRabetTheme();
 
-        let ticking = false;
-        const updateScrollProgress = () => {
-          const doc = document.documentElement;
-          const maxScroll = doc.scrollHeight - doc.clientHeight;
-          const pct = maxScroll > 0 ? Math.min(100, Math.max(0, (window.scrollY / maxScroll) * 100)) : 0;
-          progressBar.style.setProperty("--scroll-progress", `${pct.toFixed(2)}%`);
-          ticking = false;
-        };
-
-        window.addEventListener("scroll", () => {
-          if (!ticking) {
-            window.requestAnimationFrame(updateScrollProgress);
-            ticking = true;
-          }
-        }, { passive: true });
-        updateScrollProgress();
-
-        // 2. Scroll reveals (.reveal-hidden -> .reveal-visible)
-        const revealSelector = ".product-card, .promo-card, .gift-banner, .testimonial-card, .trust-item";
-        const observer = prefersReduced
-          ? null
-          : new IntersectionObserver((entries, obs) => {
-              entries.forEach((entry) => {
-                if (!entry.isIntersecting) return;
-                entry.target.classList.remove("reveal-hidden");
-                entry.target.classList.add("reveal-visible");
-                obs.unobserve(entry.target);
-              });
-            }, { threshold: 0.12, rootMargin: "0px 0px -30px 0px" });
-
-        const registerReveals = (root = document) => {
-          root.querySelectorAll(revealSelector).forEach((el, idx) => {
-            if (el.dataset.revealBound) return;
-            el.dataset.revealBound = "1";
-            if (prefersReduced) {
-              el.classList.add("reveal-visible");
-              return;
-            }
-            el.style.transitionDelay = `${Math.min(idx % 4, 3) * 65}ms`;
-            el.classList.add("reveal-hidden");
-            observer.observe(el);
-          });
-        };
-
-        const grids = document.querySelectorAll(".product-grid, .catalog-grid");
-        const gridObserver = new MutationObserver((mutations) => {
-          for (const m of mutations) {
-            if (m.type === "childList" && m.addedNodes.length) {
-              registerReveals(m.target);
-            }
-          }
-        });
-        grids.forEach((grid) => {
-          registerReveals(grid);
-          gridObserver.observe(grid, { childList: true });
-        });
-        registerReveals(document);
-
-        // 3. Cart badge pop (.pop) & Add-to-Cart button feedback (.added)
-        const triggerCartPop = () => {
-          document.querySelectorAll("#cart-count, .cart-count").forEach((badge) => {
-            badge.classList.remove("pop");
-            void badge.offsetWidth;
-            badge.classList.add("pop");
-          });
-        };
-
-        document.addEventListener("click", (e) => {
-          const btn = e.target.closest(".add-to-cart-btn, .product-order-btn");
-          if (!btn || btn.disabled) return;
-
-          const prevText = btn.dataset.origText || btn.textContent.trim();
-          btn.dataset.origText = prevText;
-          btn.classList.add("added");
-          btn.textContent = "Added ✓";
-          triggerCartPop();
-
-          clearTimeout(btn._addedTimer);
-          btn._addedTimer = setTimeout(() => {
-            btn.classList.remove("added");
-            btn.textContent = prevText;
-          }, 1100);
-        });
-
-        document.querySelectorAll("#cart-count, .cart-count").forEach((badge) => {
-          new MutationObserver(triggerCartPop).observe(badge, {
-            characterData: true,
-            childList: true,
-            subtree: true,
-          });
-        });
-
-        // 4. Smooth filter fade helper (window.rabetFadeFilter)
-        window.rabetFadeFilter = (applyFilterFn) => {
-          const activeGrids = Array.from(document.querySelectorAll(".product-grid, .catalog-grid"));
-          if (!activeGrids.length || prefersReduced) {
-            applyFilterFn();
-            registerReveals(document);
-            return;
-          }
-          activeGrids.forEach((g) => g.classList.add("is-filtering"));
-          setTimeout(() => {
-            applyFilterFn();
-            activeGrids.forEach((g) => {
-              g.querySelectorAll(".product-card").forEach((card) => {
-                delete card.dataset.revealBound;
-                card.classList.remove("reveal-hidden");
-                card.classList.add("reveal-visible");
-              });
-              g.classList.remove("is-filtering");
-            });
-          }, 140);
-        };
-      })();
-    </script>
+    if (themeToggle) {
+      themeToggle.addEventListener("click", () => {
+        const nextIsLight = !document.body.classList.contains("light-theme");
+        document.body.classList.toggle("light-theme", nextIsLight);
+        localStorage.setItem("rabet-theme", nextIsLight ? "light" : "dark");
+      });
+    }
+  </script>
 </body>
 </html>
