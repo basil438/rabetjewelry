@@ -2241,7 +2241,7 @@ main.main-content section.card > div:last-child > a:hover {
    4. CUSTOMER PROFILE PAGE
    ========================================================= */
 #profile-view.card {
-  max-width: 560px;
+  max-width: 100%;
   margin-top: 16px;
   padding: 24px 28px;
   background: var(--bg-surface);
