@@ -880,6 +880,20 @@ v<!DOCTYPE html>
           }
         }
 
+        window.rabetSetCounterTarget = (id, target, suffix) => {
+          const el = document.getElementById(id);
+          if (!el) return;
+          const numeric = Number(target);
+          if (!Number.isFinite(numeric) || numeric <= 0) return;
+          el.dataset.target = String(numeric);
+          if (typeof suffix === "string") el.dataset.suffix = suffix;
+          delete el.dataset.counted;
+          const rect = el.getBoundingClientRect();
+          if (rect.top < window.innerHeight && rect.bottom > 0) {
+            animateCounter(el);
+          }
+        };
+
         // 3. Cart badge pop (.pop) & Add-to-Cart button feedback (.added)
         const triggerCartPop = () => {
           document.querySelectorAll("#cart-count, .cart-count").forEach((badge) => {
