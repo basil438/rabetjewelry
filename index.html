@@ -131,8 +131,8 @@ v<!DOCTYPE html>
               <span>Nairobi &amp; Rongai Dispatch</span>
           </div>
           <div class="stat-card">
-              <strong class="stat-number" data-target="18" data-prefix="k" data-suffix="k">0</strong>
-              <span>Fine Finishes</span>
+              <strong class="stat-number" id="stat-catalog" data-target="18" data-suffix="+">0</strong>
+              <span>Curated Catalog Pieces</span>
           </div>
       </section>
                   
@@ -387,6 +387,7 @@ v<!DOCTYPE html>
       import {
         collection,
         addDoc,
+        getDocs,
         serverTimestamp
       } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
 
@@ -543,6 +544,36 @@ v<!DOCTYPE html>
           runRender();
         }
       }
+
+     async function syncCatalogStatFromStore() {
+        const statEl = document.getElementById("stat-catalog-count");
+        if (!statEl) return;
+
+        let count = 0;
+        try {
+          if (db) {
+            const snap = await getDocs(collection(db, "products"));
+            count = snap.size;
+          }
+        } catch (err) {
+          console.warn("Firestore catalog count fallback:", err);
+        }
+
+        if (!count) {
+          try {
+            const saved = JSON.parse(localStorage.getItem("rabet_products") || "[]");
+            if (Array.isArray(saved) && saved.length) count = saved.length;
+          } catch {
+            // Keep default data-target if localStorage is unavailable
+          }
+        }
+
+        if (count > 0 && typeof window.rabetSetCounterTarget === "function") {
+          window.rabetSetCounterTarget("stat-catalog-count", count, "");
+        }
+      }
+
+      syncCatalogStatFromStore(); 
 
       // 5. Update cart UI
       function updateCart() {
