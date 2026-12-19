@@ -805,6 +805,50 @@ v<!DOCTYPE html>
         });
         registerReveals(document);
 
+        // Stats number counter (animates once on intersection)
+        const counters = document.querySelectorAll(".stat-number[data-target]");
+        const formatCounter = (el, val) => {
+          const prefix = el.dataset.prefix || "";
+          const suffix = el.dataset.suffix || "";
+          return `${prefix}${Math.round(val).toLocaleString()}${suffix}`;
+        };
+
+        const animateCounter = (el) => {
+          if (el.dataset.counted) return;
+          el.dataset.counted = "1";
+          const target = Number(el.dataset.target || 0);
+          if (prefersReduced) {
+            el.textContent = formatCounter(el, target);
+            return;
+          }
+          const duration = 1100;
+          const start = performance.now();
+          const step = (now) => {
+            const progress = Math.min(1, (now - start) / duration);
+            const eased = 1 - Math.pow(1 - progress, 3);
+            el.textContent = formatCounter(el, target * eased);
+            if (progress < 1) {
+              window.requestAnimationFrame(step);
+            }
+          };
+          window.requestAnimationFrame(step);
+        };
+
+        if (counters.length) {
+          if (prefersReduced || !("IntersectionObserver" in window)) {
+            counters.forEach(animateCounter);
+          } else {
+            const counterObs = new IntersectionObserver((entries, obs) => {
+              entries.forEach((entry) => {
+                if (!entry.isIntersecting) return;
+                animateCounter(entry.target);
+                obs.unobserve(entry.target);
+              });
+            }, { threshold: 0.25 });
+            counters.forEach((el) => counterObs.observe(el));
+          }
+        }
+
         // 3. Cart badge pop (.pop) & Add-to-Cart button feedback (.added)
         const triggerCartPop = () => {
           document.querySelectorAll("#cart-count, .cart-count").forEach((badge) => {
