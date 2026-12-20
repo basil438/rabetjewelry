@@ -950,6 +950,129 @@
           }, 140);
         };
       })();
+
+          (() => {
+            const prefersReduced = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+            const finePointer = window.matchMedia("(hover: hover) and (pointer: fine)").matches;
+
+            // 1. Subtle 3D tilt on desktop pointers only
+            if (!prefersReduced && finePointer) {
+              document.addEventListener("pointermove", (e) => {
+                const card = e.target.closest(".product-card");
+                if (!card) return;
+                const rect = card.getBoundingClientRect();
+                const px = (e.clientX - rect.left) / rect.width - 0.5;
+                const py = (e.clientY - rect.top) / rect.height - 0.5;
+                card.style.transform = `perspective(900px) rotateX(${(-py * 7).toFixed(2)}deg) rotateY(${(px * 8).toFixed(2)}deg) translateY(-3px)`;
+              }, { passive: true });
+
+              document.addEventListener("pointerout", (e) => {
+                const card = e.target.closest(".product-card");
+                if (card && !card.contains(e.relatedTarget)) {
+                  card.style.transform = "";
+                }
+              }, { passive: true });
+            }
+
+            // 2. Quick-view modal shell
+            const backdrop = document.createElement("div");
+            backdrop.className = "rabet-qv-backdrop";
+            backdrop.setAttribute("role", "dialog");
+            backdrop.setAttribute("aria-modal", "true");
+            backdrop.setAttribute("aria-hidden", "true");
+            backdrop.innerHTML = `
+              <div class="rabet-qv-dialog">
+                <button type="button" class="rabet-qv-close" aria-label="Close quick view">&times;</button>
+                <div class="rabet-qv-media">
+                  <img id="qv-img" src="" alt="" />
+                </div>
+                <div class="rabet-qv-body">
+                  <span class="rabet-qv-stock" id="qv-stock">In Stock</span>
+                  <h3 id="qv-title"></h3>
+                  <p id="qv-price"></p>
+                  <div class="rabet-qv-swatches" id="qv-swatches" aria-label="Select finish"></div>
+                  <button type="button" class="add-to-cart-btn" id="qv-add-btn">Add to Cart</button>
+                </div>
+              </div>
+            `;
+            document.body.appendChild(backdrop);
+
+            let activeCard = null;
+            let selectedFinish = "18k Gold Finish";
+
+            const closeModal = () => {
+              backdrop.classList.remove("is-open");
+              backdrop.setAttribute("aria-hidden", "true");
+              activeCard = null;
+            };
+
+            backdrop.addEventListener("click", (e) => {
+              if (e.target === backdrop || e.target.closest(".rabet-qv-close")) {
+                closeModal();
+              }
+            });
+
+            document.addEventListener("keydown", (e) => {
+              if (e.key === "Escape" && backdrop.classList.contains("is-open")) closeModal();
+            });
+
+            const finishes = ["18k Gold Finish", "Rose Gold", "Silver Tone"];
+            const swatchesEl = document.getElementById("qv-swatches");
+            swatchesEl.addEventListener("click", (e) => {
+              const btn = e.target.closest(".rabet-qv-swatch");
+              if (!btn) return;
+              selectedFinish = btn.dataset.finish;
+              swatchesEl.querySelectorAll(".rabet-qv-swatch").forEach((s) => {
+                s.classList.toggle("is-active", s === btn);
+              });
+            });
+
+            // Open quick view when clicking product image/title (not direct buttons/links)
+            document.addEventListener("click", (e) => {
+              if (e.target.closest(".add-to-cart-btn, .product-order-btn, a")) return;
+              const card = e.target.closest(".product-card");
+              if (!card) return;
+
+              const img = card.querySelector("img");
+              const titleEl = card.querySelector("h3, h4, .product-title");
+              const priceEl = card.querySelector(".price, .product-price");
+              if (!img || !titleEl) return;
+
+              activeCard = card;
+              const title = titleEl.textContent.trim();
+              const stockMap = window.rabetProductStock || {};
+              const stockVal = stockMap[title] ?? card.dataset.stock;
+
+              document.getElementById("qv-img").src = img.currentSrc || img.src;
+              document.getElementById("qv-img").alt = title;
+              document.getElementById("qv-title").textContent = title;
+              document.getElementById("qv-price").textContent = priceEl ? priceEl.textContent.trim() : "";
+              document.getElementById("qv-stock").textContent =
+                stockVal !== undefined ? `${stockVal} in stock` : "Ready to Dispatch";
+
+              selectedFinish = finishes[0];
+              swatchesEl.innerHTML = finishes
+                .map((f, i) => `<button type="button" class="rabet-qv-swatch ${i === 0 ? "is-active" : ""}" data-finish="${f}">${f}</button>`)
+                .join("");
+
+              backdrop.classList.add("is-open");
+              backdrop.setAttribute("aria-hidden", "false");
+            });
+
+           document.getElementById("qv-add-btn").addEventListener("click", () => {
+              if (!activeCard) return;
+              activeCard.dataset.selectedFinish = selectedFinish;
+              const sourceBtn = activeCard.querySelector(".add-to-cart-btn, .product-order-btn");
+              if (sourceBtn) {
+                sourceBtn.click();
+              } else {
+                document.dispatchEvent(new CustomEvent("rabet:add-to-cart", {
+                  detail: { title: document.getElementById("qv-title").textContent, finish: selectedFinish }
+                }));
+              }
+             closeModal();
+            });
+          })();
     </script>
 </body>
 </html>
