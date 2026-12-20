@@ -1677,10 +1677,16 @@ input[type="file"]::file-selector-button:hover {
    ========================================================= */
 @media (min-width: 769px) {
   .store-main {
-    max-width: 1200px;
-    margin: 0 auto;
-    padding: 0 24px 32px;
+    width: 100%;
+    max-width: 100%;
+    margin: 0;
+    padding: 0 0 32px;
   }
+
+ .store-main > :not(.posh-hero):not(.trust-strip):not(.stats-strip):not(.newsletter-bar) {
+    padding-left: clamp(16px, 3vw, 48px);
+    padding-right: clamp(16px, 3vw, 48px);
+ }
 
   .posh-hero {
     height: 68vh;
