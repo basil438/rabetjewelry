@@ -1016,7 +1016,6 @@
               if (e.key === "Escape" && backdrop.classList.contains("is-open")) closeModal();
             });
 
-            const finishes = ["18k Gold Finish", "Rose Gold", "Silver Tone"];
             const swatchesEl = document.getElementById("qv-swatches");
             swatchesEl.addEventListener("click", (e) => {
               const btn = e.target.closest(".rabet-qv-swatch");
@@ -1050,10 +1049,25 @@
               document.getElementById("qv-stock").textContent =
                 stockVal !== undefined ? `${stockVal} in stock` : "Ready to Dispatch";
 
-              selectedFinish = finishes[0];
-              swatchesEl.innerHTML = finishes
-                .map((f, i) => `<button type="button" class="rabet-qv-swatch ${i === 0 ? "is-active" : ""}" data-finish="${f}">${f}</button>`)
-                .join("");
+              const rawFinishes = (card.dataset.finishes || "").trim();
+              const finishes = rawFinishes
+                ? rawFinishes.split("|").map((s) => s.trim()).filter(Boolean)
+                : [];
+
+             if (finishes.length) {
+                 selectedFinishes = finishes[0];
+                 swatchesEl.style.display = "";
+                 swatchesEl.innerHTML = finishes
+                   .map(
+                       (f, i) =>
+                         `<button type="button" class="rabet-qv-swatch ${i === 0 ? "is-active" : ""}" data-finish="${f}">${f}</button>`
+                   )
+                   .join("");
+               } else {
+                 selectedFinish = "";
+                 swatchesEl.style.display = "none";
+                 swatchesEl.innerHTML = "";
+             }
 
               backdrop.classList.add("is-open");
               backdrop.setAttribute("aria-hidden", "false");
@@ -1061,7 +1075,11 @@
 
            document.getElementById("qv-add-btn").addEventListener("click", () => {
               if (!activeCard) return;
-              activeCard.dataset.selectedFinish = selectedFinish;
+              if (selectedFinish) {
+                activeCard.dataset.selectedFinish = selectedFinish;
+              } else {
+                delete activeCard.dataset.selectedFinish;
+              }
               const sourceBtn = activeCard.querySelector(".add-to-cart-btn, .product-order-btn");
               if (sourceBtn) {
                 sourceBtn.click();
