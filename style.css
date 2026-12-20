@@ -816,6 +816,8 @@ body.light-theme .cart-count {
   flex-direction: column;
   min-width: 0;
   transition: transform 0.25s cubic-bezier(0.22, 1, 0.36, 1), border-color 0.25s ease, box-shadow 0.25s ease;
+  transform-style: preserve-3d;
+  will-change: transform;
 }
 
 .product-card.reveal-hidden {
@@ -3639,6 +3641,99 @@ body.light-theme .stat-number {
 @media (max-width: 768px) {
   .stats-strip {
     grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
+/* Batch 3: Quick-View Modal */
+.rabet-qv-backdrop {
+  position: fixed;
+  inset: 0;
+  z-index: 999;
+  display: none;
+  align-items: center;
+  justify-content: center;
+  padding: 20px;
+  background: rgba(8, 9, 12, 0.78);
+  backdrop-filter: blur(10px);
+}
+
+.rabet-qv-backdrop.is-open {
+  display: flex;
+}
+
+.rabet-qv-dialog {
+  width: min(760px, 100%);
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 20px;
+  padding: 22px;
+  border-radius: 18px;
+  background: #121419;
+  border: 1px solid rgba(229, 190, 73, 0.32);
+  color: #f6f3ea;
+  position: relative;
+}
+
+body.light-theme .rabet-qv-dialog {
+  background: #fbfaf7;
+  color: #14161a;
+  border-color: rgba(138, 100, 18, 0.28);
+}
+
+.rabet-qv-media img {
+  width: 100%;
+  aspect-ratio: 1 / 1;
+  object-fit: cover;
+  border-radius: 12px;
+}
+
+.rabet-qv-close {
+  position: absolute;
+  top: 12px;
+  right: 12px;
+  width: 36px;
+  height: 36px;
+  border-radius: 999px;
+  border: 1px solid rgba(229, 190, 73, 0.35);
+  background: transparent;
+  color: inherit;
+  cursor: pointer;
+}
+
+.rabet-qv-swatches {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin: 12px 0 18px;
+}
+
+.rabet-qv-swatch {
+  padding: 6px 12px;
+  border-radius: 999px;
+  border: 1px solid rgba(229, 190, 73, 0.35);
+  background: transparent;
+  color: inherit;
+  font-size: 0.85rem;
+  cursor: pointer;
+}
+
+.rabet-qv-swatch.is-active {
+  background: #e5be49;
+  color: #111318;
+  border-color: #e5be49;
+  font-weight: 600;
+}
+
+.rabet-qv-stock {
+  display: inline-block;
+  margin-bottom: 10px;
+  font-size: 0.82rem;
+  color: #e5be49;
+}
+
+@media (max-width: 700px) {
+  .rabet-qv-dialog {
+    grid-template-columns: 1fr;
   }
 }
 
