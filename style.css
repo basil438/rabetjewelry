@@ -4189,7 +4189,8 @@ aside#cart-section.is-hidden,
 
 @media (max-width: 768px) {
   .rabet-desktop-shell {
-    padding: 14px 14px 110px;
+    padding: 12px 12px 110px;
+    overflow-x: hidden;
   }
 
   .catalog-controls {
@@ -4199,6 +4200,68 @@ aside#cart-section.is-hidden,
   .catalog-grid,
   .recommendations-grid {
     grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 10px;
+    width: 100%;
+  }
+
+  .product-card,
+  .product-media,
+  .product-body,
+  .product-footer {
+    min-width: 0;
+    max-width: 100%;
+  }
+
+  .product-media {
+    aspect-ratio: 1 / 1;
+    padding: 8px;
+  }
+
+  .product-badge {
+    top: 8px;
+    left: 8px;
+    right: auto;
+    bottom: auto;
+    width: fit-content;
+    max-width: calc(100% - 16px);
+    padding: 3px 8px;
+    font-size: 0.62rem;
+    white-space: nowrap;
+    color: #f2c96b;
+    background: rgba(15, 13, 22, 0.88);
+    border: 1px solid rgba(255, 255, 255, 0.18);
+  }
+
+  .product-body {
+    padding: 10px;
+    gap: 6px;
+  }
+
+  .product-meta-top {
+    font-size: 0.66rem;
+    gap: 4px;
+  }
+
+  .product-title {
+    font-size: 0.82rem;
+    line-height: 1.25;
+  }
+
+  .product-price {
+    font-size: 0.88rem;
+  }
+
+  .product-actions-row {
+    grid-template-columns: 1fr;
+    gap: 6px;
+  }
+
+  .product-order-btn,
+  .product-but-btn {
+    width: 100%;
+    padding: 8px 6px;
+    font-size: 0.7rem;
+    white-space: nowrap;
   }
 }
 
