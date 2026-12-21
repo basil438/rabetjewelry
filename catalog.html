@@ -59,7 +59,9 @@
 
     <div class="header-actions">
       <button type="button" id="theme-toggle" class="theme-pill" aria-label="Toggle theme">Theme ☀︎</button>
-      <button type="button" id="open-cart" class="icon-btn cart-btn" aria-label="Open shopping cart">🛒 <span id="cart-count">0</span></button>
+      <button type="button" id="open-cart" class="icon-btn cart-btn" aria-label="Open shopping cart">
+        🛒 <span id="cart-count" class="cart-count">0</span>
+      </button>
     </div>
   </header>
 
@@ -174,9 +176,14 @@
           />
         </div>
 
-        <button type="button" id="checkout-btn" style="width:100%; padding:12px; border:none; border-radius:6px; font-weight:700; cursor:pointer;">
-          PROCEED TO CHECKOUT
-        </button>
+        <div style="display:grid; gap:8px;">
+          <button type="button" id="chat-seller-drawer-btn" style="width:100%; padding:10px; border-radius:6px; border:1px solid #e6be6c; background:transparent; color:#e6be6c; font-weight:600; cursor:pointer;">
+            Chat with Seller First
+          </button>
+          <button type="button" id="checkout-btn" style="width:100%; padding:12px; border:none; border-radius:6px; font-weight:700; cursor:pointer;">
+            PROCEED TO CHECKOUT
+          </button>
+        </div>
 
         <div id="cart-whatsapp-box" style="display:none; margin-top:12px; padding:10px; border:1px solid #334155; border-radius:8px; background:#0f172a;">
           <div style="font-size:0.8rem; color:#94a3b8; margin-bottom:6px;">Your Encoded WhatsApp Order:</div>
@@ -194,47 +201,51 @@
     </div>
   </aside>
 
-      <nav class="glass-bottom-nav" aria-label="Primary mobile navigation">
-      <a href="index.html" class="glass-nav-item is-active">
-        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true">
-          <path d="M3 10.5L12 3l9 7.5V20a1 1 0 0 1-1 1h-5.5v-6h-5v6H4a1 1 0 0 1-1-1v-9.5Z"/>
-        </svg>
-        <span>Home</span>
-      </a>
+  <!-- Fixed Bottom Glassmorphism Nav Bar (Mobile & Desktop) -->
+  <nav class="glass-bottom-nav" aria-label="Primary navigation">
+    <a href="index.html" class="glass-nav-item">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true">
+        <path d="M3 10.5L12 3l9 7.5V20a1 1 0 0 1-1 1h-5.5v-6h-5v6H4a1 1 0 0 1-1-1v-9.5Z"/>
+      </svg>
+      <span>Home</span>
+    </a>
 
-      <a href="#catalog.html" class="glass-nav-item">
-        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true">
-          <rect x="3" y="3" width="7" height="7" rx="1.5"/>
-          <rect x="14" y="3" width="7" height="7" rx="1.5"/>
-          <rect x="3" y="14" width="7" height="7" rx="1.5"/>
-          <rect x="14" y="14" width="7" height="7" rx="1.5"/>
-        </svg>
-        <span>Shop</span>
-      </a>
+    <a href="catalog.html" class="glass-nav-item is-active" aria-current="page">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true">
+        <rect x="3" y="3" width="7" height="7" rx="1.5"/>
+        <rect x="14" y="3" width="7" height="7" rx="1.5"/>
+        <rect x="3" y="14" width="7" height="7" rx="1.5"/>
+        <rect x="14" y="14" width="7" height="7" rx="1.5"/>
+      </svg>
+      <span>Shop</span>
+    </a>
 
-      <a href="orders.html" class="glass-nav-item">
-        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true">
-          <path d="M20 7l-8-4-8 4m16 0l-8 4m8-4v10l-8 4m0-10L4 7m8 4v10M4 7v10l8 4"/>
-        </svg>
-        <span>Orders</span>
-      </a>
+    <a href="orders.html" class="glass-nav-item">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true">
+        <path d="M20 7l-8-4-8 4m16 0l-8 4m8-4v10l-8 4m0-10L4 7m8 4v10M4 7v10l8 4"/>
+      </svg>
+      <span>Orders</span>
+    </a>
 
-      <a href="profile.html" class="glass-nav-item">
-        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true">
-          <circle cx="12" cy="8" r="4"/>
-          <path d="M4 20c0-3.8 3.6-6 8-6s8 2.2 8 6"/>
-        </svg>
-        <span>Profile</span>
-      </a>
+    <a href="profile.html" class="glass-nav-item">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true">
+        <circle cx="12" cy="8" r="4"/>
+        <path d="M4 20c0-3.8 3.6-6 8-6s8 2.2 8 6"/>
+      </svg>
+      <span>Profile</span>
+    </a>
 
-      <a href="cart.html" class="glass-nav-item is-active" aria-current="page">
+    <a href="cart.html" class="glass-nav-item" id="bottom-cart-link">
+      <span class="nav-icon-wrap">
         <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true">
           <path d="M6 7h12l-1 13H7L6 7Z"/>
           <path d="M9 7a3 3 0 0 1 6 0"/>
         </svg>
-        <span>Cart</span>
-      </button>
-    </nav>
+        <span class="cart-nav-badge" id="cart-nav-badge" hidden>0</span>
+      </span>
+      <span>Cart</span>
+    </a>
+  </nav>
 
   <script type="module" src="./firebase-config.js"></script>
   <script type="module">
@@ -270,11 +281,12 @@
     const dots = Array.from(document.querySelectorAll(".slide-dot"));
 
     function goToSlide(index) {
+      if (!slides.length) return;
       slides[currentSlide].classList.remove("active");
-      dots[currentSlide].classList.remove("active");
+      dots[currentSlide]?.classList.remove("active");
       currentSlide = (index + slides.length) % slides.length;
       slides[currentSlide].classList.add("active");
-      dots[currentSlide].classList.add("active");
+      dots[currentSlide]?.classList.add("active");
       resetTimer();
     }
 
@@ -283,8 +295,8 @@
       slideTimer = setInterval(() => goToSlide(currentSlide + 1), 4500);
     }
 
-    document.getElementById("prev-slide").addEventListener("click", () => goToSlide(currentSlide - 1));
-    document.getElementById("next-slide").addEventListener("click", () => goToSlide(currentSlide + 1));
+    document.getElementById("prev-slide")?.addEventListener("click", () => goToSlide(currentSlide - 1));
+    document.getElementById("next-slide")?.addEventListener("click", () => goToSlide(currentSlide + 1));
     resetTimer();
 
     // Catalog products + search + filter
@@ -311,8 +323,11 @@
       }
 
       if (!items.length) {
-        const localSaved = JSON.parse(localStorage.getItem("rabet_products") || "[]");
-        items = localSaved;
+        try {
+          items = JSON.parse(localStorage.getItem("rabet_products") || "[]");
+        } catch {
+          items = [];
+        }
       }
 
       allProducts = items;
@@ -388,6 +403,7 @@
                     data-name="${name}"
                     data-price="${Number(p.price || 0)}"
                     data-image="${image}"
+                    data-stock="${stock}"
                     ${stock <= 0 ? "disabled" : ""}
                   >
                     ${stock > 0 ? "Add to Cart" : "Sold Out"}
@@ -400,7 +416,7 @@
         .join("");
     }
 
-    // ===== SIDEBAR & CART OPEN / CLOSE + ADD TO CART LOGIC =====
+    // ===== CART DRAWER + BADGE + WHATSAPP ACTIONS =====
     const cartDrawer = document.getElementById("cart-drawer");
     const cartBackdrop = document.getElementById("cart-backdrop");
     const openCartBtn = document.getElementById("open-cart") || document.querySelector("[data-open-cart], .cart-btn");
@@ -408,8 +424,10 @@
     const cartItemsEl = document.getElementById("cart-items");
     const cartTotalEl = document.getElementById("cart-total");
     const cartCountBadges = document.querySelectorAll("#cart-count, .cart-count");
+    const bottomNavBadge = document.getElementById("cart-nav-badge");
 
     const CART_STORAGE_KEY = "rabet_cart";
+    const businessWhatsApp = "254119871223";
 
     function getCart() {
       try {
@@ -419,10 +437,33 @@
       }
     }
 
+    function syncBadges(totalQty) {
+      cartCountBadges.forEach((badge) => {
+        badge.textContent = totalQty;
+      });
+      if (bottomNavBadge) {
+        bottomNavBadge.textContent = totalQty > 99 ? "99+" : String(totalQty);
+        bottomNavBadge.hidden = totalQty <= 0;
+      }
+    }
+
     function saveCart(cart) {
       localStorage.setItem(CART_STORAGE_KEY, JSON.stringify(cart));
       renderCart();
+      window.dispatchEvent(new CustomEvent("rabet:cart-updated", { detail: { cart } }));
     }
+
+    window.rabetAddToCart = function addToCartItem(item, shouldOpenDrawer = true) {
+      const cart = getCart();
+      const existing = cart.find((entry) => entry.id === item.id);
+      if (existing) {
+        existing.qty = Number(existing.qty || 1) + Number(item.qty || 1);
+      } else {
+        cart.push({ ...item, qty: Number(item.qty || 1) });
+      }
+      saveCart(cart);
+      if (shouldOpenDrawer) openCart();
+    };
 
     function openCart() {
       if (!cartDrawer) return;
@@ -451,15 +492,12 @@
       }
     }
 
-    if (openCartBtn) {
-      openCartBtn.addEventListener("click", () => {
-        closeSidebar();
-        openCart();
-      });
-    }
-
-    if (closeCartBtn) closeCartBtn.addEventListener("click", closeCart);
-    if (cartBackdrop) cartBackdrop.addEventListener("click", closeCart);
+    openCartBtn?.addEventListener("click", () => {
+      closeSidebar();
+      openCart();
+    });
+    closeCartBtn?.addEventListener("click", closeCart);
+    cartBackdrop?.addEventListener("click", closeCart);
 
     document.addEventListener("keydown", (e) => {
       if (e.key === "Escape") {
@@ -472,64 +510,42 @@
       const btn = e.target.closest(".add-to-cart-btn");
       if (!btn || btn.disabled) return;
 
-      const item = {
+      window.rabetAddToCart({
         id: btn.dataset.id,
         code: btn.dataset.code || "",
         name: btn.dataset.name,
         price: Number(btn.dataset.price || 0),
         image: btn.dataset.image || "",
         qty: 1,
-      };
-
-      const cart = getCart();
-      const existing = cart.find((entry) => entry.id === item.id);
-      if (existing) {
-        existing.qty += 1;
-      } else {
-        cart.push(item);
-      }
-
-      saveCart(cart);
-      openCart();
+      }, true);
     });
 
-    if (cartItemsEl) {
-      cartItemsEl.addEventListener("click", (e) => {
-        const actionBtn = e.target.closest("[data-cart-action]");
-        if (!actionBtn) return;
+    cartItemsEl?.addEventListener("click", (e) => {
+      const actionBtn = e.target.closest("[data-cart-action]");
+      if (!actionBtn) return;
 
-        const id = actionBtn.dataset.id;
-        const action = actionBtn.dataset.cartAction;
-        const cart = getCart();
-        const index = cart.findIndex((entry) => entry.id === id);
-        if (index === -1) return;
+      const id = actionBtn.dataset.id;
+      const action = actionBtn.dataset.cartAction;
+      const cart = getCart();
+      const index = cart.findIndex((entry) => entry.id === id);
+      if (index === -1) return;
 
-        if (action === "inc") {
-          cart[index].qty += 1;
-        } else if (action === "dec") {
-          cart[index].qty -= 1;
-          if (cart[index].qty <= 0) cart.splice(index, 1);
-        } else if (action === "remove") {
-          cart.splice(index, 1);
-        }
+      if (action === "inc") cart[index].qty += 1;
+      else if (action === "dec") {
+        cart[index].qty -= 1;
+        if (cart[index].qty <= 0) cart.splice(index, 1);
+      } else if (action === "remove") cart.splice(index, 1);
 
-        saveCart(cart);
-      });
-    }
+      saveCart(cart);
+    });
 
     function renderCart() {
       const cart = getCart();
-      const totalQty = cart.reduce((sum, item) => sum + item.qty, 0);
-      const totalAmount = cart.reduce((sum, item) => sum + item.price * item.qty, 0);
+      const totalQty = cart.reduce((sum, item) => sum + Number(item.qty || 1), 0);
+      const totalAmount = cart.reduce((sum, item) => sum + Number(item.price || 0) * Number(item.qty || 1), 0);
 
-      cartCountBadges.forEach((badge) => {
-        badge.textContent = totalQty;
-      });
-
-      if (cartTotalEl) {
-        cartTotalEl.textContent = formatKes(totalAmount);
-      }
-
+      syncBadges(totalQty);
+      if (cartTotalEl) cartTotalEl.textContent = formatKes(totalAmount);
       if (!cartItemsEl) return;
 
       if (!cart.length) {
@@ -557,12 +573,21 @@
         .join("");
     }
 
-    const businessWhatsApp = "254119871223";
+    document.getElementById("chat-seller-drawer-btn")?.addEventListener("click", () => {
+      const activeCart = getCart();
+      const lines = activeCart.map((entry) => {
+        const qty = Number(entry.qty || 1);
+        return `• ${entry.name} x${qty} (${formatKes(Number(entry.price || 0) * qty)})`;
+      });
+      const message = activeCart.length
+        ? `Hello Rabet Jewelry! Before ordering, I'd like to ask about:\n${lines.join("\n")}`
+        : "Hello Rabet Jewelry! I'd like to inquire about your pieces before ordering.";
+      window.open(`https://wa.me/${businessWhatsApp}?text=${encodeURIComponent(message)}`, "_blank", "noopener,noreferrer");
+    });
 
     document.getElementById("checkout-btn")?.addEventListener("click", (e) => {
       e.preventDefault();
       const activeCart = getCart();
-
       if (!activeCart.length) {
         alert("Your cart is empty.");
         return;
@@ -613,6 +638,10 @@
       window.open(waUrl, "_blank", "noopener,noreferrer");
     });
 
+    window.addEventListener("storage", (e) => {
+      if (e.key === CART_STORAGE_KEY) renderCart();
+    });
+
     renderCart();
 
     searchInput.addEventListener("input", (e) => {
@@ -639,23 +668,19 @@
     loadProducts();
 
     const themeToggle = document.getElementById("theme-toggle");
-
     function applyRabetTheme() {
       const isLight = localStorage.getItem("rabet_theme") === "light";
       document.body.classList.toggle("light-theme", isLight);
       if (themeToggle) themeToggle.textContent = isLight ? "☾ Dark Gold" : "Theme ☀︎";
     }
-
     applyRabetTheme();
 
-    if (themeToggle) {
-      themeToggle.addEventListener("click", () => {
-        const nextIsLight = !document.body.classList.contains("light-theme");
-        document.body.classList.toggle("light-theme", nextIsLight);
-        localStorage.setItem("rabet_theme", nextIsLight ? "light" : "dark");
-        themeToggle.textContent = nextIsLight ? "☾ Dark Gold" : "Theme ☀︎";
-      });
-    }
+    themeToggle?.addEventListener("click", () => {
+      const nextIsLight = !document.body.classList.contains("light-theme");
+      document.body.classList.toggle("light-theme", nextIsLight);
+      localStorage.setItem("rabet_theme", nextIsLight ? "light" : "dark");
+      themeToggle.textContent = nextIsLight ? "☾ Dark Gold" : "Theme ☀︎";
+    });
   </script>
 
   <!-- Batch 2 Animation Hooks: Scroll Progress, Scroll Reveals, Filter Fade & Cart Pop -->
@@ -729,7 +754,7 @@
       registerReveals(document);
 
       const triggerCartPop = () => {
-        document.querySelectorAll("#cart-count, .cart-count").forEach((badge) => {
+        document.querySelectorAll("#cart-count, .cart-count, #cart-nav-badge").forEach((badge) => {
           badge.classList.remove("pop");
           void badge.offsetWidth;
           badge.classList.add("pop");
@@ -783,146 +808,122 @@
       };
     })();
 
-              (() => {
-            const prefersReduced = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
-            const finePointer = window.matchMedia("(hover: hover) and (pointer: fine)").matches;
+    (() => {
+      const prefersReduced = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+      const finePointer = window.matchMedia("(hover: hover) and (pointer: fine)").matches;
 
-            // 1. Subtle 3D tilt on desktop pointers only
-            if (!prefersReduced && finePointer) {
-              document.addEventListener("pointermove", (e) => {
-                const card = e.target.closest(".product-card");
-                if (!card) return;
-                const rect = card.getBoundingClientRect();
-                const px = (e.clientX - rect.left) / rect.width - 0.5;
-                const py = (e.clientY - rect.top) / rect.height - 0.5;
-                card.style.transform = `perspective(900px) rotateX(${(-py * 7).toFixed(2)}deg) rotateY(${(px * 8).toFixed(2)}deg) translateY(-3px)`;
-              }, { passive: true });
+      // 1. Subtle 3D tilt on desktop pointers only
+      if (!prefersReduced && finePointer) {
+        document.addEventListener("pointermove", (e) => {
+          const card = e.target.closest(".product-card");
+          if (!card) return;
+          const rect = card.getBoundingClientRect();
+          const px = (e.clientX - rect.left) / rect.width - 0.5;
+          const py = (e.clientY - rect.top) / rect.height - 0.5;
+          card.style.transform = `perspective(900px) rotateX(${(-py * 7).toFixed(2)}deg) rotateY(${(px * 8).toFixed(2)}deg) translateY(-3px)`;
+        }, { passive: true });
 
-              document.addEventListener("pointerout", (e) => {
-                const card = e.target.closest(".product-card");
-                if (card && !card.contains(e.relatedTarget)) {
-                  card.style.transform = "";
-                }
-              }, { passive: true });
-            }
+        document.addEventListener("pointerout", (e) => {
+          const card = e.target.closest(".product-card");
+          if (card && !card.contains(e.relatedTarget)) {
+            card.style.transform = "";
+          }
+        }, { passive: true });
+      }
 
-            // 2. Quick-view modal shell
-            const backdrop = document.createElement("div");
-            backdrop.className = "rabet-qv-backdrop";
-            backdrop.setAttribute("role", "dialog");
-            backdrop.setAttribute("aria-modal", "true");
-            backdrop.setAttribute("aria-hidden", "true");
-            backdrop.innerHTML = `
-              <div class="rabet-qv-dialog">
-                <button type="button" class="rabet-qv-close" aria-label="Close quick view">&times;</button>
-                <div class="rabet-qv-media">
-                  <img id="qv-img" src="" alt="" />
-                </div>
-                <div class="rabet-qv-body">
-                  <span class="rabet-qv-stock" id="qv-stock">In Stock</span>
-                  <h3 id="qv-title"></h3>
-                  <p id="qv-price"></p>
-                  <div class="rabet-qv-swatches" id="qv-swatches" aria-label="Select finish"></div>
-                  <button type="button" class="add-to-cart-btn" id="qv-add-btn">Add to Cart</button>
-                </div>
-              </div>
-            `;
-            document.body.appendChild(backdrop);
+      // 2. Quick-view modal shell
+      const backdrop = document.createElement("div");
+      backdrop.className = "rabet-qv-backdrop";
+      backdrop.setAttribute("role", "dialog");
+      backdrop.setAttribute("aria-modal", "true");
+      backdrop.setAttribute("aria-hidden", "true");
+      backdrop.innerHTML = `
+        <div class="rabet-qv-dialog">
+          <button type="button" class="rabet-qv-close" aria-label="Close quick view">&times;</button>
+          <div class="rabet-qv-media">
+            <img id="qv-img" src="" alt="" />
+          </div>
+          <div class="rabet-qv-body">
+            <span class="rabet-qv-stock" id="qv-stock">In Stock</span>
+            <h3 id="qv-title"></h3>
+            <p id="qv-price"></p>
+            <div class="rabet-qv-swatches" id="qv-swatches" aria-label="Select finish"></div>
+            <button type="button" class="add-to-cart-btn" id="qv-add-btn">Add to Cart</button>
+          </div>
+        </div>
+      `;
+      document.body.appendChild(backdrop);
 
-            let activeCard = null;
-            let selectedFinish = "18k Gold Finish";
+      let activeCard = null;
+      let selectedFinish = "18k Gold Finish";
 
-            const closeModal = () => {
-              backdrop.classList.remove("is-open");
-              backdrop.setAttribute("aria-hidden", "true");
-              activeCard = null;
-            };
+      const closeModal = () => {
+        backdrop.classList.remove("is-open");
+        backdrop.setAttribute("aria-hidden", "true");
+        activeCard = null;
+      };
 
-            backdrop.addEventListener("click", (e) => {
-              if (e.target === backdrop || e.target.closest(".rabet-qv-close")) {
-                closeModal();
-              }
-            });
+      backdrop.addEventListener("click", (e) => {
+        if (e.target === backdrop || e.target.closest(".rabet-qv-close")) {
+          closeModal();
+        }
+      });
 
-            document.addEventListener("keydown", (e) => {
-              if (e.key === "Escape" && backdrop.classList.contains("is-open")) closeModal();
-            });
+      document.addEventListener("keydown", (e) => {
+        if (e.key === "Escape" && backdrop.classList.contains("is-open")) {
+          closeModal();
+        }
+      });
 
-            const swatchesEl = document.getElementById("qv-swatches");
-            swatchesEl.addEventListener("click", (e) => {
-              const btn = e.target.closest(".rabet-qv-swatch");
-              if (!btn) return;
-              selectedFinish = btn.dataset.finish;
-              swatchesEl.querySelectorAll(".rabet-qv-swatch").forEach((s) => {
-                s.classList.toggle("is-active", s === btn);
-              });
-            });
+      document.getElementById("catalog-grid")?.addEventListener("click", (e) => {
+        if (e.target.closest(".add-to-cart-btn")) return;
+        const card = e.target.closest(".product-card");
+        if (!card) return;
 
-            // Open quick view when clicking product image/title (not direct buttons/links)
-            document.addEventListener("click", (e) => {
-              if (e.target.closest(".add-to-cart-btn, .product-order-btn, a")) return;
-              const card = e.target.closest(".product-card");
-              if (!card) return;
+        const btn = card.querySelector(".add-to-cart-btn");
+        if (!btn) return;
+        activeCard = btn;
 
-              const img = card.querySelector("img");
-              const titleEl = card.querySelector("h3, h4, .product-title");
-              const priceEl = card.querySelector(".price, .product-price");
-              if (!img || !titleEl) return;
+        const imgEl = card.querySelector(".product-media img");
+        const stockEl = card.querySelector(".product-stock");
+        document.getElementById("qv-img").src = imgEl?.src || btn.dataset.image || "";
+        document.getElementById("qv-img").alt = btn.dataset.name || "";
+        document.getElementById("qv-stock").textContent = stockEl?.textContent.trim() || "In Stock";
+        document.getElementById("qv-title").textContent = btn.dataset.name || "Jewelry Piece";
+        document.getElementById("qv-price").textContent = `KES ${Number(btn.dataset.price || 0).toLocaleString("en-KE")}`;
 
-              activeCard = card;
-              const title = titleEl.textContent.trim();
-              const stockMap = window.rabetProductStock || {};
-              const stockVal = stockMap[title] ?? card.dataset.stock;
+        const finishes = ["18k Gold Finish", "Silver Rhodium", "Rose Gold"];
+        selectedFinish = finishes[0];
+        const swatches = document.getElementById("qv-swatches");
+        swatches.innerHTML = finishes
+          .map((f, i) => `<button type="button" class="qv-swatch ${i === 0 ? "is-selected" : ""}" data-finish="${f}">${f}</button>`)
+          .join("");
 
-              document.getElementById("qv-img").src = img.currentSrc || img.src;
-              document.getElementById("qv-img").alt = title;
-              document.getElementById("qv-title").textContent = title;
-              document.getElementById("qv-price").textContent = priceEl ? priceEl.textContent.trim() : "";
-              document.getElementById("qv-stock").textContent =
-                stockVal !== undefined ? `${stockVal} in stock` : "Ready to Dispatch";
+        backdrop.classList.add("is-open");
+        backdrop.setAttribute("aria-hidden", "false");
+      });
 
-              const rawFinishes = (card.dataset.finishes || "").trim();
-              const finishes = rawFinishes
-                ? rawFinishes.split("|").map((s) => s.trim()).filter(Boolean)
-                : [];
+      document.getElementById("qv-swatches")?.addEventListener("click", (e) => {
+        const swatch = e.target.closest(".qv-swatch");
+        if (!swatch) return;
+        document.querySelectorAll("#qv-swatches .qv-swatch").forEach((s) => s.classList.remove("is-selected"));
+        swatch.classList.add("is-selected");
+        selectedFinish = swatch.dataset.finish;
+      });
 
-              if (finishes.lengths) {
-                selectedFinish = finishes[0];
-                swatchesEl.style.display = "";
-                swatchesEl.innerHTML = finishes
-                  .map(
-                    (f, i) =>
-                      `<button type="button" class="rabet-qv-swatch ${i === 0 ? "is-active" : ""}" data-finish="${f}">${f}</button>`
-                  )
-                  .join("");
-              } else {
-                selectedFinish = "";
-                swatchesEl.style.display = "none";
-                swatchesEl.innerHTML = "";
-              }
-
-              backdrop.classList.add("is-open");
-              backdrop.setAttribute("aria-hidden", "false");
-            });
-
-           document.getElementById("qv-add-btn").addEventListener("click", () => {
-              if (!activeCard) return;
-              if (selectedFinish) {
-                activeCard.dataset.selectedFinish = selectedFinish;
-              } else {
-                delete activeCard.dataset.selectedFinish;
-              }
-              const sourceBtn = activeCard.querySelector(".add-to-cart-btn, .product-order-btn");
-              if (sourceBtn) {
-                sourceBtn.click();
-              } else {
-                document.dispatchEvent(new CustomEvent("rabet:add-to-cart", {
-                  detail: { title: document.getElementById("qv-title").textContent, finish: selectedFinish }
-                }));
-              }
-             closeModal();
-            });
-          })();
+      document.getElementById("qv-add-btn")?.addEventListener("click", () => {
+        if (!activeCard || typeof window.rabetAddToCart !== "function") return;
+        window.rabetAddToCart({
+          id: `${activeCard.dataset.id}-${selectedFinish}`,
+          code: activeCard.dataset.code || "",
+          name: `${activeCard.dataset.name} (${selectedFinish})`,
+          price: Number(activeCard.dataset.price || 0),
+          image: activeCard.dataset.image || "",
+          qty: 1,
+        }, true);
+        closeModal();
+      });
+    })();
   </script>
 </body>
 </html>
