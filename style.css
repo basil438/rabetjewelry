@@ -3887,3 +3887,331 @@ body.light-theme .glass-nav-item.is-active {
      padding: 10px 18px;
   }
 }
+
+/* === Rabet Jewelry Cart, Live Tracker & Glass Bottom Nav === */
+.cart-topbar {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding: 18px clamp(16px, 4vw, 40px);
+  border-bottom: 1px solid rgba(255, 255, 255, 0.12);
+}
+
+.cart-brand {
+  color: inherit;
+  text-decoration: none;
+  font-weight: 700;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  font-size: 0.95rem;
+}
+
+.back-link {
+  color: #e6be6c;
+  text-decoration: none;
+  font-size: 0.88rem;
+  font-weight: 500;
+}
+
+.cart-page-layout {
+  width: 100%;
+  max-width: 1280px;
+  margin: 0 auto;
+  padding: clamp(20px, 4vw, 44px) clamp(16px, 4vw, 32px) 116px;
+  display: grid;
+  grid-template-columns: 1.45fr 1fr;
+  gap: clamp(20px, 3vw, 36px);
+  align-items: start;
+}
+
+.cart-main-panel,
+.tracker-side-panel {
+  border-radius: 20px;
+  padding: clamp(18px, 3vw, 28px);
+  background: rgba(20, 18, 26, 0.65);
+  border: 1px solid rgba(255, 255, 255, 0.12);
+  backdrop-filter: blur(14px);
+  -webkit-backdrop-filter: blur(14px);
+}
+
+body.light-theme .cart-topbar {
+  border-bottom-color: rgba(20, 18, 24, 0.1);
+}
+
+body.light-theme .cart-main-panel,
+body.light-theme .tracker-side-panel {
+  background: rgba(255, 255, 255, 0.82);
+  border-color: rgba(20, 18, 24, 0.1);
+}
+
+.cart-panel-header,
+.tracker-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 12px;
+  margin-bottom: 18px;
+}
+
+.cart-panel-header h2,
+.tracker-header h3 {
+  margin: 0;
+}
+
+.cart-count-pill,
+.tracker-order-badge {
+  font-size: 0.76rem;
+  padding: 5px 12px;
+  border-radius: 999px;
+  background: rgba(200, 150, 46, 0.18);
+  color: #e6be6c;
+  font-weight: 600;
+}
+
+.cart-item-row {
+  display: grid;
+  grid-template-columns: 64px 1fr auto;
+  gap: 14px;
+  align-items: center;
+  padding: 14px 0;
+  border-bottom: 1px solid rgba(255, 255, 255, 0.08);
+}
+
+.cart-item-row img {
+  width: 64px;
+  height: 64px;
+  object-fit: cover;
+  border-radius: 12px;
+  background: rgba(255, 255, 255, 0.06);
+}
+
+.qty-controls {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin-top: 6px;
+}
+
+.qty-controls button {
+  width: 28px;
+  height: 28px;
+  border-radius: 50%;
+  border: 1px solid rgba(255, 255, 255, 0.22);
+  background: transparent;
+  color: inherit;
+  cursor: pointer;
+}
+
+.empty-cart-state {
+  opacity: 0.72;
+  padding: 18px 0;
+  margin: 0;
+}
+
+.cart-summary-card {
+  margin-top: 20px;
+  padding-top: 16px;
+  border-top: 1px solid rgba(255, 255, 255, 0.12);
+}
+
+.summary-row {
+  display: flex;
+  justify-content: space-between;
+  margin-bottom: 10px;
+  font-size: 0.94rem;
+}
+
+.total-row {
+  font-size: 1.1rem;
+  font-weight: 700;
+  margin-top: 12px;
+}
+
+.cart-note-input {
+  width: 100%;
+  margin: 14px 0;
+  padding: 12px 14px;
+  border-radius: 12px;
+  border: 1px solid rgba(255, 255, 255, 0.18);
+  background: rgba(9, 8, 12, 0.45);
+  color: inherit;
+  font-size: 0.92rem;
+}
+
+body.light-theme .cart-note-input {
+  background: rgba(255, 255, 255, 0.9);
+  border-color: rgba(20, 18, 24, 0.16);
+}
+
+.cart-cta-group {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 10px;
+}
+
+.btn-chat-seller,
+.btn-whatsapp-checkout {
+  padding: 13px 16px;
+  border-radius: 999px;
+  font-weight: 600;
+  cursor: pointer;
+  border: none;
+  font-size: 0.9rem;
+  transition: transform 0.15s ease, opacity 0.2s ease;
+}
+
+.btn-chat-seller {
+  background: transparent;
+  border: 1px solid rgba(230, 190, 108, 0.55);
+  color: #e6be6c;
+}
+
+.btn-whatsapp-checkout {
+  background: #25d366;
+  color: #0b1910;
+}
+
+.btn-chat-seller:hover,
+.btn-whatsapp-checkout:hover {
+  transform: translateY(-1px);
+}
+
+.cart-action-status {
+  margin: 12px 0 0;
+  font-size: 0.84rem;
+  color: #e6be6c;
+  min-height: 1.1em;
+}
+
+/* Live Delivery Timeline */
+.tracker-subtitle {
+  font-size: 0.86rem;
+  opacity: 0.75;
+  margin: 0 0 20px;
+}
+
+.delivery-timeline {
+  list-style: none;
+  padding: 0;
+  margin: 0;
+  display: grid;
+  gap: 18px;
+}
+
+.timeline-step {
+  display: grid;
+  grid-template-columns: 18px 1fr;
+  gap: 12px;
+  align-items: start;
+  opacity: 0.42;
+  transition: opacity 0.25s ease;
+}
+
+.timeline-step .step-dot {
+  width: 14px;
+  height: 14px;
+  margin-top: 4px;
+  border-radius: 50%;
+  background: rgba(255, 255, 255, 0.35);
+}
+
+.timeline-step.is-completed {
+  opacity: 0.92;
+}
+
+.timeline-step.is-completed .step-dot {
+  background: #25d366;
+}
+
+.timeline-step.is-current {
+  opacity: 1;
+}
+
+.timeline-step.is-current .step-dot {
+  background: #e6be6c;
+  box-shadow: 0 0 0 5px rgba(230, 190, 108, 0.22);
+}
+
+.timeline-step p {
+  margin: 3px 0 0;
+  font-size: 0.82rem;
+  opacity: 0.78;
+}
+
+/* Fixed Style 05 Glassmorphism Bottom Nav (Mobile & Desktop) */
+.glass-bottom-nav {
+  position: fixed;
+  left: 50%;
+  bottom: calc(14px + env(safe-area-inset-bottom));
+  transform: translateX(-50%);
+  z-index: 950;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 4px;
+  width: min(94vw, 480px);
+  padding: 6px;
+  border-radius: 999px;
+  background: rgba(18, 16, 22, 0.62);
+  border: 1px solid rgba(255, 255, 255, 0.16);
+  box-shadow: 0 14px 36px rgba(0, 0, 0, 0.45);
+  backdrop-filter: blur(18px) saturate(140%);
+  -webkit-backdrop-filter: blur(18px) saturate(140%);
+}
+
+.glass-nav-item {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 3px;
+  padding: 8px 6px;
+  border: none;
+  border-radius: 999px;
+  background: transparent;
+  color: rgba(255, 255, 255, 0.78);
+  font-size: 0.7rem;
+  font-weight: 500;
+  text-decoration: none;
+  cursor: pointer;
+}
+
+.glass-nav-item svg {
+  width: 19px;
+  height: 19px;
+}
+
+.glass-nav-item.is-active {
+  flex-direction: row;
+  gap: 6px;
+  padding: 10px 16px;
+  background: #ffffff;
+  color: #111015;
+  font-weight: 600;
+}
+
+body.light-theme .glass-bottom-nav {
+  background: rgba(255, 255, 255, 0.76);
+  border-color: rgba(20, 18, 24, 0.12);
+  box-shadow: 0 12px 30px rgba(20, 18, 24, 0.14);
+}
+
+body.light-theme .glass-nav-item {
+  color: rgba(20, 18, 24, 0.72);
+}
+
+body.light-theme .glass-nav-item.is-active {
+  background: #17141f;
+  color: #ffffff;
+}
+
+@media (max-width: 900px) {
+  .cart-page-layout {
+    grid-template-columns: 1fr;
+  }
+
+  .cart-cta-group {
+    grid-template-columns: 1fr;
+  }
+}
