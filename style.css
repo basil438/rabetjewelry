@@ -3873,6 +3873,17 @@ body.light-theme .glass-nav-item.is-active {
 /* Hide on desktop */
 @media (min-width: 769px) {
   .glass-bottom-nav {
-    display: none;
+    width: min(94vw, 480px)
+    padding: 8px;
+    gap: 8px;
+  }
+
+  .glass-nav-item {
+     font-size: 0.74rem;
+     padding: 9px 10px;
+  }
+
+  .glass-nav-item.is-active {
+     padding: 10px 18px;
   }
 }
