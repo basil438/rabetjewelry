@@ -1,0 +1,340 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Cart &amp; Order Tracker | Rabet Jewelry</title>
+  <link rel="stylesheet" href="style.css" />
+</head>
+<body>
+  <header class="cart-topbar">
+    <a href="index.html" class="cart-brand">Rabet Jewelry</a>
+    <a href="index.html#catalog-section" class="back-link">&larr; Continue Shopping</a>
+  </header>
+
+  <main>
+    <section class="cart-page-layout" id="cart-page-section">
+      <!-- LEFT: Cart Items & Actions -->
+      <div class="cart-main-panel">
+        <div class="cart-panel-header">
+          <h2>Your Shopping Bag</h2>
+          <span id="cart-item-count" class="cart-count-pill">0 items</span>
+        </div>
+
+        <div id="cart-items-list" class="cart-items-list">
+          <p class="empty-cart-state">Your bag is currently empty.</p>
+        </div>
+
+        <div class="cart-summary-card">
+          <div class="summary-row">
+            <span>Subtotal</span>
+            <span id="cart-subtotal">KES 0</span>
+          </div>
+          <div class="summary-row">
+            <span>Delivery (Est.)</span>
+            <span id="cart-delivery">KES 0</span>
+          </div>
+          <div class="summary-row total-row">
+            <span>Total</span>
+            <span id="cart-total">KES 0</span>
+          </div>
+
+          <input
+            type="text"
+            id="order-delivery-note"
+            class="cart-note-input"
+            placeholder="Delivery location or special request (optional)"
+          />
+
+          <div class="cart-cta-group">
+            <button type="button" id="chat-seller-btn" class="btn-chat-seller">
+              Chat with Seller First
+            </button>
+            <button type="button" id="whatsapp-checkout-btn" class="btn-whatsapp-checkout">
+              Checkout via WhatsApp
+            </button>
+          </div>
+          <p id="cart-action-status" class="cart-action-status" role="status" aria-live="polite"></p>
+        </div>
+      </div>
+
+      <!-- RIGHT: Live Delivery Stage Tracker -->
+      <aside class="tracker-side-panel" aria-label="Live Order Delivery Tracker">
+        <div class="tracker-header">
+          <h3>Live Order Tracker</h3>
+          <span id="tracker-order-id" class="tracker-order-badge">No active order</span>
+        </div>
+        <p class="tracker-subtitle" id="tracker-subtitle">
+          Place an order to watch delivery progress update in real time.
+        </p>
+
+        <ol class="delivery-timeline" id="delivery-timeline">
+          <li class="timeline-step" data-stage="pending">
+            <span class="step-dot"></span>
+            <div>
+              <strong>Order Received</strong>
+              <p>Waiting for seller confirmation.</p>
+            </div>
+          </li>
+          <li class="timeline-step" data-stage="confirmed">
+            <span class="step-dot"></span>
+            <div>
+              <strong>Confirmed &amp; Packing</strong>
+              <p>Your jewelry is being inspected and boxed.</p>
+            </div>
+          </li>
+          <li class="timeline-step" data-stage="dispatched">
+            <span class="step-dot"></span>
+            <div>
+              <strong>Out for Delivery</strong>
+              <p>Rider/courier is on the way to you.</p>
+            </div>
+          </li>
+          <li class="timeline-step" data-stage="delivered">
+            <span class="step-dot"></span>
+            <div>
+              <strong>Delivered</strong>
+              <p>Order completed. Thank you for shopping Rabet.</p>
+            </div>
+          </li>
+        </ol>
+      </aside>
+    </section>
+  </main>
+
+  <!-- Fixed Bottom Glassmorphism Nav Bar (Mobile & Desktop) -->
+  <nav class="glass-bottom-nav" aria-label="Primary navigation">
+    <a href="index.html" class="glass-nav-item">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true">
+        <path d="M3 10.5L12 3l9 7.5V20a1 1 0 0 1-1 1h-5.5v-6h-5v6H4a1 1 0 0 1-1-1v-9.5Z"/>
+      </svg>
+      <span>Home</span>
+    </a>
+
+    <a href="catalog.html" class="glass-nav-item">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true">
+        <rect x="3" y="3" width="7" height="7" rx="1.5"/>
+        <rect x="14" y="3" width="7" height="7" rx="1.5"/>
+        <rect x="3" y="14" width="7" height="7" rx="1.5"/>
+        <rect x="14" y="14" width="7" height="7" rx="1.5"/>
+      </svg>
+      <span>Shop</span>
+    </a>
+
+    <a href="orders.html" class="glass-nav-item">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true">
+        <path d="M20 7l-8-4-8 4m16 0l-8 4m8-4v10l-8 4m0-10L4 7m8 4v10M4 7v10l8 4"/>
+      </svg>
+      <span>Orders</span>
+    </a>
+
+    <a href="profile.html" class="glass-nav-item">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true">
+        <circle cx="12" cy="8" r="4"/>
+        <path d="M4 20c0-3.8 3.6-6 8-6s8 2.2 8 6"/>
+      </svg>
+      <span>Profile</span>
+    </a>
+
+    <a href="cart.html" class="glass-nav-item is-active" aria-current="page">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true">
+        <path d="M6 7h12l-1 13H7L6 7Z"/>
+        <path d="M9 7a3 3 0 0 1 6 0"/>
+      </svg>
+      <span>Cart</span>
+    </a>
+  </nav>
+
+  <!-- Cart, WhatsApp Checkout & Real-Time Firestore Tracker Script -->
+  <script type="module">
+    import {
+      doc,
+      collection,
+      addDoc,
+      onSnapshot,
+      serverTimestamp,
+    } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
+
+    const WHATSAPP_NUMBER = "2547XXXXXXXX"; // Replace with your WhatsApp number
+    const DELIVERY_FEE = 300; // Set to 0 if free
+    const STAGES = ["pending", "confirmed", "dispatched", "delivered"];
+
+    // Reuse existing Firebase Firestore instance exposed by your app
+    const db = window.rabetDb || null;
+
+    const listEl = document.getElementById("cart-items-list");
+    const countEl = document.getElementById("cart-item-count");
+    const subtotalEl = document.getElementById("cart-subtotal");
+    const deliveryEl = document.getElementById("cart-delivery");
+    const totalEl = document.getElementById("cart-total");
+    const noteInput = document.getElementById("order-delivery-note");
+    const statusEl = document.getElementById("cart-action-status");
+    const orderBadgeEl = document.getElementById("tracker-order-id");
+    const trackerSubEl = document.getElementById("tracker-subtitle");
+
+    let activeOrderUnsub = null;
+
+    function getCart() {
+      try {
+        return JSON.parse(localStorage.getItem("rabet_cart") || "[]");
+      } catch {
+        return [];
+      }
+    }
+
+    function saveCart(cart) {
+      localStorage.setItem("rabet_cart", JSON.stringify(cart));
+      renderCart();
+    }
+
+    function formatKES(num) {
+      return `KES ${Number(num || 0).toLocaleString("en-KE")}`;
+    }
+
+    function buildCartText(cart, orderId = null) {
+      const lines = cart.map(
+        (item) => `• ${item.name} x${item.qty} — ${formatKES(item.price * item.qty)}`
+      );
+      const subtotal = cart.reduce((sum, item) => sum + item.price * item.qty, 0);
+      const total = subtotal + (cart.length ? DELIVERY_FEE : 0);
+      const note = noteInput?.value.trim();
+
+      let msg = orderId
+        ? `Hello Rabet Jewelry! I'd like to place Order #${orderId.slice(0, 8)}:\n\n`
+        : `Hello Rabet Jewelry! I have a question about these items in my bag before ordering:\n\n`;
+
+      msg += lines.join("\n");
+      msg += `\n\nSubtotal: ${formatKES(subtotal)}`;
+      if (orderId) {
+        msg += `\nDelivery (Est.): ${formatKES(DELIVERY_FEE)}`;
+        msg += `\nTotal: ${formatKES(total)}`;
+      }
+      if (note) msg += `\nNote/Location: ${note}`;
+      return msg;
+    }
+
+    function renderCart() {
+      const cart = getCart();
+      const totalQty = cart.reduce((sum, item) => sum + item.qty, 0);
+      const subtotal = cart.reduce((sum, item) => sum + item.price * item.qty, 0);
+      const delivery = cart.length ? DELIVERY_FEE : 0;
+
+      countEl.textContent = `${totalQty} ${totalQty === 1 ? "item" : "items"}`;
+      subtotalEl.textContent = formatKES(subtotal);
+      deliveryEl.textContent = formatKES(delivery);
+      totalEl.textContent = formatKES(subtotal + delivery);
+
+      if (!cart.length) {
+        listEl.innerHTML = `<p class="empty-cart-state">Your bag is currently empty.</p>`;
+        return;
+      }
+
+      listEl.innerHTML = cart
+        .map(
+          (item, idx) => `
+          <div class="cart-item-row">
+            <img src="${item.image || ""}" alt="${item.name}">
+            <div>
+              <strong>${item.name}</strong>
+              <div style="font-size:0.86rem;opacity:0.78;">${formatKES(item.price)}</div>
+              <div class="qty-controls">
+                <button type="button" data-action="dec" data-idx="${idx}" aria-label="Decrease quantity">−</button>
+                <span>${item.qty}</span>
+                <button type="button" data-action="inc" data-idx="${idx}" aria-label="Increase quantity">+</button>
+                <button type="button" data-action="remove" data-idx="${idx}" title="Remove" aria-label="Remove item">×</button>
+              </div>
+            </div>
+            <strong>${formatKES(item.price * item.qty)}</strong>
+          </div>
+        `
+        )
+        .join("");
+    }
+
+    listEl.addEventListener("click", (e) => {
+      const btn = e.target.closest("button[data-action]");
+      if (!btn) return;
+      const cart = getCart();
+      const idx = Number(btn.dataset.idx);
+      const action = btn.dataset.action;
+
+      if (action === "inc") cart[idx].qty += 1;
+      if (action === "dec") cart[idx].qty = Math.max(1, cart[idx].qty - 1);
+      if (action === "remove") cart.splice(idx, 1);
+
+      saveCart(cart);
+    });
+
+    // Chat with Seller BEFORE ordering
+    document.getElementById("chat-seller-btn").addEventListener("click", () => {
+      const cart = getCart();
+      const text = cart.length
+        ? buildCartText(cart, null)
+        : "Hello Rabet Jewelry! I'd like to ask about your jewelry before placing an order.";
+      window.open(`https://wa.me/${WHATSAPP_NUMBER}?text=${encodeURIComponent(text)}`, "_blank");
+    });
+
+    // Checkout via WhatsApp + Create live Firestore order
+    document.getElementById("whatsapp-checkout-btn").addEventListener("click", async () => {
+      const cart = getCart();
+      if (!cart.length) {
+        statusEl.textContent = "Add at least one item to your bag first.";
+        return;
+      }
+
+      let orderId = `LOCAL-${Date.now().toString().slice(-6)}`;
+      if (db) {
+        try {
+          const subtotal = cart.reduce((sum, item) => sum + item.price * item.qty, 0);
+          const docRef = await addDoc(collection(db, "orders"), {
+            items: cart,
+            subtotal,
+            deliveryFee: DELIVERY_FEE,
+            total: subtotal + DELIVERY_FEE,
+            note: noteInput.value.trim(),
+            status: "pending",
+            createdAt: serverTimestamp(),
+          });
+          orderId = docRef.id;
+          localStorage.setItem("rabet_active_order_id", orderId);
+          listenToOrder(orderId);
+        } catch {
+          statusEl.textContent = "Order opened in WhatsApp (live tracking unavailable right now).";
+        }
+      } else {
+        statusEl.textContent = "Order opened in WhatsApp. Connect Firebase for live tracking.";
+      }
+
+      const msg = buildCartText(cart, orderId);
+      window.open(`https://wa.me/${WHATSAPP_NUMBER}?text=${encodeURIComponent(msg)}`, "_blank");
+    });
+
+    // Auto-updating Live Delivery Tracker
+    function updateTimelineUI(stage) {
+      const currentIdx = Math.max(0, STAGES.indexOf(stage));
+      document.querySelectorAll("#delivery-timeline .timeline-step").forEach((el, idx) => {
+        el.classList.toggle("is-completed", idx < currentIdx);
+        el.classList.toggle("is-current", idx === currentIdx);
+      });
+    }
+
+    function listenToOrder(orderId) {
+      if (!db || !orderId) return;
+      if (activeOrderUnsub) activeOrderUnsub();
+
+      orderBadgeEl.textContent = `#${orderId.slice(0, 8)}`;
+      trackerSubEl.textContent = "Connected — updates automatically when the seller moves your order.";
+
+      activeOrderUnsub = onSnapshot(doc(db, "orders", orderId), (snap) => {
+        if (!snap.exists()) return;
+        const data = snap.data();
+        updateTimelineUI((data.status || "pending").toLowerCase());
+      });
+    }
+
+    renderCart();
+    const savedOrderId = localStorage.getItem("rabet_active_order_id");
+    if (savedOrderId) listenToOrder(savedOrderId);
+  </script>
+</body>
+</html>
