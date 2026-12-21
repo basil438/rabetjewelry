@@ -4059,15 +4059,23 @@ aside#cart-section.is-hidden,
 
 .product-badge {
   position: absolute;
-  top: 20px;
-  right: 20px;
+  top: 10px;
+  left: 10px;
+  right: auto;
+  bottom: auto;
+  width: fit-content;
+  max-width: calc(100% - 20px);
+  flex: 0 0 auto;
+  align-self: flex-start;
+  white-space: nowrap;
+  z-index: 2;
   padding: 4px 10px;
   border-radius: 999px;
   font-size: 0.68rem;
   font-weight: 600;
-  background: var(--glass-bg-strong);
-  border: 1px solid var(--glass-border);
-  color: var(--accent-light);
+  background: var(--glass-bg-strong, rgba(15, 23, 42, 0.85));
+  border: 1px solid var(--glass-border, rgba(255, 255, 255, 0.16));
+  color: var(--accent-light, #e6be6c);
 }
 
 .product-body {
