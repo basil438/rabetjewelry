@@ -10,8 +10,9 @@
 
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-  <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,600;0,700;1,600&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet" />
+  <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,600;0,700;1,600&family=Playfair+Display:wght@400;600;700&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet" />
   <link rel="stylesheet" href="style.css" />
+  <link rel="stylesheet" href="catalog-desktop.css" />
 </head>
 <body>
 
@@ -65,7 +66,7 @@
     </div>
   </header>
 
-  <main class="main-content catalog-page">
+  <main class="main-content catalog-page rabet-desktop-shell">
     <div class="catalog-head">
       <div>
         <h1>Jewelry Catalog</h1>
@@ -108,7 +109,7 @@
       <div class="slide-dots" id="slide-dots"></div>
     </section>
 
-    <!-- Search & Filter Section -->
+    <!-- Search Strip -->
     <section class="catalog-controls card">
       <div class="search-box">
         <input
@@ -118,25 +119,43 @@
           autocomplete="off"
         />
       </div>
-
-      <div class="filter-pills" id="category-filters" role="group" aria-label="Filter by category">
-        <button type="button" class="filter-btn active" data-category="all">All</button>
-        <button type="button" class="filter-btn" data-category="Necklaces">Necklaces</button>
-        <button type="button" class="filter-btn" data-category="watches">Watches</button>
-        <button type="button" class="filter-btn" data-category="handbags">Handbags</button>
-        <button type="button" class="filter-btn" data-category="totebags">Totebags</button>
-        <button type="button" class="filter-btn" data-category="chestbags">Chestbags</button>
-        <button type="button" class="filter-btn" data-category="fannypacks">Fannypacks</button>
-        <button type="button" class="filter-btn" data-category="sidebags">Sidebags</button>
-      </div>
+      <span class="subtitle" id="catalog-active-label">Showing: All Collections</span>
     </section>
 
-    <!-- Dynamic Products Grid (Populated from Admin) -->
-    <section id="catalog-grid" class="catalog-grid">
-      <div class="product-card skeleton-card" aria-hidden="true"></div>
-      <div class="product-card skeleton-card" aria-hidden="true"></div>
-      <div class="product-card skeleton-card" aria-hidden="true"></div>
-      <div class="product-card skeleton-card" aria-hidden="true"></div>
+    <!-- Desktop Sidebar + 3-Column Product Grid -->
+    <div class="catalog-workspace">
+      <aside class="catalog-sidebar" aria-label="Category filters">
+        <h2 class="sidebar-heading">Category</h2>
+        <div class="filter-pills" id="category-filters" role="group" aria-label="Filter by category">
+          <button type="button" class="filter-btn active" data-category="all">All Pieces</button>
+          <button type="button" class="filter-btn" data-category="Necklaces">Necklaces</button>
+          <button type="button" class="filter-btn" data-category="watches">Watches</button>
+          <button type="button" class="filter-btn" data-category="handbags">Handbags</button>
+          <button type="button" class="filter-btn" data-category="totebags">Totebags</button>
+          <button type="button" class="filter-btn" data-category="chestbags">Chestbags</button>
+          <button type="button" class="filter-btn" data-category="fannypacks">Fannypacks</button>
+          <button type="button" class="filter-btn" data-category="sidebags">Sidebags</button>
+        </div>
+      </aside>
+
+      <!-- Dynamic Products Grid (Populated from Admin) -->
+      <section id="catalog-grid" class="catalog-grid">
+        <div class="product-card skeleton-card" aria-hidden="true"></div>
+        <div class="product-card skeleton-card" aria-hidden="true"></div>
+        <div class="product-card skeleton-card" aria-hidden="true"></div>
+        <div class="product-card skeleton-card" aria-hidden="true"></div>
+        <div class="product-card skeleton-card" aria-hidden="true"></div>
+        <div class="product-card skeleton-card" aria-hidden="true"></div>
+      </section>
+    </div>
+
+    <!-- Explore Our Recommendations Strip -->
+    <section class="recommendations-strip" aria-label="Explore our recommendations">
+      <div class="recommendations-head">
+        <h2>Explore our recommendations</h2>
+        <span class="subtitle">Curated from your catalog</span>
+      </div>
+      <div class="recommendations-grid" id="recommendations-grid"></div>
     </section>
   </main>
 
@@ -156,24 +175,9 @@
 
       <div id="cart-footer" class="cart-footer" style="margin-top:16px; border-top:1px solid #1e293b; padding-top:12px;">
         <div id="checkout-customer-fields" style="display:flex; flex-direction:column; gap:8px; margin-bottom:12px;">
-          <input
-            type="text"
-            id="customer-name"
-            placeholder="Full Name"
-            style="padding:8px 10px; border-radius:6px; border:1px solid #334155; background:#0f172a; color:#f8fafc;"
-          />
-          <input
-            type="tel"
-            id="customer-phone"
-            placeholder="WhatsApp Number (e.g. 0712345678)"
-            style="padding:8px 10px; border-radius:6px; border:1px solid #334155; background:#0f172a; color:#f8fafc;"
-          />
-          <input
-            type="text"
-            id="customer-address"
-            placeholder="Delivery Location / Address (Optional)"
-            style="padding:8px 10px; border-radius:6px; border:1px solid #334155; background:#0f172a; color:#f8fafc;"
-          />
+          <input type="text" id="customer-name" placeholder="Full Name" />
+          <input type="tel" id="customer-phone" placeholder="WhatsApp Number (e.g. 0712345678)" />
+          <input type="text" id="customer-address" placeholder="Delivery Location / Address (Optional)" />
         </div>
 
         <div style="display:grid; gap:8px;">
@@ -201,7 +205,7 @@
     </div>
   </aside>
 
-  <!-- Fixed Bottom Glassmorphism Nav Bar (Mobile & Desktop) -->
+  <!-- Fixed Bottom Glassmorphism Nav Bar -->
   <nav class="glass-bottom-nav" aria-label="Primary navigation">
     <a href="index.html" class="glass-nav-item">
       <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true">
@@ -252,7 +256,6 @@
     import { db } from "./firebase-config.js";
     import { collection, getDocs } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
 
-    // Sidebar toggle
     const sidebarToggle = document.getElementById("sidebar-toggle");
     const sidebarEl = document.getElementById("sidebar");
     const mainEl = document.querySelector(".main-content");
@@ -263,7 +266,6 @@
       });
     }
 
-    // Slideshow logic
     const slides = Array.from(document.querySelectorAll(".slide"));
     const dotsContainer = document.getElementById("slide-dots");
     let currentSlide = 0;
@@ -299,9 +301,10 @@
     document.getElementById("next-slide")?.addEventListener("click", () => goToSlide(currentSlide + 1));
     resetTimer();
 
-    // Catalog products + search + filter
     const gridEl = document.getElementById("catalog-grid");
+    const recsEl = document.getElementById("recommendations-grid");
     const countEl = document.getElementById("catalog-count");
+    const activeLabelEl = document.getElementById("catalog-active-label");
     const searchInput = document.getElementById("catalog-search");
     const filterButtons = Array.from(document.querySelectorAll(".filter-btn"));
 
@@ -332,11 +335,75 @@
 
       allProducts = items;
       renderProducts();
+      renderRecommendations();
     }
 
     function formatKes(amount) {
       const num = Number(amount || 0);
       return "KES " + num.toLocaleString("en-KE");
+    }
+
+    function productCardMarkup(p, isRec = false) {
+      const name = p.name || p.title || "Jewelry Piece";
+      const code = p.code || p.sku || "";
+      const category = p.category || "Collection";
+      const stock = Number(p.stock ?? 0);
+      const image = p.image || p.imageUrl || "";
+      const id = p.id || code || name;
+
+      return `
+        <article class="product-card card">
+          <div class="product-media">
+            ${
+              image
+                ? `<img src="${image}" alt="${name}" loading="lazy" onerror="this.parentElement.classList.add('no-img'); this.remove();" />`
+                : `<span class="product-monogram">RJ</span>`
+            }
+            <span class="product-badge">${category}</span>
+          </div>
+          <div class="product-body">
+            <div class="product-meta-top">
+              ${code ? `<span class="product-code">${code}</span>` : `<span></span>`}
+              <span class="product-stock ${stock > 0 ? "in-stock" : "out-stock"}">
+                ${stock > 0 ? `Stock: ${stock}` : "Out of stock"}
+              </span>
+            </div>
+            <h3 class="product-title">${name}</h3>
+            <div class="product-footer">
+              <strong class="product-price">${formatKes(p.price)}</strong>
+              <div class="product-actions-row">
+                <button
+                  type="button"
+                  class="btn product-order-btn add-to-cart-btn"
+                  data-id="${id}"
+                  data-code="${code}"
+                  data-name="${name}"
+                  data-price="${Number(p.price || 0)}"
+                  data-image="${image}"
+                  data-stock="${stock}"
+                  ${stock <= 0 ? "disabled" : ""}
+                >
+                  ${stock > 0 ? "Add to Cart" : "Sold Out"}
+                </button>
+                <button
+                  type="button"
+                  class="product-buy-btn"
+                  data-buy-now="1"
+                  data-id="${id}"
+                  data-code="${code}"
+                  data-name="${name}"
+                  data-price="${Number(p.price || 0)}"
+                  data-image="${image}"
+                  data-stock="${stock}"
+                  ${stock <= 0 ? "disabled" : ""}
+                >
+                  ${isRec ? "Quick Buy" : "Buy Now"}
+                </button>
+              </div>
+            </div>
+          </div>
+        </article>
+      `;
     }
 
     function renderProducts() {
@@ -356,6 +423,9 @@
       });
 
       countEl.textContent = `${filtered.length} ${filtered.length === 1 ? "piece" : "pieces"}`;
+      if (activeLabelEl) {
+        activeLabelEl.textContent = `Showing: ${activeCategory === "all" ? "All Collections" : activeCategory}`;
+      }
 
       if (!filtered.length) {
         gridEl.innerHTML = `
@@ -367,56 +437,19 @@
         return;
       }
 
-      gridEl.innerHTML = filtered
-        .map((p) => {
-          const name = p.name || p.title || "Jewelry Piece";
-          const code = p.code || p.sku || "";
-          const category = p.category || "Collection";
-          const stock = Number(p.stock ?? 0);
-          const image = p.image || p.imageUrl || "";
-
-          return `
-            <article class="product-card card">
-              <div class="product-media">
-                ${
-                  image
-                    ? `<img src="${image}" alt="${name}" loading="lazy" onerror="this.parentElement.classList.add('no-img'); this.remove();" />`
-                    : `<span class="product-monogram">RJ</span>`
-                }
-                <span class="product-badge">${category}</span>
-              </div>
-              <div class="product-body">
-                <div class="product-meta-top">
-                  ${code ? `<span class="product-code">${code}</span>` : `<span></span>`}
-                  <span class="product-stock ${stock > 0 ? "in-stock" : "out-stock"}">
-                    ${stock > 0 ? `Stock: ${stock}` : "Out of stock"}
-                  </span>
-                </div>
-                <h3 class="product-title">${name}</h3>
-                <div class="product-footer">
-                  <strong class="product-price">${formatKes(p.price)}</strong>
-                  <button
-                    type="button"
-                    class="btn product-order-btn add-to-cart-btn"
-                    data-id="${p.id || code || name}"
-                    data-code="${code}"
-                    data-name="${name}"
-                    data-price="${Number(p.price || 0)}"
-                    data-image="${image}"
-                    data-stock="${stock}"
-                    ${stock <= 0 ? "disabled" : ""}
-                  >
-                    ${stock > 0 ? "Add to Cart" : "Sold Out"}
-                  </button>
-                </div>
-              </div>
-            </article>
-          `;
-        })
-        .join("");
+      gridEl.innerHTML = filtered.map((p) => productCardMarkup(p, false)).join("");
     }
 
-    // ===== CART DRAWER + BADGE + WHATSAPP ACTIONS =====
+    function renderRecommendations() {
+      if (!recsEl) return;
+      const picks = allProducts.slice(0, 3);
+      if (!picks.length) {
+        recsEl.innerHTML = `<p class="subtitle">Pieces from your catalog will appear here automatically.</p>`;
+        return;
+      }
+      recsEl.innerHTML = picks.map((p) => productCardMarkup(p, true)).join("");
+    }
+
     const cartDrawer = document.getElementById("cart-drawer");
     const cartBackdrop = document.getElementById("cart-backdrop");
     const openCartBtn = document.getElementById("open-cart") || document.querySelector("[data-open-cart], .cart-btn");
@@ -506,7 +539,20 @@
       }
     });
 
-    gridEl.addEventListener("click", (e) => {
+    const handleCardAction = (e) => {
+      const buyBtn = e.target.closest("[data-buy-now]");
+      if (buyBtn && !buyBtn.disabled) {
+        window.rabetAddToCart({
+          id: buyBtn.dataset.id,
+          code: buyBtn.dataset.code || "",
+          name: buyBtn.dataset.name,
+          price: Number(buyBtn.dataset.price || 0),
+          image: buyBtn.dataset.image || "",
+          qty: 1,
+        }, true);
+        return;
+      }
+
       const btn = e.target.closest(".add-to-cart-btn");
       if (!btn || btn.disabled) return;
 
@@ -518,7 +564,10 @@
         image: btn.dataset.image || "",
         qty: 1,
       }, true);
-    });
+    };
+
+    gridEl.addEventListener("click", handleCardAction);
+    recsEl?.addEventListener("click", handleCardAction);
 
     cartItemsEl?.addEventListener("click", (e) => {
       const actionBtn = e.target.closest("[data-cart-action]");
@@ -683,7 +732,6 @@
     });
   </script>
 
-  <!-- Batch 2 Animation Hooks: Scroll Progress, Scroll Reveals, Filter Fade & Cart Pop -->
   <script>
     (() => {
       const prefersReduced = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
@@ -762,7 +810,7 @@
       };
 
       document.addEventListener("click", (e) => {
-        const btn = e.target.closest(".add-to-cart-btn, .product-order-btn");
+        const btn = e.target.closest(".add-to-cart-btn, .product-order-btn, .product-buy-btn");
         if (!btn || btn.disabled) return;
 
         const prevText = btn.dataset.origText || btn.textContent.trim();
@@ -812,7 +860,6 @@
       const prefersReduced = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
       const finePointer = window.matchMedia("(hover: hover) and (pointer: fine)").matches;
 
-      // 1. Subtle 3D tilt on desktop pointers only
       if (!prefersReduced && finePointer) {
         document.addEventListener("pointermove", (e) => {
           const card = e.target.closest(".product-card");
@@ -831,7 +878,6 @@
         }, { passive: true });
       }
 
-      // 2. Quick-view modal shell
       const backdrop = document.createElement("div");
       backdrop.className = "rabet-qv-backdrop";
       backdrop.setAttribute("role", "dialog");
@@ -876,7 +922,7 @@
       });
 
       document.getElementById("catalog-grid")?.addEventListener("click", (e) => {
-        if (e.target.closest(".add-to-cart-btn")) return;
+        if (e.target.closest(".add-to-cart-btn, .product-buy-btn")) return;
         const card = e.target.closest(".product-card");
         if (!card) return;
 
