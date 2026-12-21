@@ -3788,3 +3788,409 @@ aside#cart-section.is-hidden,
   }
 }
 
+/* Desktop Rabet Jewelry Glassmorphic Catalog Shell */
+.rabet-desktop-shell {
+  max-width: 1380px;
+  margin: 0 auto;
+  padding: 20px 28px 118px;
+}
+
+.catalog-head {
+  display: flex;
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: 16px;
+  margin-bottom: 18px;
+}
+
+.catalog-head .subtitle {
+  color: var(--text-secondary);
+  font-size: 0.9rem;
+}
+
+.catalog-pill {
+  padding: 6px 14px;
+  border-radius: 999px;
+  background: var(--glass-bg);
+  border: 1px solid var(--glass-border);
+  color: var(--accent-gold);
+  font-size: 0.78rem;
+  font-weight: 600;
+  white-space: nowrap;
+}
+
+.catalog-slideshow {
+  position: relative;
+  border-radius: 24px;
+  overflow: hidden;
+  min-height: 310px;
+  border: 1px solid var(--glass-border);
+  background: var(--glass-bg);
+  box-shadow: 0 24px 60px rgba(0, 0, 0, 0.36);
+  margin-bottom: 22px;
+}
+
+.slides-track,
+.slide {
+  width: 100%;
+  min-height: 310px;
+}
+
+.slide {
+  display: none;
+  position: relative;
+  align-items: flex-end;
+}
+
+.slide.active {
+  display: flex;
+}
+
+.slide img {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+.slide-overlay {
+  position: relative;
+  z-index: 2;
+  width: 100%;
+  padding: 36px 40px 32px;
+  background: linear-gradient(180deg, rgba(9, 8, 12, 0.08) 0%, rgba(9, 8, 12, 0.88) 100%);
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.slide-tag {
+  font-size: 0.68rem;
+  letter-spacing: 0.22em;
+  text-transform: uppercase;
+  color: var(--accent-gold);
+  font-weight: 700;
+}
+
+.slide-overlay h2 {
+  font-family: "Playfair Display", "Cormorant Garamond", Georgia, serif;
+  font-size: clamp(1.8rem, 3.4vw, 2.75rem);
+  font-weight: 600;
+  color: #ffffff;
+  line-height: 1.08;
+}
+
+.slide-overlay p {
+  max-width: 560px;
+  color: var(--text-secondary);
+  font-size: 0.92rem;
+}
+
+.slide-btn {
+  position: absolute;
+  top: 50%;
+  transform: translateY(-50%);
+  z-index: 3;
+  width: 40px;
+  height: 40px;
+  border-radius: 50%;
+  border: 1px solid var(--glass-border);
+  background: var(--glass-bg-strong);
+  backdrop-filter: blur(12px);
+  color: var(--text-primary);
+  font-size: 1.3rem;
+  cursor: pointer;
+}
+
+.slide-btn.prev {
+  left: 16px;
+}
+
+.slide-btn.next {
+  right: 16px;
+}
+
+.slide-dots {
+  position: absolute;
+  right: 24px;
+  bottom: 20px;
+  z-index: 3;
+  display: flex;
+  gap: 8px;
+}
+
+.slide-dot {
+  width: 9px;
+  height: 9px;
+  border-radius: 999px;
+  border: none;
+  background: rgba(255, 255, 255, 0.35);
+  cursor: pointer;
+}
+
+.slide-dot.active {
+  width: 24px;
+  background: var(--accent-gold);
+}
+
+/* Search strip above sidebar + grid */
+.catalog-controls {
+  display: grid;
+  grid-template-columns: minmax(260px, 1fr) auto;
+  gap: 14px 18px;
+  align-items: center;
+  padding: 16px 20px;
+  border-radius: 20px;
+  background: var(--glass-bg);
+  backdrop-filter: blur(18px);
+  border: 1px solid var(--glass-border);
+  margin-bottom: 22px;
+}
+
+.search-box input {
+  width: 100%;
+  padding: 11px 16px;
+  border-radius: 999px;
+}
+
+/* Desktop 2-column catalog workspace (Sidebar + 3-col Grid) */
+.catalog-workspace {
+  display: grid;
+  grid-template-columns: 250px minmax(0, 1fr);
+  gap: 24px;
+  align-items: start;
+}
+
+.catalog-sidebar {
+  position: sticky;
+  top: 86px;
+  padding: 20px 16px;
+  border-radius: 22px;
+  background: var(--glass-bg);
+  backdrop-filter: blur(18px);
+  border: 1px solid var(--glass-border);
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+}
+
+.sidebar-heading {
+  font-family: var(--font-serif);
+  font-size: 1rem;
+  letter-spacing: 0.08em;
+  color: var(--text-primary);
+  padding-bottom: 10px;
+  border-bottom: 1px solid var(--border-soft);
+}
+
+.filter-pills {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.filter-btn {
+  width: 100%;
+  text-align: left;
+  padding: 10px 14px;
+  border-radius: 12px;
+  border: 1px solid transparent;
+  background: transparent;
+  color: var(--text-secondary);
+  font-size: 0.86rem;
+  font-weight: 600;
+  cursor: pointer;
+  transition: background-color 0.2s ease, border-color 0.2s ease, color 0.2s ease;
+}
+
+.filter-btn:hover {
+  background: rgba(255, 255, 255, 0.06);
+  color: var(--text-primary);
+}
+
+.filter-btn.active {
+  background: rgba(242, 201, 107, 0.16);
+  border-color: rgba(242, 201, 107, 0.45);
+  color: var(--accent-gold);
+}
+
+.catalog-grid {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 18px;
+}
+
+.product-card {
+  border-radius: 20px;
+  background: var(--glass-bg);
+  backdrop-filter: blur(18px);
+  border: 1px solid var(--glass-border);
+  overflow: hidden;
+  display: flex;
+  flex-direction: column;
+  transition: transform 0.25s ease, border-color 0.25s ease, box-shadow 0.25s ease;
+}
+
+.product-card:hover {
+  transform: translateY(-4px);
+  border-color: var(--glass-highlight);
+  box-shadow: 0 22px 46px rgba(0, 0, 0, 0.36);
+}
+
+.product-media {
+  position: relative;
+  aspect-ratio: 4 / 3;
+  padding: 14px;
+  background: rgba(255, 255, 255, 0.04);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  overflow: hidden;
+  cursor: pointer;
+}
+
+.product-media img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  border-radius: 14px;
+}
+
+.product-badge {
+  position: absolute;
+  top: 20px;
+  right: 20px;
+  padding: 4px 10px;
+  border-radius: 999px;
+  font-size: 0.68rem;
+  font-weight: 600;
+  background: var(--glass-bg-strong);
+  border: 1px solid var(--glass-border);
+  color: var(--accent-light);
+}
+
+.product-body {
+  padding: 14px 16px 16px;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  flex: 1;
+}
+
+.product-meta-top {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  font-size: 0.72rem;
+  color: var(--text-muted);
+}
+
+.product-stock.in-stock {
+  color: #7ee2a8;
+}
+
+.product-stock.out-stock {
+  color: #f28b82;
+}
+
+.product-title {
+  font-size: 0.96rem;
+  font-weight: 600;
+  color: var(--text-primary);
+}
+
+.product-footer {
+  margin-top: auto;
+  padding-top: 10px;
+  border-top: 1px solid var(--border-soft);
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.product-price {
+  font-size: 1rem;
+  color: var(--accent-gold);
+}
+
+.product-actions-row {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 8px;
+}
+
+.product-buy-btn {
+  padding: 8px 12px;
+  border-radius: 11px;
+  border: 1px solid rgba(242, 201, 107, 0.45);
+  background: linear-gradient(135deg, var(--accent-gold), var(--accent-light));
+  color: var(--accent-ink);
+  font-size: 0.78rem;
+  font-weight: 700;
+  cursor: pointer;
+}
+
+.recommendations-strip {
+  margin-top: 44px;
+  padding: 24px;
+  border-radius: 24px;
+  background: var(--glass-bg);
+  backdrop-filter: blur(18px);
+  border: 1px solid var(--glass-border);
+}
+
+.recommendations-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-bottom: 18px;
+}
+
+.recommendations-head h2 {
+  font-family: var(--font-serif);
+  font-size: 1.45rem;
+  color: var(--text-primary);
+}
+
+.recommendations-grid {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 16px;
+}
+
+@media (max-width: 1024px) {
+  .catalog-workspace {
+    grid-template-columns: 1fr;
+  }
+
+  .catalog-sidebar {
+    position: static;
+  }
+
+  .filter-pills {
+    flex-direction: row;
+    flex-wrap: wrap;
+  }
+
+  .filter-btn {
+    width: auto;
+  }
+}
+
+@media (max-width: 768px) {
+  .rabet-desktop-shell {
+    padding: 14px 14px 110px;
+  }
+
+  .catalog-controls {
+    grid-template-columns: 1fr;
+  }
+
+  .catalog-grid,
+  .recommendations-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
