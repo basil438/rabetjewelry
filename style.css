@@ -3008,9 +3008,12 @@ aside#cart-section.is-hidden,
     padding-bottom: 92px;
   }
 
-  .announcement-bar {
-    padding-top: calc(74px + env(safe-area-inset-top));
-  }
+ .announcement-bar {
+  margin-top: calc(74px + env(safe-area-inset-top));
+  margin-bottom: 12px;
+  position: relative;
+  z-index: 1;
+} 
 
   .store-main {
     width: 100%;
