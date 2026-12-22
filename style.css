@@ -285,7 +285,7 @@ img {
   border: 1px solid var(--line);
   border-radius: 999px;
   padding: 8px 12px;
-  position: sticky;
+  position: fixed;
   top: calc(10px + env(safe-area-inset-top));
   margin: 10px 12px 0;
   z-index: 100;
