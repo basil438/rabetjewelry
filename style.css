@@ -226,6 +226,10 @@ img {
 }
 
 .announcement-bar {
+  margin-top: calc(74px + env(safe-area-inset-top));
+  margin-bottom: 12px;
+  position: relative;
+  z-index: 1;
   overflow: hidden;
   background: var(--bar-bg);
   color: var(--bar-ink);
