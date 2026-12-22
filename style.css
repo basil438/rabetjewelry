@@ -3278,7 +3278,9 @@ aside#cart-section.is-hidden,
   .posh-hero {
     height: 68vh;
     max-height: 620px;
-    padding: 56px;
+    grid-template-columns: auto minmax(0, 1fr) auto;
+    gap: 8px;
+    padding: 8px 10px;
   }
 
   .hero-copy h1 {
