@@ -3885,6 +3885,12 @@ aside#cart-section.is-hidden,
     grid-template-columns: 1fr;
   }
 
+  .catalog-workspace {
+    grid-template-columns: minmax(0, 1fr);
+    min-width: 0;
+    width: 100%;
+  }
+
   .catalog-grid,
   .recommendations-grid {
     display: grid;
