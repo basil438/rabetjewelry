@@ -3045,11 +3045,11 @@ aside#cart-section.is-hidden,
     transform: translateX(-50%);
     width: calc(100% - 24px);
     margin: 0;
-    padding: 8px 12px;
-    display: flex;
+    padding: 8px 10px;
+    display: grid;
+    grid-template-columns: 44px minmax(0, 1fr) auto;
     align-items: center;
-    justify-content: space-between;
-    gap: 8px;
+    gap: 6px;
   }
 
   .posh-header .menu-toggle,
@@ -3060,20 +3060,24 @@ aside#cart-section.is-hidden,
     height: 36px;
     padding: 0;
     display: inline-flex;
+    align-items: center;
+    justify-content: center;
     visibility: visible;
   }
 
   .posh-header .brand {
-    position: absolute;
-    left: 50%;
-    transform: translateX(-50%);
+    position: static;
+    transform: none;
     justify-self: center;
     text-align: center;
+    min-width: 0;
+    white-space: nowrap;
   }
 
   .posh-header .brand h1,
   .posh-header .brand .brand-title {
-    font-size: 1.15rem;
+    font-size: 1.05rem;
+    letter-spacing: 0.08em;
   }
 
   .posh-header .nav-row {
@@ -3082,16 +3086,20 @@ aside#cart-section.is-hidden,
   }
 
   .posh-header .header-actions {
+    display: flex;
+    align-items: center;
     justify-self: end;
     gap: 6px;
+    flex-shrink: 0;
   }
 
   .posh-header button:not(.menu-toggle):not(#sidebar-toggle),
   .posh-header .header-actions button {
     height: 32px;
     min-width: 32px;
-    padding: 0 10px;
+    padding: 0 8px;
     font-size: 0.68rem;
+    white-space: nowrap;
   }
 
   .posh-hero {
@@ -3976,5 +3984,12 @@ aside#cart-section.is-hidden,
     padding: 8px 6px;
     font-size: 0.7rem;
     white-space: nowrap;
+  }
+}
+
+@media (max-width: 420px) {
+  .posh-header .theme-label,
+  .posh-header .theme-toggle span {
+    display: none;
   }
 }
