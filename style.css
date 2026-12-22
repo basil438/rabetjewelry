@@ -3438,12 +3438,7 @@ aside#cart-section.is-hidden,
 }
 
 @media (max-width: 600px) {
-  .catalog-grid {
-    grid-template-columns: repeat(2, minmax(0, 1fr));
-    gap: 12px;
-  }
-
-  .product-media {
+ .product-media {
     height: 150px;
   }
 
