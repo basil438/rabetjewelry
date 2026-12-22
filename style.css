@@ -1271,14 +1271,15 @@ main.main-content > h1 + p,
   max-width: 1200px;
   margin: 0 auto;
   padding: 16px 14px 48px;
+  padding-top: calc(88px + env(safe-area-inset-top));
 }
 
 .page-banner {
   background: transparent;
   border: none;
   border-radius: 0;
-  padding: 20px 12px;
-  margin-bottom: 18px;
+  padding: 14px 18px;
+  margin-bottom: 16px;
   display: flex;
   flex-wrap: wrap;
   align-items: center;
@@ -1288,17 +1289,33 @@ main.main-content > h1 + p,
 
 .page-banner h1,
 .page-banner h2 {
-  font-family: var(--font-sans);
-  font-size: 1.65rem;
-  font-weight: 700;
-  letter-spacing: -0.02em;
+  font-family: var(--font-serif, "Playfair Display", Goergia, serif);
+  font-size: clamp(1.25rem, 2vw, 1.75em);
+  font-weight: 600;
+  line-height: 1.15;
+  letter-spacing: 0.01em;
   color: var(--text-primary);
-  margin-bottom: 4px;
+  margin-bottom: 0 0 4px;
 }
 
-.page-banner p {
-  font-size: 0.82rem;
+.page-banner .banner-script,
+.page-banner h1 em,
+.page-banner h2 em {
+  font-family: "Great Vibes", "Cormorant Garamond", cursive;
+  font-style: italic;
+  font-weight: 400;
+  font-size: 1.35em;
+  color: var(--accent-gold, #e6be6c);
+  letter-spacing: 0.02em;
+}
+
+.page-banner p,
+.page-banner .subtitle {
+  font-size: 0.85rem;
+  line-height: 1.4;
   color: var(--text-secondary);
+  margin: 0;
+  max-width: 62ch;
 }
 
 .concierge-grid,
@@ -3276,15 +3293,17 @@ aside#cart-section.is-hidden,
   .profile-page,
   .admin-page {
     padding: 10px 8px 36px;
-  }
-
-  .page-banner {
-    padding: 16px 14px;
+    padding-top: calc(82px + env(safe-area-inset-top));
   }
 
   .page-banner h1,
   .page-banner h2 {
-    font-size: 1.35rem;
+    font-size: 1.2rem;
+  }
+
+  .page-banner p,
+  .page-banner .subtitle {
+    font-size: 0.78rem;
   }
 }
 
