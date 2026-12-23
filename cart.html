@@ -153,6 +153,7 @@
 
   <!-- Cart, WhatsApp Checkout & Real-Time Firestore Tracker Script -->
   <script type="module">
+    import { db, auth } from "./firebase-config.js";
     import {
       doc,
       collection,
@@ -162,11 +163,15 @@
     } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
 
     const WHATSAPP_NUMBER = "254119871223";
-    const DELIVERY_FEE = 0; //
-    const STAGES = ["pending", "confirmed", "dispatched", "delivered"];
+    const DELIVERY_FEE = 0;
 
-    // Reuse existing Firebase Firestore instance exposed by your app
-    const db = window.rabetDb || null;
+    function getStageIndex(rawStatus = "") {
+      const s = String(rawStatus).toLowerCase().trim();
+      if (s.includes("deliver")) return 3;
+      if (s.includes("ship") || s.includes("dispatch")) return 2;
+      if (s.includes("confirm") || s.includes("process") || s.includes("pack")) return 1;
+      return 0;
+    }
 
     const listEl = document.getElementById("cart-items-list");
     const countEl = document.getElementById("cart-item-count");
@@ -197,7 +202,16 @@
       return `KES ${Number(num || 0).toLocaleString("en-KE")}`;
     }
 
-    function buildCartText(cart, orderId = null) {
+    function generateTrackingCode() {
+      const chars = "ABCDEFGHJKLMNPQRSTUVWXYZ23456789";
+      let code = "";
+      for (let i = 0; i < 6; i++) {
+        code += chars[Math.floor(Math.random() * chars.length)];
+      }
+      return `TRK-${code}`;
+    }
+
+    function buildCartText(cart, trackingCode = null) {
       const lines = cart.map(
         (item) => `• ${item.name} x${item.qty} — ${formatKES(item.price * item.qty)}`
       );
@@ -205,13 +219,13 @@
       const total = subtotal + (cart.length ? DELIVERY_FEE : 0);
       const note = noteInput?.value.trim();
 
-      let msg = orderId
-        ? `Hello Rabet Jewelry! I'd like to place Order #${orderId.slice(0, 8)}:\n\n`
+      let msg = trackingCode
+        ? `Hello Rabet Jewelry! I'd like to place Order ${trackingCode}:\n\n`
         : `Hello Rabet Jewelry! I have a question about these items in my bag before ordering:\n\n`;
 
       msg += lines.join("\n");
       msg += `\n\nSubtotal: ${formatKES(subtotal)}`;
-      if (orderId) {
+      if (trackingCode) {
         msg += `\nDelivery (Est.): ${formatKES(DELIVERY_FEE)}`;
         msg += `\nTotal: ${formatKES(total)}`;
       }
@@ -288,59 +302,68 @@
         return;
       }
 
-      let orderId = `LOCAL-${Date.now().toString().slice(-6)}`;
-      if (db) {
-        try {
-          const subtotal = cart.reduce((sum, item) => sum + item.price * item.qty, 0);
-          const docRef = await addDoc(collection(db, "orders"), {
-            items: cart,
-            subtotal,
-            deliveryFee: DELIVERY_FEE,
-            total: subtotal + DELIVERY_FEE,
-            note: noteInput.value.trim(),
-            status: "pending",
-            createdAt: serverTimestamp(),
-          });
-          orderId = docRef.id;
-          localStorage.setItem("rabet_active_order_id", orderId);
-          listenToOrder(orderId);
-        } catch {
-          statusEl.textContent = "Order opened in WhatsApp (live tracking unavailable right now).";
-        }
-      } else {
-        statusEl.textContent = "Order opened in WhatsApp. Connect Firebase for live tracking.";
+      const subtotal = cart.reduce((sum, item) => sum + Number(item.price || 0) * Number(item.qty || 1), 0);
+      const totalAmount = subtotal + DELIVERY_FEE;
+      const trackingCode = generateTrackingCode();
+      const user = auth?.currentUser || null;
+
+      try {
+        const docRef = await addDoc(collection(db, "orders"), {
+          trackingCode,
+          customerName: user?.displayName || "Guest Customer",
+          userEmail: user?.email || "",
+          userId: user?.uid || "",
+          items: cart,
+          subtotal,
+          deliveryFee: DELIVERY_FEE,
+          total: totalAmount,
+          totalAmount,
+          note: noteInput.value.trim(),
+          status: "Pending",
+          createdAt: serverTimestamp(),
+        });
+        const orderId = docRef.id;
+        localStorage.setItem("rabet_active_order_id", orderId);
+        localStorage.setItem("rabet_active_tracking_code", trackingCode);
+        statusEl.textContent = `Order ${trackingCode} saved! Opening WhatsApp...`;
+        listenToOrder(orderId, trackingCode);
+      } catch (err) {
+        console.error("Failed to save order to Firestore:", err);
+        statusEl.textContent = `Opened in WhatsApp, but order could not save (${err.code || err.message}).`;
       }
 
-      const msg = buildCartText(cart, orderId);
+      const msg = buildCartText(cart, trackingCode);
       window.open(`https://wa.me/${WHATSAPP_NUMBER}?text=${encodeURIComponent(msg)}`, "_blank");
     });
 
     // Auto-updating Live Delivery Tracker
-    function updateTimelineUI(stage) {
-      const currentIdx = Math.max(0, STAGES.indexOf(stage));
+    function updateTimelineUI(statusText) {
+      const currentIdx = getStageIndex(statusText);
       document.querySelectorAll("#delivery-timeline .timeline-step").forEach((el, idx) => {
         el.classList.toggle("is-completed", idx < currentIdx);
         el.classList.toggle("is-current", idx === currentIdx);
       });
     }
 
-    function listenToOrder(orderId) {
+    function listenToOrder(orderId, trackingCode = null) {
       if (!db || !orderId) return;
       if (activeOrderUnsub) activeOrderUnsub();
 
-      orderBadgeEl.textContent = `#${orderId.slice(0, 8)}`;
+      orderBadgeEl.textContent = trackingCode || `#${orderId.slice(0, 8).toUpperCase()}`;
       trackerSubEl.textContent = "Connected — updates automatically when the seller moves your order.";
 
       activeOrderUnsub = onSnapshot(doc(db, "orders", orderId), (snap) => {
         if (!snap.exists()) return;
         const data = snap.data();
-        updateTimelineUI((data.status || "pending").toLowerCase());
+        if (data.trackingCode) orderBadgeEl.textContent = data.trackingCode;
+        updateTimelineUI(data.status || "Pending");
       });
     }
 
     renderCart();
     const savedOrderId = localStorage.getItem("rabet_active_order_id");
-    if (savedOrderId) listenToOrder(savedOrderId);
+    const savedCode = localStorage.getItem("rabet_active_tracking_code");
+    if (savedOrderId) listenToOrder(savedOrderId, savedCode);
   </script>
 </body>
 </html>
