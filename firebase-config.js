@@ -1,3 +1,4 @@
+
 import { initializeApp } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js";
 import { getAuth, onAuthStateChanged } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-auth.js";
 import {
@@ -27,6 +28,29 @@ const app = initializeApp(firebaseConfig);
 export const auth = getAuth(app);
 export const db = getFirestore(app);
 
+export function escapeHtml(value = "") {
+    return String(value)
+        .replaceAll("&", "&amp;")
+        .replaceAll("<", "&lt;")
+        .replaceAll(">", "&gt;")
+        .replaceAll('"', "&quot;")
+        .replaceAll("'", "&#39;");
+}
+
+export function safeUrl(url = "") {
+    const trimmed = String(url).trim();
+    if (!trimmed) return "";
+    if (
+        trimmed.startsWith("https://") ||
+        trimmed.startsWith("http://") ||
+        trimmed.startsWith("/") ||
+        trimmed.startsWith("./")
+    ) {
+        return escapeHtml(trimmed);
+    }
+    return "";
+}
+
 export async function logStoreActivity(actionType, description, userEmail = "Guest") {
     try {
         await addDoc(collection(db, "activity_logs"), {
@@ -41,36 +65,37 @@ export async function logStoreActivity(actionType, description, userEmail = "Gue
 }
 
 export async function seedDefaultProductsIfEmpty() {
-    const snap = await getDocs(collection(db, "products"));
-    if (snap.empty) {
-        const defaults = [
-            {
-                code: "JWL-101",
-                name: "18k Gold Plated Herringbone Chain",
-                category: "Necklaces",
-                price: 4500,
-                stock: 2,
-                image: "https://images.unsplash.com/photo-1599643478518-a784e5dc4c8f?auto=format&fit=crop&q=80"
-            }
-        ];
+    const user = auth.currentUser;
+    if (!user || user.email !== ADMIN_EMAIL) {
+        return;
+    }
 
-        for (const item of defaults) {
-            await addDoc(collection(db, "products"), item);
+    try {
+        const snap = await getDocs(collection(db, "products"));
+        if (snap.empty) {
+            const defaults = [
+                {
+                    code: "JWL-101",
+                    name: "18k Gold Plated Herringbone Chain",
+                    category: "Necklaces",
+                    price: 4500,
+                    stock: 2,
+                    image: "https://images.unsplash.com/photo-1599643478518-a784e5dc4c8f?auto=format&fit=crop&q=80"
+                }
+            ];
+
+            for (const item of defaults) {
+                await addDoc(collection(db, "products"), item);
+            }
         }
+    } catch (error) {
+        console.warn("Could not seed default products:", error);
     }
 }
 
 function getInitials(label = "RJ") {
     const parts = String(label).trim().split(/\s+/);
     return ((parts[0]?.[0] || "") + (parts[1]?.[0] || "")).toUpperCase() || "RJ";
-}
-
-function escapeHtml(value = "") {
-    return String(value)
-        .replaceAll("&", "&amp;")
-        .replaceAll("<", "&lt;")
-        .replaceAll(">", "&gt;")
-        .replaceAll('"', "&quot;");
 }
 
 export async function renderSidebarUser(user = auth.currentUser) {
@@ -101,7 +126,7 @@ export async function renderSidebarUser(user = auth.currentUser) {
     const isAdmin = user.email === ADMIN_EMAIL || profile.role === "admin";
     const displayName = profile.fullName || user.displayName || user.email || "Member";
     const subText = profile.username ? `@${profile.username}` : (user.email || "");
-    const photoURL = profile.photoURL || user.photoURL || "";
+    const photoURL = safeUrl(profile.photoURL || user.photoURL || "");
     const initials = getInitials(displayName);
     const roleTag = isAdmin ? ` <span class="badge">ADMIN</span>` : "";
 
@@ -109,7 +134,7 @@ export async function renderSidebarUser(user = auth.currentUser) {
         <div class="sidebar-user-row">
             ${
                 photoURL
-                    ? `<img src="${escapeHtml(photoURL)}" alt="${escapeHtml(displayName)}" class="sidebar-avatar" onerror="this.style.display='none'; this.nextElementSibling.style.display='inline-flex';">
+                    ? `<img src="${photoURL}" alt="${escapeHtml(displayName)}" class="sidebar-avatar" onerror="this.style.display='none'; this.nextElementSibling.style.display='inline-flex';">
                        <span class="sidebar-avatar-fallback" style="display:none;">${escapeHtml(initials)}</span>`
                     : `<span class="sidebar-avatar-fallback">${escapeHtml(initials)}</span>`
             }
