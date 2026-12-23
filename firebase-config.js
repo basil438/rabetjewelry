@@ -46,7 +46,7 @@ export function safeUrl(url = "") {
         trimmed.startsWith("/") ||
         trimmed.startsWith("./")
     ) {
-        return escapeHtml(trimmed);
+        return trimmed;
     }
     return "";
 }
