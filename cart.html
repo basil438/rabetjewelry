@@ -153,7 +153,8 @@
 
   <!-- Cart, WhatsApp Checkout & Real-Time Firestore Tracker Script -->
   <script type="module">
-    import { db, auth } from "./firebase-config.js";
+    import { db, auth, escapeHtml, safeUrl } from "./firebase-config.js";
+    import { onAuthStateChanged } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-auth.js";
     import {
       doc,
       collection,
@@ -235,8 +236,8 @@
 
     function renderCart() {
       const cart = getCart();
-      const totalQty = cart.reduce((sum, item) => sum + item.qty, 0);
-      const subtotal = cart.reduce((sum, item) => sum + item.price * item.qty, 0);
+      const totalQty = cart.reduce((sum, item) => sum + Number(item.qty || 0), 0);
+      const subtotal = cart.reduce((sum, item) => sum + Number(item.price || 0) * Number(item.qty || 1), 0);
       const delivery = cart.length ? DELIVERY_FEE : 0;
 
       countEl.textContent = `${totalQty} ${totalQty === 1 ? "item" : "items"}`;
@@ -250,24 +251,29 @@
       }
 
       listEl.innerHTML = cart
-        .map(
-          (item, idx) => `
-          <div class="cart-item-row">
-            <img src="${item.image || ""}" alt="${item.name}">
-            <div>
-              <strong>${item.name}</strong>
-              <div style="font-size:0.86rem;opacity:0.78;">${formatKES(item.price)}</div>
-              <div class="qty-controls">
-                <button type="button" data-action="dec" data-idx="${idx}" aria-label="Decrease quantity">−</button>
-                <span>${item.qty}</span>
-                <button type="button" data-action="inc" data-idx="${idx}" aria-label="Increase quantity">+</button>
-                <button type="button" data-action="remove" data-idx="${idx}" title="Remove" aria-label="Remove item">×</button>
+        .map((item, idx) => {
+          const safeName = escapeHtml(item.name || "Jewelry Item");
+          const safeImg = safeUrl(item.image || "");
+          const qty = Math.max(1, Number(item.qty || 1));
+          const price = Number(item.price || 0);
+
+          return `
+            <div class="cart-item-row">
+              <img src="${safeImg}" alt="${safeName}">
+              <div>
+                <strong>${safeName}</strong>
+                <div style="font-size:0.86rem;opacity:0.78;">${formatKES(price)}</div>
+                <div class="qty-controls">
+                  <button type="button" data-action="dec" data-idx="${idx}" aria-label="Decrease quantity">−</button>
+                  <span>${qty}</span>
+                  <button type="button" data-action="inc" data-idx="${idx}" aria-label="Increase quantity">+</button>
+                  <button type="button" data-action="remove" data-idx="${idx}" title="Remove" aria-label="Remove item">×</button>
+                </div>
               </div>
+              <strong>${formatKES(price * qty)}</strong>
             </div>
-            <strong>${formatKES(item.price * item.qty)}</strong>
-          </div>
-        `
-        )
+          `;
+        })
         .join("");
     }
 
@@ -278,8 +284,9 @@
       const idx = Number(btn.dataset.idx);
       const action = btn.dataset.action;
 
-      if (action === "inc") cart[idx].qty += 1;
-      if (action === "dec") cart[idx].qty = Math.max(1, cart[idx].qty - 1);
+      if (!cart[idx]) return;
+      if (action === "inc") cart[idx].qty = Number(cart[idx].qty || 1) + 1;
+      if (action === "dec") cart[idx].qty = Math.max(1, Number(cart[idx].qty || 1) - 1);
       if (action === "remove") cart.splice(idx, 1);
 
       saveCart(cart);
@@ -347,23 +354,38 @@
 
     function listenToOrder(orderId, trackingCode = null) {
       if (!db || !orderId) return;
-      if (activeOrderUnsub) activeOrderUnsub();
+      if (activeOrderUnsub) {
+        activeOrderUnsub();
+        activeOrderUnsub = null;
+      }
 
       orderBadgeEl.textContent = trackingCode || `#${orderId.slice(0, 8).toUpperCase()}`;
       trackerSubEl.textContent = "Connected — updates automatically when the seller moves your order.";
 
-      activeOrderUnsub = onSnapshot(doc(db, "orders", orderId), (snap) => {
-        if (!snap.exists()) return;
-        const data = snap.data();
-        if (data.trackingCode) orderBadgeEl.textContent = data.trackingCode;
-        updateTimelineUI(data.status || "Pending");
-      });
+      activeOrderUnsub = onSnapshot(
+        doc(db, "orders", orderId),
+        (snap) => {
+          if (!snap.exists()) return;
+          const data = snap.data();
+          if (data.trackingCode) orderBadgeEl.textContent = data.trackingCode;
+          updateTimelineUI(data.status || "Pending");
+        },
+        (err) => {
+          console.warn("Live order tracker unavailable:", err.code);
+          trackerSubEl.textContent = auth.currentUser
+            ? "Unable to sync live updates for this order."
+            : "Sign in on Profile to view live order updates.";
+        }
+      );
     }
 
     renderCart();
-    const savedOrderId = localStorage.getItem("rabet_active_order_id");
-    const savedCode = localStorage.getItem("rabet_active_tracking_code");
-    if (savedOrderId) listenToOrder(savedOrderId, savedCode);
+
+    onAuthStateChanged(auth, () => {
+      const savedOrderId = localStorage.getItem("rabet_active_order_id");
+      const savedCode = localStorage.getItem("rabet_active_tracking_code");
+      if (savedOrderId) listenToOrder(savedOrderId, savedCode);
+    });
   </script>
 </body>
 </html>
