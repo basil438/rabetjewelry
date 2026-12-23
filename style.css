@@ -1076,36 +1076,39 @@ body.light-theme .cart-count {
 /* =========================================================
    7. NEWSLETTER (the dark rounded banner) & FOOTER
    ========================================================= */
-/* ===== Rabet Newsletter Footer ===== */
+/* ===== Extended Rabet Newsletter Footer (Logo Background) ===== */
 .rabet-newsletter-footer {
   width: 100%;
-  max-width: 1120px;
-  margin: 48px auto 0;
-  padding: 0 16px 110px; /* extra space for fixed glass-bottom-nav */
+  max-width: none; /* full width */
+  margin: 56px 0 0;
+  padding: 0;
 }
 
 .rabet-footer-card {
   position: relative;
   overflow: hidden;
-  border-radius: 24px;
-  padding: 36px 36px 24px;
+  width: 100%;
+  border-radius: 24px 24px 0 0;
+  padding: 48px clamp(20px, 5vw, 72px) 110px;
   color: #f8fafc;
-  border: 1px solid rgba(255, 255, 255, 0.1);
+  border-top: 1px solid rgba(255, 255, 255, 0.12);
   background:
-    radial-gradient(circle at 80% 18%, rgba(212, 175, 55, 0.18), transparent 42%),
-    linear-gradient(155deg, #1b1815 0%, #111113 55%, #0c0d10 100%);
-  box-shadow: 0 20px 45px rgba(0, 0, 0, 0.35);
+    linear-gradient(180deg, rgba(10, 10, 12, 0.84) 0%, rgba(10, 10, 12, 0.92) 100%),
+    url("/rabetjewelry/logo.jpeg") center / cover no-repeat;
+  box-shadow: 0 -16px 40px rgba(0, 0, 0, 0.35);
 }
 
 .rabet-footer-top {
+  max-width: 1200px;
+  margin: 0 auto;
   display: grid;
   grid-template-columns: 1fr 1px 1.45fr;
-  gap: 32px;
+  gap: 36px;
   align-items: center;
 }
 
 .rabet-footer-brand h2 {
-  font-size: 2rem;
+  font-size: 2.1rem;
   font-weight: 700;
   letter-spacing: -0.02em;
   margin: 0 0 10px;
@@ -1118,30 +1121,30 @@ body.light-theme .cart-count {
 
 .rabet-footer-brand p {
   margin: 0;
-  max-width: 280px;
-  font-size: 0.92rem;
+  max-width: 300px;
+  font-size: 0.94rem;
   line-height: 1.55;
-  color: rgba(248, 250, 252, 0.76);
+  color: rgba(248, 250, 252, 0.82);
 }
 
 .rabet-footer-divider {
   width: 1px;
   height: 100%;
   min-height: 110px;
-  background: rgba(255, 255, 255, 0.14);
+  background: rgba(255, 255, 255, 0.18);
 }
 
 .rabet-footer-newsletter h3 {
   margin: 0 0 6px;
-  font-size: 1.35rem;
+  font-size: 1.4rem;
   font-weight: 700;
   color: #ffffff;
 }
 
 .rabet-footer-newsletter > p {
   margin: 0 0 16px;
-  font-size: 0.9rem;
-  color: rgba(248, 250, 252, 0.72);
+  font-size: 0.92rem;
+  color: rgba(248, 250, 252, 0.78);
 }
 
 .rabet-newsletter-form {
@@ -1150,9 +1153,9 @@ body.light-theme .cart-count {
   gap: 8px;
   padding: 6px;
   border-radius: 999px;
-  border: 1px solid rgba(255, 255, 255, 0.18);
-  background: rgba(255, 255, 255, 0.05);
-  backdrop-filter: blur(8px);
+  border: 1px solid rgba(255, 255, 255, 0.22);
+  background: rgba(15, 15, 18, 0.6);
+  backdrop-filter: blur(10px);
 }
 
 .rabet-input-shell {
@@ -1168,33 +1171,33 @@ body.light-theme .cart-count {
   width: 18px;
   height: 18px;
   flex-shrink: 0;
-  color: rgba(248, 250, 252, 0.65);
+  color: rgba(248, 250, 252, 0.7);
 }
 
 .rabet-input-shell input {
   width: 100%;
-  border: none !important;
-  outline: none !important;
-  background: transparent !important;
-  color: #ffffff !important;
-  font-size: 0.92rem;
-  padding: 8px 0 !important;
-  margin: 0 !important;
-  box-shadow: none !important;
+  border: none;
+  outline: none;
+  background: transparent;
+  color: #ffffff;
+  font-size: 0.94rem;
+  padding: 8px 0;
+  margin: 0;
+  box-shadow: none;
 }
 
 .rabet-input-shell input::placeholder {
-  color: rgba(248, 250, 252, 0.55);
+  color: rgba(248, 250, 252, 0.6);
 }
 
 .rabet-subscribe-btn {
   border: none;
   border-radius: 999px;
-  padding: 11px 20px;
+  padding: 11px 22px;
   font-size: 0.9rem;
   font-weight: 600;
   color: #111113;
-  background: linear-gradient(135deg, #d4af37, #b88b2a);
+  background: #d4af37;
   cursor: pointer;
   white-space: nowrap;
   transition: transform 0.15s ease, filter 0.15s ease;
@@ -1213,16 +1216,17 @@ body.light-theme .cart-count {
 }
 
 .rabet-footer-bottom {
+  max-width: 1200px;
+  margin: 32px auto 0;
+  padding-top: 18px;
+  border-top: 1px solid rgba(255, 255, 255, 0.14);
   display: flex;
   align-items: center;
   justify-content: space-between;
   gap: 16px;
   flex-wrap: wrap;
-  margin-top: 28px;
-  padding-top: 18px;
-  border-top: 1px solid rgba(255, 255, 255, 0.1);
   font-size: 0.82rem;
-  color: rgba(248, 250, 252, 0.6);
+  color: rgba(248, 250, 252, 0.68);
 }
 
 .rabet-footer-links {
@@ -1232,7 +1236,7 @@ body.light-theme .cart-count {
 }
 
 .rabet-footer-links a {
-  color: rgba(248, 250, 252, 0.72);
+  color: rgba(248, 250, 252, 0.78);
   text-decoration: none;
   transition: color 0.15s ease;
 }
@@ -1244,8 +1248,7 @@ body.light-theme .cart-count {
 /* Mobile responsiveness */
 @media (max-width: 768px) {
   .rabet-footer-card {
-    padding: 26px 20px 20px;
-    border-radius: 20px;
+    padding: 36px 20px 104px;
   }
 
   .rabet-footer-top {
