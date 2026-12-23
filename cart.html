@@ -250,7 +250,8 @@
         return;
       }
 
-      .map((item, idx) => {
+      listEl.innerHTML = cart
+        .map((item, idx) => {
           const safeName = escapeHtml(item.name || "Jewelry Item");
           const rawImg = item.image || item.img || item.imageUrl || item.photo || "";
           const safeImg = safeUrl(rawImg) || "/rabetjewelry/logo.jpeg";
@@ -259,7 +260,7 @@
 
           return `
             <div class="cart-item-row">
-              <img src="${safeImg}" alt="${safeName}" onerror="this.onerror=null;this.src='/rabetjewelry/logo.jpeg';">
+              <img class="cart-item-img" src="${escapeHtml(safeImg)}" alt="${safeName}">
               <div>
                 <strong>${safeName}</strong>
                 <div style="font-size:0.86rem;opacity:0.78;">${formatKES(price)}</div>
@@ -275,6 +276,15 @@
           `;
         })
         .join("");
+
+      listEl.querySelectorAll("img.cart-item-img").forEach((img) => {
+        img.addEventListener("error", () => {
+          if (img.dataset.fallbackApplied) return;
+          img.dataset.fallbackApplied = "1";
+          img.src = "/rabetjewelry/logo.jpeg";
+        });
+      });
+    }
 
     listEl.addEventListener("click", (e) => {
       const btn = e.target.closest("button[data-action]");
