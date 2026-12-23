@@ -19,8 +19,8 @@
         <div class="brand">Rabet Jewelry</div>
         <nav class="nav-links">
             <a href="index.html">Products Catalog</a>
-            <a href="catalog.html" class="active">Catalog</a>
-            <a href="orders.html">Orders & Activity</a>
+            <a href="catalog.html">Catalog</a>
+            <a href="orders.html">Orders &amp; Activity</a>
             <a href="track.html">Order Tracking</a>
             <a href="profile.html" class="active">Customer Profile</a>
             <a href="about.html">About Store</a>
@@ -36,8 +36,8 @@
           <a href="index.html">Catalog</a>
           <a href="orders.html">Orders</a>
           <a href="track.html">Tracking</a>
-          <a href="profile.html">Profile</a>
-          <a href="admin.html" class="admin-link active">Admin</a>
+          <a href="profile.html" class="active">Profile</a>
+          <a href="admin.html" class="admin-link">Admin</a>
         </nav>
       </div>
 
@@ -56,6 +56,8 @@
           <h1>Customer <em class="banner-script">Profile</em></h1>
           <p class="subtitle">Create your unique customer profile to place orders and save your delivery details.</p>
         </section>
+
+        <div id="status-msg" role="status" aria-live="polite" style="margin-bottom:16px;"></div>
 
         <!-- Logged-In Profile View -->
         <div id="profile-view" class="card" style="display:none;">
@@ -98,7 +100,7 @@
             <input type="text" id="delivery-landmark" placeholder="Landmark / Apartment / Gate instructions (optional)" style="margin-bottom:8px;">
             <p id="saved-coords-text" class="subtitle" style="font-size:0.8rem; margin-bottom:20px;">No map pin saved yet.</p>
 
-            <button id="logout-btn" class="btn btn-outline" style="max-width:200px;">Sign Out</button>
+            <button type="button" id="logout-btn" class="btn btn-outline" style="max-width:200px;">Sign Out</button>
         </div>
 
         <!-- Guest Registration / Login -->
@@ -127,51 +129,50 @@
         </div>
     </main>
 
-        <nav class="glass-bottom-nav" aria-label="Primary mobile navigation">
-          <a href="index.html" class="glass-nav-item is-active">
-            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true">
-              <path d="M3 10.5L12 3l9 7.5V20a1 1 0 0 1-1 1h-5.5v-6h-5v6H4a1 1 0 0 1-1-1v-9.5Z"/>
-            </svg>
-            <span>Home</span>
-          </a>
+    <nav class="glass-bottom-nav" aria-label="Primary mobile navigation">
+      <a href="index.html" class="glass-nav-item">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true">
+          <path d="M3 10.5L12 3l9 7.5V20a1 1 0 0 1-1 1h-5.5v-6h-5v6H4a1 1 0 0 1-1-1v-9.5Z"/>
+        </svg>
+        <span>Home</span>
+      </a>
 
-          <a href="catalog.html" class="glass-nav-item">
-            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true">
-              <rect x="3" y="3" width="7" height="7" rx="1.5"/>
-              <rect x="14" y="3" width="7" height="7" rx="1.5"/>
-              <rect x="3" y="14" width="7" height="7" rx="1.5"/>
-              <rect x="14" y="14" width="7" height="7" rx="1.5"/>
-            </svg>
-            <span>Shop</span>
-          </a>
+      <a href="catalog.html" class="glass-nav-item">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true">
+          <rect x="3" y="3" width="7" height="7" rx="1.5"/>
+          <rect x="14" y="3" width="7" height="7" rx="1.5"/>
+          <rect x="3" y="14" width="7" height="7" rx="1.5"/>
+          <rect x="14" y="14" width="7" height="7" rx="1.5"/>
+        </svg>
+        <span>Shop</span>
+      </a>
 
-          <a href="orders.html" class="glass-nav-item">
-            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true">
-              <path d="M20 7l-8-4-8 4m16 0l-8 4m8-4v10l-8 4m0-10L4 7m8 4v10M4 7v10l8 4"/>
-            </svg>
-            <span>Orders</span>
-          </a>
+      <a href="orders.html" class="glass-nav-item">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true">
+          <path d="M20 7l-8-4-8 4m16 0l-8 4m8-4v10l-8 4m0-10L4 7m8 4v10M4 7v10l8 4"/>
+        </svg>
+        <span>Orders</span>
+      </a>
 
-          <a href="profile.html" class="glass-nav-item">
-            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true">
-              <circle cx="12" cy="8" r="4"/>
-              <path d="M4 20c0-3.8 3.6-6 8-6s8 2.2 8 6"/>
-            </svg>
-            <span>Profile</span>
-          </a>
+      <a href="profile.html" class="glass-nav-item is-active" aria-current="page">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true">
+          <circle cx="12" cy="8" r="4"/>
+          <path d="M4 20c0-3.8 3.6-6 8-6s8 2.2 8 6"/>
+        </svg>
+        <span>Profile</span>
+      </a>
 
-          <a href="cart.html" class="glass-nav-item is-active" aria-current="page">
-            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true">
-              <path d="M6 7h12l-1 13H7L6 7Z"/>
-              <path d="M9 7a3 3 0 0 1 6 0"/>
-            </svg>
-            <span>Cart</span>
-          </button>
-        </nav>
-
+      <a href="cart.html" class="glass-nav-item">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true">
+          <path d="M6 7h12l-1 13H7L6 7Z"/>
+          <path d="M9 7a3 3 0 0 1 6 0"/>
+        </svg>
+        <span>Cart</span>
+      </a>
+    </nav>
 
     <script type="module">
-        import { auth, db, logStoreActivity, renderSidebarUser } from "./firebase-config.js";
+        import { auth, db, logStoreActivity, renderSidebarUser, safeUrl } from "./firebase-config.js";
         import {
             createUserWithEmailAndPassword,
             signInWithEmailAndPassword,
@@ -191,11 +192,21 @@
         let selectedCoords = { lat: -1.3961, lng: 36.7595 };
 
         function showStatus(message, isError = false) {
+            if (!statusMsg) return;
             const div = document.createElement("div");
             div.className = "card";
             div.style.borderColor = isError ? "#ef4444" : "#10b981";
             div.textContent = message;
             statusMsg.replaceChildren(div);
+        }
+
+        function isSafeAvatarSrc(url) {
+            const trimmed = String(url || "").trim();
+            if (!trimmed) return false;
+            if (trimmed.startsWith("data:image/jpeg;base64,") || trimmed.startsWith("data:image/png;base64,") || trimmed.startsWith("data:image/webp;base64,")) {
+                return true;
+            }
+            return Boolean(safeUrl(trimmed));
         }
 
         function renderAvatar(photoURL, fullName) {
@@ -204,7 +215,7 @@
             const parts = (fullName || "RJ").trim().split(/\s+/);
             initials.textContent = ((parts[0]?.[0] || "") + (parts[1]?.[0] || "")).toUpperCase() || "RJ";
 
-            if (photoURL) {
+            if (isSafeAvatarSrc(photoURL)) {
                 img.src = photoURL;
                 img.style.display = "block";
                 initials.style.display = "none";
@@ -334,7 +345,7 @@
             try {
                 await signInWithEmailAndPassword(auth, email, password);
                 await logStoreActivity("USER_LOGIN", "Signed into store profile", email);
-                statusMsg.replaceChildren();
+                if (statusMsg) statusMsg.replaceChildren();
             } catch (err) {
                 showStatus(err.message, true);
             }
