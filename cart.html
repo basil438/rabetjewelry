@@ -259,7 +259,7 @@
 
           return `
             <div class="cart-item-row">
-              <img src="${escapeHtml(safeImg)}" alt="${safeName}" onerror="this.onerror=null;this.src='/rabetjewelry/logo.jpeg';">
+              <img src="${safeImg}" alt="${safeName}" onerror="this.onerror=null;this.src='/rabetjewelry/logo.jpeg';">
               <div>
                 <strong>${safeName}</strong>
                 <div style="font-size:0.86rem;opacity:0.78;">${formatKES(price)}</div>
