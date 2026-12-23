@@ -1076,113 +1076,203 @@ body.light-theme .cart-count {
 /* =========================================================
    7. NEWSLETTER (the dark rounded banner) & FOOTER
    ========================================================= */
-.newsletter-bar {
-  background: var(--banner-bg);
-  color: #FFFFFF;
-  border: 1px solid var(--border-soft);
-  border-radius: var(--r-xl);
-  padding: 30px 20px;
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  gap: 14px;
-  text-align: center;
-  margin: 24px clamp(12px, 3vw, 48px) 0;
-}
-
-.news-content h3 {
-  font-family: var(--font-serif);
-  font-size: 1.3rem;
-  font-weight: 400;
-  color: #FFFFFF;
-}
-
-.news-content p {
-  font-size: 0.78rem;
-  color: rgba(255, 255, 255, 0.72);
-  margin-top: 4px;
-}
-
-.news-form {
-  display: flex;
+/* ===== Rabet Newsletter Footer ===== */
+.rabet-newsletter-footer {
   width: 100%;
-  max-width: 420px;
-  gap: 8px;
+  max-width: 1120px;
+  margin: 48px auto 0;
+  padding: 0 16px 110px; /* extra space for fixed glass-bottom-nav */
 }
 
-.newsletter-bar .news-form input:not([type="checkbox"]):not([type="radio"]) {
-  flex: 1;
-  min-width: 0;
-  background: #FFFFFF;
-  color: #151515;
-  border: 1px solid transparent;
-  border-radius: 999px;
-  padding: 11px 18px;
-  font-size: 0.8rem;
+.rabet-footer-card {
+  position: relative;
+  overflow: hidden;
+  border-radius: 24px;
+  padding: 36px 36px 24px;
+  color: #f8fafc;
+  border: 1px solid rgba(255, 255, 255, 0.1);
+  background:
+    radial-gradient(circle at 80% 18%, rgba(212, 175, 55, 0.18), transparent 42%),
+    linear-gradient(155deg, #1b1815 0%, #111113 55%, #0c0d10 100%);
+  box-shadow: 0 20px 45px rgba(0, 0, 0, 0.35);
 }
 
-.newsletter-bar .news-form input:focus {
-  outline: none;
-  border-color: #FFFFFF;
-  box-shadow: 0 0 0 3px rgba(255, 255, 255, 0.25);
+.rabet-footer-top {
+  display: grid;
+  grid-template-columns: 1fr 1px 1.45fr;
+  gap: 32px;
+  align-items: center;
 }
 
-.news-form button {
-  background: #FFFFFF;
-  color: #151515;
-  border: none;
+.rabet-footer-brand h2 {
+  font-size: 2rem;
   font-weight: 700;
-  font-size: 0.74rem;
-  letter-spacing: 0.04em;
-  padding: 11px 20px;
+  letter-spacing: -0.02em;
+  margin: 0 0 10px;
+  color: #ffffff;
+}
+
+.rabet-footer-dot {
+  color: #d4af37;
+}
+
+.rabet-footer-brand p {
+  margin: 0;
+  max-width: 280px;
+  font-size: 0.92rem;
+  line-height: 1.55;
+  color: rgba(248, 250, 252, 0.76);
+}
+
+.rabet-footer-divider {
+  width: 1px;
+  height: 100%;
+  min-height: 110px;
+  background: rgba(255, 255, 255, 0.14);
+}
+
+.rabet-footer-newsletter h3 {
+  margin: 0 0 6px;
+  font-size: 1.35rem;
+  font-weight: 700;
+  color: #ffffff;
+}
+
+.rabet-footer-newsletter > p {
+  margin: 0 0 16px;
+  font-size: 0.9rem;
+  color: rgba(248, 250, 252, 0.72);
+}
+
+.rabet-newsletter-form {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 6px;
   border-radius: 999px;
+  border: 1px solid rgba(255, 255, 255, 0.18);
+  background: rgba(255, 255, 255, 0.05);
+  backdrop-filter: blur(8px);
+}
+
+.rabet-input-shell {
+  flex: 1;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding-left: 14px;
+  min-width: 0;
+}
+
+.rabet-input-shell svg {
+  width: 18px;
+  height: 18px;
+  flex-shrink: 0;
+  color: rgba(248, 250, 252, 0.65);
+}
+
+.rabet-input-shell input {
+  width: 100%;
+  border: none !important;
+  outline: none !important;
+  background: transparent !important;
+  color: #ffffff !important;
+  font-size: 0.92rem;
+  padding: 8px 0 !important;
+  margin: 0 !important;
+  box-shadow: none !important;
+}
+
+.rabet-input-shell input::placeholder {
+  color: rgba(248, 250, 252, 0.55);
+}
+
+.rabet-subscribe-btn {
+  border: none;
+  border-radius: 999px;
+  padding: 11px 20px;
+  font-size: 0.9rem;
+  font-weight: 600;
+  color: #111113;
+  background: linear-gradient(135deg, #d4af37, #b88b2a);
   cursor: pointer;
   white-space: nowrap;
-  transition: background-color 0.2s ease;
+  transition: transform 0.15s ease, filter 0.15s ease;
 }
 
-.news-form button:hover {
-  background: #E8E8E8;
+.rabet-subscribe-btn:hover {
+  filter: brightness(1.08);
+  transform: translateY(-1px);
 }
 
-.site-footer,
-footer {
-  background: transparent;
-  border-top: 1px solid var(--border-soft);
-  padding: 32px 18px 40px;
-  color: var(--text-secondary);
-  font-size: 0.8rem;
+.rabet-newsletter-status {
+  margin: 8px 0 0 12px;
+  min-height: 1.1em;
+  font-size: 0.82rem;
+  color: #d4af37;
 }
 
-.footer-grid {
-  max-width: 1200px;
-  margin: 0 auto;
-  display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(170px, 1fr));
-  gap: 20px;
+.rabet-footer-bottom {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+  flex-wrap: wrap;
+  margin-top: 28px;
+  padding-top: 18px;
+  border-top: 1px solid rgba(255, 255, 255, 0.1);
+  font-size: 0.82rem;
+  color: rgba(248, 250, 252, 0.6);
 }
 
-.footer-grid h4,
-.footer-grid h3 {
-  font-family: var(--font-sans);
-  color: var(--text-primary);
-  font-size: 0.86rem;
-  font-weight: 700;
-  margin-bottom: 10px;
+.rabet-footer-links {
+  display: flex;
+  gap: 18px;
+  flex-wrap: wrap;
 }
 
-.footer-grid a {
-  display: block;
-  color: var(--text-muted);
+.rabet-footer-links a {
+  color: rgba(248, 250, 252, 0.72);
   text-decoration: none;
-  padding: 3px 0;
-  font-size: 0.8rem;
-  transition: color 0.2s ease, transform 0.2s ease;
+  transition: color 0.15s ease;
 }
 
-.footer-grid a:hover {
-  color: var(--text-primary);
-  transform: translateX(3px);
+.rabet-footer-links a:hover {
+  color: #d4af37;
+}
+
+/* Mobile responsiveness */
+@media (max-width: 768px) {
+  .rabet-footer-card {
+    padding: 26px 20px 20px;
+    border-radius: 20px;
+  }
+
+  .rabet-footer-top {
+    grid-template-columns: 1fr;
+    gap: 20px;
+  }
+
+  .rabet-footer-divider {
+    width: 100%;
+    height: 1px;
+    min-height: 1px;
+  }
+
+  .rabet-newsletter-form {
+    flex-direction: column;
+    border-radius: 18px;
+    padding: 8px;
+  }
+
+  .rabet-input-shell {
+    width: 100%;
+    padding-left: 8px;
+  }
+
+  .rabet-subscribe-btn {
+    width: 100%;
+  }
 }
 
 /* =========================================================
