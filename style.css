@@ -1076,12 +1076,14 @@ body.light-theme .cart-count {
 /* =========================================================
    7. NEWSLETTER (the dark rounded banner) & FOOTER
    ========================================================= */
-/* ===== Extended Rabet Newsletter Footer (Logo Background) ===== */
 .rabet-newsletter-footer {
-  width: 100%;
-  max-width: none; /* full width */
-  margin: 56px 0 0;
+  width: 100vw;
+  max-width: 100vw;
+  margin: 48px 0 0;
   padding: 0;
+  position: relative;
+  left: 50%;
+  transform: translateX(-50%);
 }
 
 .rabet-footer-card {
