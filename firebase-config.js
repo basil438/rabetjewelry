@@ -40,6 +40,7 @@ export function escapeHtml(value = "") {
 export function safeUrl(url = "") {
     const trimmed = String(url).trim();
     if (!trimmed) return "";
+
     if (
         trimmed.startsWith("https://") ||
         trimmed.startsWith("http://") ||
@@ -48,6 +49,16 @@ export function safeUrl(url = "") {
     ) {
         return trimmed;
     }
+
+    // Allow repo-relative asset paths (e.g. "images/bestfriendsnecklaces.jpeg")
+    if (
+        !trimmed.includes(":") &&
+        !trimmed.startsWith("\\") &&
+        !trimmed.startsWith("../")
+    ) {
+        return `./${trimmed}`;
+    }
+
     return "";
 }
 
