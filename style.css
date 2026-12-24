@@ -2000,6 +2000,35 @@ aside#cart-section.is-hidden,
   border-bottom: 1px solid var(--glass-border-strong);
 }
 
+#close-cart,
+.close-cart,
+.cart-close-btn {
+  width: 36px;
+  height: 36px;
+  flex-shrink: 0;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  border-radius: 999px;
+  border: 1px solid var(--glass-border-strong);
+  background: rgba(255, 255, 255, 0.08);
+  color: var(--text-primary);
+  font-size: 0.95rem;
+  font-weight: 700;
+  line-height: 1;
+  cursor: pointer;
+  transition: background-color 0.2s ease, border-color 0.2s ease, transform 0.18s ease;
+}
+
+#close-cart:hover,
+.close-cart:hover,
+.cart-close-btn:hover {
+  background: var(--accent);
+  color: var(--accent-ink);
+  border-color: var(--accent);
+  transform: scale(1.06);
+}
+
 .cart-header h2,
 .cart-header h3 {
   font-family: var(--font-sans);
