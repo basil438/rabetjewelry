@@ -1075,9 +1075,9 @@ body.light-theme .cart-count {
 
 
 .rabet-newsletter-footer {
-  width: calc(100% - 32px);
-  max-width: 1280px;
-  margin: 36px auto 24px; /* floats cleanly off the bottom on desktop */
+  width: calc(100% - 24px);
+  max-width: none;
+  margin: 36px auto 24px;
   padding: 0;
   position: relative;
 }
