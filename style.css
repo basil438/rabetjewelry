@@ -1097,7 +1097,7 @@ body.light-theme .cart-count {
   border-top: 1px solid rgba(255, 255, 255, 0.12);
   background:
     linear-gradient(180deg, rgba(10, 10, 12, 0.82) 0%, rgba(10, 10, 12, 0.92) 100%),
-    url("/rabetjewelry/logo.jpeg") center 28% / auto 130px no-repeat #0b0b0d;
+    url("/rabetjewelry/footer.logo.jpeg") center 28% / auto 130px no-repeat #0b0b0d;
   box-shadow: 0 -10px 28px rgba(0, 0, 0, 0.35);
 }
 
