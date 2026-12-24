@@ -1073,17 +1073,13 @@ body.light-theme .cart-count {
   text-align: left;
 }
 
-/* =========================================================
-   7. ULTRA-COMPACT NEWSLETTER & FOOTER
-   ========================================================= */
+
 .rabet-newsletter-footer {
-  width: 100vw;
-  max-width: 100vw;
-  margin: 28px 0 0;
+  width: calc(100% - 32px);
+  max-width: 1280px;
+  margin: 36px auto 24px; /* floats cleanly off the bottom on desktop */
   padding: 0;
   position: relative;
-  left: 50%;
-  transform: translateX(-50%);
 }
 
 .rabet-footer-card {
@@ -1091,14 +1087,14 @@ body.light-theme .cart-count {
   overflow: hidden;
   width: 100%;
   min-height: 0;
-  border-radius: 18px 18px 0 0;
-  padding: 14px clamp(18px, 4vw, 56px) 62px; /* just clears glass-bottom-nav */
+  border-radius: 18px;
+  padding: 18px clamp(18px, 4vw, 48px) 16px;
   color: #f8fafc;
-  border-top: 1px solid rgba(255, 255, 255, 0.12);
+  border: 1px solid rgba(255, 255, 255, 0.12);
   background:
-    linear-gradient(180deg, rgba(10, 10, 12, 0.82) 0%, rgba(10, 10, 12, 0.92) 100%),
-    url("/rabetjewelry/footer.logo.jpeg") center 28% / auto 130px no-repeat #0b0b0d;
-  box-shadow: 0 -10px 28px rgba(0, 0, 0, 0.35);
+    linear-gradient(180deg, rgba(10, 10, 12, 0.74) 0%, rgba(10, 10, 12, 0.88) 100%),
+    url("/rabetjewelry/footer.logo.jpeg") center center / 100% auto no-repeat #0b0b0d;
+  box-shadow: 0 18px 40px rgba(0, 0, 0, 0.45);
 }
 
 .rabet-footer-top {
@@ -1219,8 +1215,8 @@ body.light-theme .cart-count {
 
 .rabet-footer-bottom {
   max-width: 1200px;
-  margin: 8px auto 0;
-  padding-top: 6px;
+  margin: 10px auto 0;
+  padding-top: 8px;
   border-top: 1px solid rgba(255, 255, 255, 0.12);
   display: flex;
   align-items: center;
@@ -1248,9 +1244,16 @@ body.light-theme .cart-count {
 }
 
 @media (max-width: 768px) {
+  .rabet-newsletter-footer {
+    width: calc(100% - 20px);
+    margin: 28px auto 88px; /* floats cleanly above glass-bottom-nav */
+  }
+
   .rabet-footer-card {
-    padding: 14px 16px 76px;
-    background-size: auto 110px;
+    padding: 16px 16px 14px;
+    border-radius: 16px;
+    background-position: center center;
+    background-size: 100% auto;
   }
 
   .rabet-footer-top {
