@@ -50,6 +50,11 @@ export function safeUrl(url = "") {
         return trimmed;
     }
 
+    // Allow base64 image data URLs stored by profile uploads
+    if (/^data:image\/(png|jpe?g|webp|gif);base64,[a-z0-9+/=]+$/i.test(trimmed)) {
+        return trimmed;
+    }
+
     // Allow repo-relative asset paths (e.g. "images/bestfriendsnecklaces.jpeg")
     if (
         !trimmed.includes(":") &&
@@ -137,7 +142,8 @@ export async function renderSidebarUser(user = auth.currentUser) {
     const isAdmin = user.email === ADMIN_EMAIL || profile.role === "admin";
     const displayName = profile.fullName || user.displayName || user.email || "Member";
     const subText = profile.username ? `@${profile.username}` : (user.email || "");
-    const photoURL = safeUrl(profile.photoURL || user.photoURL || "");
+    const rawPhoto = profile.photoURL || profile.photo || profile.avatar || user.photoURL || "";
+    const photoURL = safeUrl(rawPhoto);
     const initials = getInitials(displayName);
     const roleTag = isAdmin ? ` <span class="badge">ADMIN</span>` : "";
 
@@ -145,7 +151,7 @@ export async function renderSidebarUser(user = auth.currentUser) {
         <div class="sidebar-user-row">
             ${
                 photoURL
-                    ? `<img src="${photoURL}" alt="${escapeHtml(displayName)}" class="sidebar-avatar" onerror="this.style.display='none'; this.nextElementSibling.style.display='inline-flex';">
+                    ? `<img src="${escapeHtml(photoURL)}" alt="${escapeHtml(displayName)}" class="sidebar-avatar" onerror="this.style.display='none'; this.nextElementSibling.style.display='inline-flex';">
                        <span class="sidebar-avatar-fallback" style="display:none;">${escapeHtml(initials)}</span>`
                     : `<span class="sidebar-avatar-fallback">${escapeHtml(initials)}</span>`
             }
