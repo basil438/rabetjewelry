@@ -46,7 +46,7 @@
       </a>
 
       <div class="header-actions">
-        <button type="button" id="theme-toggle" class="theme-pill" aria-label="Toggle theme">Theme ☀︎</button>
+        <button type="button" id="theme-toggle" class="theme-pill" aria-label="Toggle theme" aria-pressed="false">☾ Dark Gold</button>
         <button type="button" id="cart-toggle" class="icon-btn" aria-label="Open shopping cart">🛒 <span id="cart-count">0</span></button>
       </div>
     </header>
@@ -309,11 +309,11 @@
                 <!-- Left: Brand -->
                 <div class="rabet-footer-brand">
                     <h2>Rabet<span class="rabet-footer-dot">.</span></h2>
-                    <p>Timeless jewelry, new drops, styling notes, and exclusive offers delivered to your indox</p>
+                    <p>Timeless jewelry, new drops, styling notes, and exclusive offers delivered to your inbox</p>
                 </div>
 
                 <!-- Subtle vertical divider -->
-                <div class="rabet-footer-divider" aria-hidden+"true"></div>
+                <div class="rabet-footer-divider" aria-hidden="true"></div>
 
                 <!-- Right: Newsletter Signup -->
                 <div class="rabet-footer-newsletter">
@@ -334,7 +334,7 @@
                               autocomplete="email"
                             />
                         </div>
-                        <button type="submit" class="rabet-subscribe-btn">Subscribe &rarr;</button>
+                        <button type="submit" id="rabet-newsletter-submit" class="rabet-subscribe-btn">Subscribe &rarr;</button>
                     </form>
                     <p id="rabet-newsletter-status" class="rabet-newsletter-status" role="status" aria-live="polite"></p>
                 </div>
@@ -422,29 +422,38 @@
         <span>Profile</span>
       </a>
 
-      <a href="cart.html" class="glass-nav-item is-active" aria-current="page">
+      <a href="cart.html" class="glass-nav-item" aria-label="Cart">
         <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true">
           <path d="M6 7h12l-1 13H7L6 7Z"/>
           <path d="M9 7a3 3 0 0 1 6 0"/>
         </svg>
         <span>Cart</span>
       </a>
-      </button>
     </nav>
 
     <script>
       (function () {
+        const STORAGE_KEY = "rabet_theme";
         const toggleBtn = document.getElementById("theme-toggle");
-        if (localStorage.getItem("rabet_theme") === "light") {
-          document.body.classList.add("light-theme");
-          if (toggleBtn) toggleBtn.textContent = "☾ Dark Gold";
+
+        function applyTheme(theme) {
+          const isDark = theme === "dark";
+          document.body.classList.toggle("dark-theme", isDark);
+          document.body.classList.toggle("light-theme", !isDark);
+          if (toggleBtn) {
+            toggleBtn.textContent = isDark ? "☀︎ Light" : "☾ Dark Gold";
+            toggleBtn.setAttribute("aria-pressed", String(isDark));
+          }
         }
+
+        const saved = localStorage.getItem(STORAGE_KEY) || "light";
+        applyTheme(saved);
 
         if (toggleBtn) {
           toggleBtn.addEventListener("click", () => {
-            const isLight = document.body.classList.toggle("light-theme");
-            localStorage.setItem("rabet_theme", isLight ? "light" : "dark");
-            toggleBtn.textContent = isLight ? "☾ Dark Gold" : "☀︎ Light";
+            const next = document.body.classList.contains("dark-theme") ? "light" : "dark";
+            localStorage.setItem(STORAGE_KEY, next);
+            applyTheme(next);
           });
         }
 
@@ -561,72 +570,7 @@
         setCartOpen(true);
       }
 
-      // 4. Render filtered catalog cards (used if Firestore products are loaded)
-      function renderCatalog() {
-        if (!catalogGrid || !allProducts.length) return;
-        const runRender = () => {
-          const query = (document.getElementById("search-input")?.value || "").trim().toLowerCase();
-          catalogGrid.innerHTML = "";
-
-          const matches = allProducts.filter(({ item }) => {
-            const col = (item.collection || item.gender || "ALL").toLowerCase();
-            const cat = (item.category || "").toLowerCase();
-
-            const matchesCol = selectedCollection === "ALL" || col === selectedCollection.toLowerCase();
-            const matchesCat = selectedCategory === "ALL" || cat === selectedCategory.toLowerCase();
-            const matchesSearch =
-              !query ||
-              (item.name || "").toLowerCase().includes(query) ||
-              (item.code || "").toLowerCase().includes(query) ||
-              (item.category || "").toLowerCase().includes(query) ||
-              (item.description || "").toLowerCase().includes(query);
-
-            return matchesCol && matchesCat && matchesSearch;
-          });
-
-          if (!matches.length) {
-            catalogGrid.innerHTML = `<p style="grid-column: 1 / -1; color: #94a3b8;">No matching items found.</p>`;
-            return;
-          }
-
-          matches.forEach(({ id, item }) => {
-            const stockCount = Number(item.stock ?? 0);
-            const outOfStock = stockCount <= 0;
-            const card = document.createElement("article");
-            card.className = "product-card";
-            card.dataset.id = id;
-
-            card.innerHTML = `
-              <div class="prod-img-box">
-                ${item.image ? `<img src="${item.image}" alt="${item.name || "Jewelry item"}">` : ""}
-                <button type="button" class="wishlist-btn" aria-label="Add to wishlist">♡</button>
-              </div>
-              <div class="prod-info">
-                <h3>${item.name || "Untitled Item"}</h3>
-                <p class="price">KSh ${Number(item.price || 0).toLocaleString()}</p>
-                <button
-                  type="button"
-                  class="add-to-cart-btn"
-                  data-id="${id}"
-                  ${outOfStock ? "disabled" : ""}
-                >
-                  ${outOfStock ? "Out of Stock" : "🛒 ADD TO CART"}
-                </button>
-              </div>
-            `;
-
-            catalogGrid.appendChild(card);
-          });
-        };
-
-        if (typeof window.rabetFadeFilter === "function") {
-          window.rabetFadeFilter(runRender);
-        } else {
-          runRender();
-        }
-      }
-
-     async function syncCatalogStatFromStore() {
+      async function syncCatalogStatFromStore() {
         const statEl = document.getElementById("stat-catalog-count");
         if (!statEl) return;
 
@@ -654,7 +598,7 @@
         }
       }
 
-      syncCatalogStatFromStore(); 
+      syncCatalogStatFromStore();
 
       // 5. Update cart UI
       function updateCart() {
@@ -702,7 +646,6 @@
           .join("");
       }
 
-      // 7. Open / close cart drawer
       function setCartOpen(isOpen) {
         if (!cartDrawerEl) return;
         cartDrawerEl.classList.toggle("cart-is-hidden", !isOpen);
@@ -722,7 +665,6 @@
         setCartOpen(false);
       });
 
-      // 8. Add product to cart
       catalogGrid?.addEventListener("click", (e) => {
         const wishBtn = e.target.closest(".wishlist-btn");
         if (wishBtn) {
@@ -735,7 +677,6 @@
         addItemToCart(btn.dataset.id, btn);
       });
 
-      // 9. Adjust quantity or remove item in cart
       cartItemsEl?.addEventListener("click", (e) => {
         const idx = Number(e.target.dataset.idx);
         if (Number.isNaN(idx) || !cart[idx]) return;
@@ -759,7 +700,6 @@
         updateCart();
       });
 
-      // 10. Checkout -> Save order to Firestore + open WhatsApp
       document.getElementById("checkout-btn")?.addEventListener("click", async () => {
         if (!cart.length) {
           alert("Your cart is empty.");
@@ -841,7 +781,6 @@
         updateCart();
       });
 
-      // 12. Initialize
       updateCart();
     </script>
 
@@ -850,7 +789,6 @@
       (() => {
         const prefersReduced = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
 
-        // 1. Top scroll progress bar (--scroll-progress)
         let progressBar = document.querySelector(".scroll-progress-bar");
         if (!progressBar) {
           progressBar = document.createElement("div");
@@ -876,7 +814,6 @@
         }, { passive: true });
         updateScrollProgress();
 
-        // 2. Scroll reveals (.reveal-hidden -> .reveal-visible)
         const revealSelector = ".product-card, .promo-card, .gift-banner, .testimonial-card, .trust-item";
         const observer = prefersReduced
           ? null
@@ -917,7 +854,6 @@
         });
         registerReveals(document);
 
-        // Stats number counter (animates once on intersection)
         const counters = document.querySelectorAll(".stat-number[data-target]");
         const formatCounter = (el, val) => {
           const prefix = el.dataset.prefix || "";
@@ -975,7 +911,6 @@
           }
         };
 
-        // 3. Cart badge pop (.pop) & Add-to-Cart button feedback (.added)
         const triggerCartPop = () => {
           document.querySelectorAll("#cart-count, .cart-count").forEach((badge) => {
             badge.classList.remove("pop");
@@ -1009,7 +944,6 @@
           });
         });
 
-        // 4. Smooth filter fade helper (window.rabetFadeFilter)
         window.rabetFadeFilter = (applyFilterFn) => {
           const activeGrids = Array.from(document.querySelectorAll(".product-grid, .catalog-grid"));
           if (!activeGrids.length || prefersReduced) {
@@ -1032,203 +966,203 @@
         };
       })();
 
-          (() => {
-            const prefersReduced = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
-            const finePointer = window.matchMedia("(hover: hover) and (pointer: fine)").matches;
+      (() => {
+        const prefersReduced = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+        const finePointer = window.matchMedia("(hover: hover) and (pointer: fine)").matches;
 
-            // 1. Subtle 3D tilt on desktop pointers only
-            if (!prefersReduced && finePointer) {
-              document.addEventListener("pointermove", (e) => {
-                const card = e.target.closest(".product-card");
-                if (!card) return;
-                const rect = card.getBoundingClientRect();
-                const px = (e.clientX - rect.left) / rect.width - 0.5;
-                const py = (e.clientY - rect.top) / rect.height - 0.5;
-                card.style.transform = `perspective(900px) rotateX(${(-py * 7).toFixed(2)}deg) rotateY(${(px * 8).toFixed(2)}deg) translateY(-3px)`;
-              }, { passive: true });
+        if (!prefersReduced && finePointer) {
+          document.addEventListener("pointermove", (e) => {
+            const card = e.target.closest(".product-card");
+            if (!card) return;
+            const rect = card.getBoundingClientRect();
+            const px = (e.clientX - rect.left) / rect.width - 0.5;
+            const py = (e.clientY - rect.top) / rect.height - 0.5;
+            card.style.transform = `perspective(900px) rotateX(${(-py * 7).toFixed(2)}deg) rotateY(${(px * 8).toFixed(2)}deg) translateY(-3px)`;
+          }, { passive: true });
 
-              document.addEventListener("pointerout", (e) => {
-                const card = e.target.closest(".product-card");
-                if (card && !card.contains(e.relatedTarget)) {
-                  card.style.transform = "";
-                }
-              }, { passive: true });
+          document.addEventListener("pointerout", (e) => {
+            const card = e.target.closest(".product-card");
+            if (card && !card.contains(e.relatedTarget)) {
+              card.style.transform = "";
             }
+          }, { passive: true });
+        }
 
-            // 2. Quick-view modal shell
-            const backdrop = document.createElement("div");
-            backdrop.className = "rabet-qv-backdrop";
-            backdrop.setAttribute("role", "dialog");
-            backdrop.setAttribute("aria-modal", "true");
-            backdrop.setAttribute("aria-hidden", "true");
-            backdrop.innerHTML = `
-              <div class="rabet-qv-dialog">
-                <button type="button" class="rabet-qv-close" aria-label="Close quick view">&times;</button>
-                <div class="rabet-qv-media">
-                  <img id="qv-img" src="" alt="" />
-                </div>
-                <div class="rabet-qv-body">
-                  <span class="rabet-qv-stock" id="qv-stock">In Stock</span>
-                  <h3 id="qv-title"></h3>
-                  <p id="qv-price"></p>
-                  <div class="rabet-qv-swatches" id="qv-swatches" aria-label="Select finish"></div>
-                  <button type="button" class="add-to-cart-btn" id="qv-add-btn">Add to Cart</button>
-                </div>
-              </div>
-            `;
-            document.body.appendChild(backdrop);
+        const backdrop = document.createElement("div");
+        backdrop.className = "rabet-qv-backdrop";
+        backdrop.setAttribute("role", "dialog");
+        backdrop.setAttribute("aria-modal", "true");
+        backdrop.setAttribute("aria-hidden", "true");
+        backdrop.innerHTML = `
+          <div class="rabet-qv-dialog">
+            <button type="button" class="rabet-qv-close" aria-label="Close quick view">&times;</button>
+            <div class="rabet-qv-media">
+              <img id="qv-img" src="" alt="" />
+            </div>
+            <div class="rabet-qv-body">
+              <span class="rabet-qv-stock" id="qv-stock">In Stock</span>
+              <h3 id="qv-title"></h3>
+              <p id="qv-price"></p>
+              <div class="rabet-qv-swatches" id="qv-swatches" aria-label="Select finish"></div>
+              <button type="button" class="add-to-cart-btn" id="qv-add-btn">Add to Cart</button>
+            </div>
+          </div>
+        `;
+        document.body.appendChild(backdrop);
 
-            let activeCard = null;
-            let selectedFinish = "18k Gold Finish";
+        let activeCard = null;
+        let selectedFinish = "18k Gold Finish";
 
-            const closeModal = () => {
-              backdrop.classList.remove("is-open");
-              backdrop.setAttribute("aria-hidden", "true");
-              activeCard = null;
-            };
+        const closeModal = () => {
+          backdrop.classList.remove("is-open");
+          backdrop.setAttribute("aria-hidden", "true");
+          activeCard = null;
+        };
 
-            backdrop.addEventListener("click", (e) => {
-              if (e.target === backdrop || e.target.closest(".rabet-qv-close")) {
-                closeModal();
-              }
-            });
+        backdrop.addEventListener("click", (e) => {
+          if (e.target === backdrop || e.target.closest(".rabet-qv-close")) {
+            closeModal();
+          }
+        });
 
-            document.addEventListener("keydown", (e) => {
-              if (e.key === "Escape" && backdrop.classList.contains("is-open")) closeModal();
-            });
+        document.addEventListener("keydown", (e) => {
+          if (e.key === "Escape" && backdrop.classList.contains("is-open")) closeModal();
+        });
 
-            const swatchesEl = document.getElementById("qv-swatches");
-            swatchesEl.addEventListener("click", (e) => {
-              const btn = e.target.closest(".rabet-qv-swatch");
-              if (!btn) return;
-              selectedFinish = btn.dataset.finish;
-              swatchesEl.querySelectorAll(".rabet-qv-swatch").forEach((s) => {
-                s.classList.toggle("is-active", s === btn);
-              });
-            });
+        const swatchesEl = document.getElementById("qv-swatches");
+        swatchesEl.addEventListener("click", (e) => {
+          const btn = e.target.closest(".rabet-qv-swatch");
+          if (!btn) return;
+          selectedFinish = btn.dataset.finish;
+          swatchesEl.querySelectorAll(".rabet-qv-swatch").forEach((s) => {
+            s.classList.toggle("is-active", s === btn);
+          });
+        });
 
-            // Open quick view when clicking product image/title (not direct buttons/links)
-            document.addEventListener("click", (e) => {
-              if (e.target.closest(".add-to-cart-btn, .product-order-btn, a")) return;
-              const card = e.target.closest(".product-card");
-              if (!card) return;
+        document.addEventListener("click", (e) => {
+          if (e.target.closest(".add-to-cart-btn, .product-order-btn, a")) return;
+          const card = e.target.closest(".product-card");
+          if (!card) return;
 
-              const img = card.querySelector("img");
-              const titleEl = card.querySelector("h3, h4, .product-title");
-              const priceEl = card.querySelector(".price, .product-price");
-              if (!img || !titleEl) return;
+          const img = card.querySelector("img");
+          const titleEl = card.querySelector("h3, h4, .product-title");
+          const priceEl = card.querySelector(".price, .product-price");
+          if (!img || !titleEl) return;
 
-              activeCard = card;
-              const title = titleEl.textContent.trim();
-              const stockMap = window.rabetProductStock || {};
-              const stockVal = stockMap[title] ?? card.dataset.stock;
+          activeCard = card;
+          const title = titleEl.textContent.trim();
+          const stockMap = window.rabetProductStock || {};
+          const stockVal = stockMap[title] ?? card.dataset.stock;
 
-              document.getElementById("qv-img").src = img.currentSrc || img.src;
-              document.getElementById("qv-img").alt = title;
-              document.getElementById("qv-title").textContent = title;
-              document.getElementById("qv-price").textContent = priceEl ? priceEl.textContent.trim() : "";
-              document.getElementById("qv-stock").textContent =
-                stockVal !== undefined ? `${stockVal} in stock` : "Ready to Dispatch";
+          document.getElementById("qv-img").src = img.currentSrc || img.src;
+          document.getElementById("qv-img").alt = title;
+          document.getElementById("qv-title").textContent = title;
+          document.getElementById("qv-price").textContent = priceEl ? priceEl.textContent.trim() : "";
+          document.getElementById("qv-stock").textContent =
+            stockVal !== undefined ? `${stockVal} in stock` : "Ready to Dispatch";
 
-              const rawFinishes = (card.dataset.finishes || "").trim();
-              const finishes = rawFinishes
-                ? rawFinishes.split("|").map((s) => s.trim()).filter(Boolean)
-                : [];
+          const rawFinishes = (card.dataset.finishes || "").trim();
+          const finishes = rawFinishes
+            ? rawFinishes.split("|").map((s) => s.trim()).filter(Boolean)
+            : [];
 
-             if (finishes.length) {
-                 selectedFinishes = finishes[0];
-                 swatchesEl.style.display = "";
-                 swatchesEl.innerHTML = finishes
-                   .map(
-                       (f, i) =>
-                         `<button type="button" class="rabet-qv-swatch ${i === 0 ? "is-active" : ""}" data-finish="${f}">${f}</button>`
-                   )
-                   .join("");
-               } else {
-                 selectedFinish = "";
-                 swatchesEl.style.display = "none";
-                 swatchesEl.innerHTML = "";
-             }
+          if (finishes.length) {
+            selectedFinish = finishes[0];
+            swatchesEl.style.display = "";
+            swatchesEl.innerHTML = finishes
+              .map(
+                (f, i) =>
+                  `<button type="button" class="rabet-qv-swatch ${i === 0 ? "is-active" : ""}" data-finish="${f}">${f}</button>`
+              )
+              .join("");
+          } else {
+            selectedFinish = "";
+            swatchesEl.style.display = "none";
+            swatchesEl.innerHTML = "";
+          }
 
-              backdrop.classList.add("is-open");
-              backdrop.setAttribute("aria-hidden", "false");
-            });
+          backdrop.classList.add("is-open");
+          backdrop.setAttribute("aria-hidden", "false");
+        });
 
-           document.getElementById("qv-add-btn").addEventListener("click", () => {
-              if (!activeCard) return;
-              if (selectedFinish) {
-                activeCard.dataset.selectedFinish = selectedFinish;
-              } else {
-                delete activeCard.dataset.selectedFinish;
-              }
-              const sourceBtn = activeCard.querySelector(".add-to-cart-btn, .product-order-btn");
-              if (sourceBtn) {
-                sourceBtn.click();
-              } else {
-                document.dispatchEvent(new CustomEvent("rabet:add-to-cart", {
-                  detail: { title: document.getElementById("qv-title").textContent, finish: selectedFinish }
-                }));
-              }
-             closeModal();
-            });
-          })();
+        document.getElementById("qv-add-btn").addEventListener("click", () => {
+          if (!activeCard) return;
+          if (selectedFinish) {
+            activeCard.dataset.selectedFinish = selectedFinish;
+          } else {
+            delete activeCard.dataset.selectedFinish;
+          }
+          const sourceBtn = activeCard.querySelector(".add-to-cart-btn, .product-order-btn");
+          if (sourceBtn) {
+            sourceBtn.click();
+          } else {
+            document.dispatchEvent(new CustomEvent("rabet:add-to-cart", {
+              detail: { title: document.getElementById("qv-title").textContent, finish: selectedFinish }
+            }));
+          }
+          closeModal();
+        });
+      })();
     </script>
 
     <script type="module">
-         import { doc, setDoc, serverTimestamp } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
+      import { db } from "./firebase-config.js";
+      import { doc, setDoc, serverTimestamp } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
 
-         async function hashEmail(email) {
-           const digest = await crypto.subtle.digest("SHA-256", new TextEncoder().encode(email));
-           return Array.from(new Uint8Array(digest), (byte) => byte.toString(16).padStart(2, "0")).join("");
-         }
+      async function hashEmail(email) {
+        const digest = await crypto.subtle.digest("SHA-256", new TextEncoder().encode(email));
+        return Array.from(new Uint8Array(digest), (byte) => byte.toString(16).padStart(2, "0")).join("");
+      }
 
-         export function initNewsletter(db = window.rabetDb) {
-           const form = document.getElementById("newsletter-form");
-           const emailInput = document.getElementById("newsletter-email");
-           const submitBtn = document.getElementById("newsletter-submit");
-           const statusEl = document.getElementById("newsletter-status");
+      function initNewsletter(firestoreDb = db || window.rabetDb) {
+        const form = document.getElementById("rabet-newsletter-form");
+        const emailInput = document.getElementById("rabet-newsletter-email");
+        const submitBtn = document.getElementById("rabet-newsletter-submit");
+        const statusEl = document.getElementById("rabet-newsletter-status");
 
-           if (!form || !emailInput || !submitBtn || !db) return;
+        if (!form || !emailInput || !submitBtn || !firestoreDb) return;
 
-           form.addEventListener("submit", async (event) => {
-             event.preventDefault();
+        form.addEventListener("submit", async (event) => {
+          event.preventDefault();
 
-             const email = emailInput.value.trim().toLowerCase();
-             if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) {
-               if (statusEl) statusEl.textContent = "Please enter a valid email address.";
-               emailInput.focus();
-               return;
-             }
+          const email = emailInput.value.trim().toLowerCase();
+          if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) {
+            if (statusEl) statusEl.textContent = "Please enter a valid email address.";
+            emailInput.focus();
+            return;
+          }
 
-             const previousLabel = submitBtn.textContent;
-             submitBtn.disabled = true;
-             submitBtn.textContent = "SAVING...";
-             if (statusEl) statusEl.textContent = "";
+          const previousLabel = submitBtn.textContent;
+          submitBtn.disabled = true;
+          submitBtn.textContent = "SAVING...";
+          if (statusEl) statusEl.textContent = "";
 
-             try {
-               const docId = await hashEmail(email);
-               await setDoc(doc(db, "newsletter_subscribers", docId), {
-                 email,
-                 source: "footer",
-                 status: "subscribed",
-                 createdAt: serverTimestamp(),
-               });
+          try {
+            const docId = await hashEmail(email);
+            await setDoc(doc(firestoreDb, "newsletter_subscribers", docId), {
+              email,
+              source: "footer",
+              status: "subscribed",
+              createdAt: serverTimestamp(),
+            });
 
-               form.reset();
-               if (statusEl) statusEl.textContent = "You’re subscribed to Rabet Jewelry updates.";
-             } catch (error) {
-               if (statusEl) {
-                 statusEl.textContent =
-                   error?.code === "permission-denied"
-                     ? "You’re already on the list."
-                     : "Couldn’t subscribe right now. Please try again.";
-                }
-             } finally {
-               submitBtn.disabled = false;
-               submitBtn.textContent = previousLabel;
-             }
-           });
-         }
+            form.reset();
+            if (statusEl) statusEl.textContent = "You’re subscribed to Rabet Jewelry updates.";
+          } catch (error) {
+            if (statusEl) {
+              statusEl.textContent =
+                error?.code === "permission-denied"
+                  ? "You’re already on the list."
+                  : "Couldn’t subscribe right now. Please try again.";
+            }
+          } finally {
+            submitBtn.disabled = false;
+            submitBtn.textContent = previousLabel;
+          }
+        });
+      }
+
+      initNewsletter();
     </script>
 </body>
 </html>
