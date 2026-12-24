@@ -2584,6 +2584,14 @@ aside#cart-section.is-hidden,
 /* =========================================================
    ADMIN
    ========================================================= */
+#admin-panel,
+#admin-panel .grid-2,
+#admin-panel .grid-2 > .card,
+#admin-panel > .card {
+  min-width: 0;
+  max-width: 100%;
+}
+
 #admin-panel .grid-2 {
   display: grid;
   grid-template-columns: minmax(300px, 1fr) minmax(360px, 1.45fr);
@@ -2668,8 +2676,16 @@ aside#cart-section.is-hidden,
   margin-top: 22px;
 }
 
+#admin-panel .table-wrapper {
+  width: 100%;
+  max-width: 100%;
+  overflow-x: auto;
+  -webkit-overflow-scrolling: touch;
+}
+
 #admin-panel table {
   width: 100%;
+  min-width: 640px;
   border-collapse: collapse;
   margin-top: 12px;
   font-size: 0.9rem;
@@ -2697,6 +2713,7 @@ aside#cart-section.is-hidden,
   letter-spacing: 0.06em;
   text-transform: uppercase;
   color: var(--text-muted);
+  white-space: nowrap;
 }
 
 #admin-panel table td:first-child,
@@ -2749,6 +2766,71 @@ aside#cart-section.is-hidden,
   background: var(--accent);
   border-color: var(--accent);
   color: var(--accent-ink);
+}
+
+@media (max-width: 900px) {
+  #admin-panel .grid-2 {
+    grid-template-columns: 1fr;
+  }
+
+  #admin-panel .grid-2 > .card:first-child {
+    position: static;
+  }
+}
+
+@media (max-width: 640px) {
+  #admin-panel .grid-2 > .card:first-child,
+  #admin-panel .grid-2 > .card:last-child,
+  #admin-panel > .card {
+    padding: 16px;
+  }
+
+  #admin-panel .table-wrapper {
+    overflow-x: visible;
+  }
+
+  #admin-panel table,
+  #admin-panel thead,
+  #admin-panel tbody,
+  #admin-panel tr,
+  #admin-panel th,
+  #admin-panel td {
+    display: block;
+    width: 100%;
+    min-width: 0;
+  }
+
+  #admin-panel thead {
+    display: none;
+  }
+
+  #admin-panel tbody tr {
+    margin-bottom: 12px;
+    padding: 12px;
+    border-radius: 12px;
+    border: 1px solid var(--border-soft);
+    background: var(--bg-card);
+  }
+
+  #admin-panel table td,
+  #admin-panel table td:first-child,
+  #admin-panel table td:nth-child(2) {
+    padding: 5px 0 !important;
+    border-bottom: none;
+    white-space: normal;
+  }
+
+  #admin-panel table td:last-child {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+    padding-top: 8px !important;
+  }
+
+  #admin-panel table select {
+    flex: 1 1 160px;
+    margin-right: 0;
+  }
 }
 
 /* =========================================================
