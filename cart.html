@@ -15,7 +15,10 @@
 <body>
   <header class="cart-topbar">
     <a href="index.html" class="cart-brand">Rabet Jewelry</a>
-    <a href="index.html#catalog-section" class="back-link">&larr; Continue Shopping</a>
+    <div style="display:flex; align-items:center; gap:12px;">
+      <button type="button" id="theme-toggle" class="theme-pill" aria-label="Toggle theme" aria-pressed="false">☾ Dark Gold</button>
+      <a href="index.html#catalog-section" class="back-link">&larr; Continue Shopping</a>
+    </div>
   </header>
 
   <main>
@@ -150,6 +153,31 @@
       <span>Cart</span>
     </a>
   </nav>
+
+  <script>
+    (() => {
+      const STORAGE_KEY = "rabet_theme";
+      const toggleBtn = document.getElementById("theme-toggle");
+
+      function applyTheme(theme) {
+        const isDark = theme === "dark";
+        document.body.classList.toggle("dark-theme", isDark);
+        document.body.classList.toggle("light-theme", !isDark);
+        if (toggleBtn) {
+          toggleBtn.textContent = isDark ? "☀︎ Light" : "☾ Dark Gold";
+          toggleBtn.setAttribute("aria-pressed", String(isDark));
+        }
+      }
+
+      applyTheme(localStorage.getItem(STORAGE_KEY) || "light");
+
+      toggleBtn?.addEventListener("click", () => {
+        const next = document.body.classList.contains("dark-theme") ? "light" : "dark";
+        localStorage.setItem(STORAGE_KEY, next);
+        applyTheme(next);
+      });
+    })();
+  </script>
 
   <!-- Cart, WhatsApp Checkout & Real-Time Firestore Tracker Script -->
   <script type="module">
