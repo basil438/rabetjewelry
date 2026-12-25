@@ -496,7 +496,9 @@ body.light-theme .posh-header .menu-toggle,
 body.light-theme .posh-header #sidebar-toggle,
 body.light-theme .header-actions .theme-pill,
 body.light-theme .header-actions .icon-btn,
-body.light-theme #menu-toggle {
+body.light-theme #menu-toggle,
+body.dark-theme .header-actions .theme-pill,
+body.dark-theme .header-actions .icon-btn {
   background: var(--glass-surface);
   border: 1px solid var(--glass-border-strong);
   box-shadow: var(--glass-inset);
@@ -530,7 +532,9 @@ body.light-theme #menu-toggle {
 .posh-header .header-actions button:hover,
 .posh-header .header-actions .icon-btn:hover,
 .posh-header .header-actions #theme-toggle:hover,
-.posh-header .header-actions .theme-pill:hover {
+.posh-header .header-actions .theme-pill:hover,
+body.dark-theme .cart-topbar .header-actions .theme-pill:hover,
+body.dark-theme .posh-header .header-actions .theme-pill:hover {
   background: var(--glass-bg-strong);
   border-color: var(--glass-highlight);
   transform: translateY(-1px);
