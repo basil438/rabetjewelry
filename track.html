@@ -276,6 +276,8 @@
       if (detailEta) detailEta.textContent = meta.eta;
       if (detailStage) detailStage.textContent = meta.stage;
 
+      window.RABET_TRACKING_CONTEXT = `Code: ${code.toUpperCase()} | Status: ${meta.label} | Stage: ${meta.stage} | ETA: ${meta.eta} | Items: ${title}`;
+
       const progressPercent = (activeIndex / (STEPS_ORDER.length - 1)) * 100;
       if (timelineEl) {
         timelineEl.style.setProperty("--progress", `${progressPercent}%`);
@@ -387,5 +389,7 @@
       handleLookup();
     }
   </script>
+
+  <script type="module" src="ai-concierge.js"></script>
 </body>
 </html>
