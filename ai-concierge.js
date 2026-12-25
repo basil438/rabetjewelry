@@ -23,9 +23,14 @@ const firebaseConfig = {
 
 const app = getApps().length ? getApps()[0] : initializeApp(firebaseConfig);
 
+const isLocalhost = ["localhost", "127.0.0.1"].includes(window.location.hostname);
+if (isLocalhost) {
+  self.FIREBASE_APPCHECK_DEBUG_TOKEN = true;
+}
+
 // Protect Firebase AI Logic with Fraud Defense (reCAPTCHA Enterprise)
 initializeAppCheck(app, {
-  provider: new ReCaptchaEnterpriseProvider("YOUR_RECAPTCHA_ENTERPRISE_KEY"),
+  provider: new ReCaptchaEnterpriseProvider("6LcAv1AuAAAAAHS5p3CCq5gv3Mj27byoZ2Ml2ynz"),
   isTokenAutoRefreshEnabled: true
 });
 
