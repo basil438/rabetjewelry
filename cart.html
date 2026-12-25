@@ -273,6 +273,12 @@
       deliveryEl.textContent = formatKES(delivery);
       totalEl.textContent = formatKES(subtotal + delivery);
 
+      if (!window.RABET_CATALOG_SUMMARY && cart.length) {
+        window.RABET_CATALOG_SUMMARY = cart
+          .map((item) => `In bag: ${item.name} x${item.qty || 1} (${formatKES(item.price)})`)
+          .join(" | ");
+      }
+
       if (!cart.length) {
         listEl.innerHTML = `<p class="empty-cart-state">Your bag is currently empty.</p>`;
         return;
@@ -381,12 +387,13 @@
     });
 
     // Auto-updating Live Delivery Tracker
-    function updateTimelineUI(statusText) {
+    function updateTimelineUI(statusText, codeText = "") {
       const currentIdx = getStageIndex(statusText);
       document.querySelectorAll("#delivery-timeline .timeline-step").forEach((el, idx) => {
         el.classList.toggle("is-completed", idx < currentIdx);
         el.classList.toggle("is-current", idx === currentIdx);
       });
+      window.RABET_TRACKING_CONTEXT = `Live bag order${codeText ? ` ${codeText}` : ""}: ${statusText || "Pending"}`;
     }
 
     function listenToOrder(orderId, trackingCode = null) {
@@ -396,7 +403,8 @@
         activeOrderUnsub = null;
       }
 
-      orderBadgeEl.textContent = trackingCode || `#${orderId.slice(0, 8).toUpperCase()}`;
+      const initialCode = trackingCode || `#${orderId.slice(0, 8).toUpperCase()}`;
+      orderBadgeEl.textContent = initialCode;
       trackerSubEl.textContent = "Connected — updates automatically when the seller moves your order.";
 
       activeOrderUnsub = onSnapshot(
@@ -404,8 +412,9 @@
         (snap) => {
           if (!snap.exists()) return;
           const data = snap.data();
+          const code = data.trackingCode || initialCode;
           if (data.trackingCode) orderBadgeEl.textContent = data.trackingCode;
-          updateTimelineUI(data.status || "Pending");
+          updateTimelineUI(data.status || "Pending", code);
         },
         (err) => {
           console.warn("Live order tracker unavailable:", err.code);
@@ -424,5 +433,7 @@
       if (savedOrderId) listenToOrder(savedOrderId, savedCode);
     });
   </script>
+
+  <script type="module" src="ai-concierge.js"></script>
 </body>
 </html>
