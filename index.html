@@ -469,6 +469,19 @@
             document.getElementById("catalog-section")?.scrollIntoView({ behavior: "smooth" });
           });
         });
+
+        // Ground the AI Concierge in the featured products visible on the home page
+        const featuredSummary = Array.from(document.querySelectorAll("#product-grid .product-card"))
+          .map((card) => {
+            const name = card.querySelector("h3")?.textContent.trim();
+            const price = card.querySelector(".price")?.textContent.trim();
+            return name ? `${name}: ${price || "ask"}` : null;
+          })
+          .filter(Boolean)
+          .join(" | ");
+        if (featuredSummary) {
+          window.RABET_CATALOG_SUMMARY = featuredSummary;
+        }
       })();
     </script>
 
@@ -579,6 +592,16 @@
           if (db) {
             const snap = await getDocs(collection(db, "products"));
             count = snap.size;
+            if (!snap.empty) {
+              const items = [];
+              snap.forEach((docSnap) => {
+                const d = docSnap.data() || {};
+                if (d.name) items.push(`${d.name}: KSh ${Number(d.price || 0).toLocaleString()}`);
+              });
+              if (items.length) {
+                window.RABET_CATALOG_SUMMARY = items.slice(0, 40).join(" | ");
+              }
+            }
           }
         } catch (err) {
           console.warn("Firestore catalog count fallback:", err);
@@ -1164,5 +1187,7 @@
 
       initNewsletter();
     </script>
+
+    <script type="module" src="ai-concierge.js"></script>
 </body>
 </html>
