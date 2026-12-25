@@ -142,6 +142,8 @@ body.dark-theme {
 
 html {
   scroll-behavior: smooth;
+  min-height: 100%;
+  min-height: 100dvh;
   background-color: var(--bg-main);
   max-width: 100%;
   overflow-x: hidden;
@@ -150,6 +152,8 @@ html {
 /* Ambient multi-hue backdrop so frosted glass visibly refracts color */
 body {
   font-family: var(--font-sans);
+  min-height: 100%;
+  min-height: 100dvh;
   background-color: var(--bg-main);
   background-image:
     radial-gradient(ellipse 65% 50% at 10% 8%, rgba(56, 189, 248, 0.18) 0%, transparent 65%),
@@ -167,13 +171,30 @@ body {
   transition: background-color 0.3s ease, color 0.3s ease;
 }
 
+body::before {
+  content: "";
+  position: fixed;
+  inset: 0;
+  z-index: -1;
+  pointer-events: none;
+  background-color: var(--bg-main);
+  background-image: inherit;
+  background-repeat: no-repeat;
+  background-size: cover;
+}
+
 body.dark-theme {
+  background-color: #090A10;
   background-image:
     radial-gradient(ellipse 65% 50% at 8% 6%, rgba(56, 189, 248, 0.22) 0%, transparent 62%),
     radial-gradient(ellipse 55% 45% at 92% 14%, rgba(167, 139, 250, 0.22) 0%, transparent 62%),
     radial-gradient(ellipse 50% 45% at 52% 48%, rgba(251, 113, 133, 0.10) 0%, transparent 68%),
     radial-gradient(ellipse 60% 50% at 16% 90%, rgba(52, 211, 153, 0.14) 0%, transparent 65%),
     radial-gradient(ellipse 55% 45% at 86% 92%, rgba(242, 201, 107, 0.16) 0%, transparent 62%);
+}
+
+body.dark-theme::before {
+  background-color: #090A10;
 }
 
 img {
@@ -475,7 +496,8 @@ img {
   color: var(--text-primary);
 }
 
-.posh-header .header-actions {
+.posh-header .header-actions,
+.cart-topbar .header-actions {
   justify-self: end;
   display: flex;
   align-items: center;
@@ -483,7 +505,7 @@ img {
   flex-shrink: 0;
 }
 
-/* Unified glass pill buttons inside the header */
+/* Unified glass pill buttons inside headers and top bars */
 .posh-header button,
 .posh-header .menu-toggle,
 .posh-header #sidebar-toggle,
@@ -491,6 +513,8 @@ img {
 .posh-header .header-actions .icon-btn,
 .posh-header .header-actions #theme-toggle,
 .posh-header .header-actions .theme-pill,
+.cart-topbar .header-actions .theme-pill,
+.cart-topbar .header-actions .icon-btn,
 body.light-theme .posh-header button,
 body.light-theme .posh-header .menu-toggle,
 body.light-theme .posh-header #sidebar-toggle,
@@ -512,6 +536,7 @@ body.dark-theme .header-actions .icon-btn {
   align-items: center;
   justify-content: center;
   gap: 8px;
+  white-space: nowrap;
   cursor: pointer;
   transition: background-color 0.2s ease, border-color 0.2s ease, transform 0.18s ease;
 }
@@ -533,6 +558,8 @@ body.dark-theme .header-actions .icon-btn {
 .posh-header .header-actions .icon-btn:hover,
 .posh-header .header-actions #theme-toggle:hover,
 .posh-header .header-actions .theme-pill:hover,
+.cart-topbar .header-actions .theme-pill:hover,
+.cart-topbar .header-actions .icon-btn:hover,
 body.dark-theme .cart-topbar .header-actions .theme-pill:hover,
 body.dark-theme .posh-header .header-actions .theme-pill:hover {
   background: var(--glass-bg-strong);
@@ -566,7 +593,8 @@ body.light-theme .cart-count {
 }
 
 .posh-header button *,
-.posh-header .header-actions button * {
+.posh-header .header-actions button *,
+.cart-topbar .header-actions button * {
   color: inherit;
   -webkit-text-fill-color: currentColor;
 }
@@ -1470,6 +1498,7 @@ body.light-theme .cart-count {
   max-width: 1120px;
   margin: 0 auto;
   padding: 20px 16px 48px;
+  background: transparent;
 }
 
 .page-hero,
@@ -1515,6 +1544,7 @@ main.main-content > h1 + p,
   margin: 0 auto;
   padding: 16px 14px 48px;
   padding-top: calc(88px + env(safe-area-inset-top));
+  background: transparent;
 }
 
 .page-banner {
@@ -1884,8 +1914,6 @@ input[type="file"]::file-selector-button:hover {
 
 /* =========================================================
    LEAFLET STACKING FIX
-   Traps Leaflet panes/controls inside their container so
-   sidebars, backdrops, and cart drawers always stay on top.
    ========================================================= */
 .leaflet-container {
   position: relative;
@@ -2363,6 +2391,7 @@ aside#cart-section.is-hidden,
   align-items: center;
   justify-content: center;
   padding: 40px 20px 72px;
+  background: transparent;
 }
 
 .track-card {
@@ -3126,7 +3155,6 @@ aside#cart-section.is-hidden,
   border: 1px solid var(--glass-border-strong);
   box-shadow: var(--shadow-sm);
 }
-
 
 .cart-brand {
   font-family: var(--font-serif);
@@ -4090,4 +4118,3 @@ aside#cart-section.is-hidden,
     scroll-behavior: auto !important;
   }
 }
-
