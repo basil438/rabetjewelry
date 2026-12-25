@@ -11,12 +11,14 @@ import {
 
 // Reuse your existing rabet-jewelry Firebase configuration
 const firebaseConfig = {
-  apiKey: "YOUR_FIREBASE_API_KEY",
+  apiKey: "AIzaSyCcVt5b4ynabq9V4LtofnZhkjNW90tfBsQ",
   authDomain: "rabet-jewelry.firebaseapp.com",
+  databaseURL: "https://rabet-jewelry-default-rtdb.firebaseio.com",
   projectId: "rabet-jewelry",
-  storageBucket: "YOUR_STORAGE_BUCKET",
-  messagingSenderId: "YOUR_SENDER_ID",
-  appId: "YOUR_APP_ID"
+  storageBucket: "rabet-jewelry.firebasestorage.app",
+  messagingSenderId: "397884522585",
+  appId: "1:397884522585:web:89120dce170d2efa057148",
+  measurementId: "G-19M2CSZM7N"
 };
 
 const app = getApps().length ? getApps()[0] : initializeApp(firebaseConfig);
