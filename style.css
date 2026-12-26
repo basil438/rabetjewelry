@@ -3841,15 +3841,16 @@ aside#rabet-ai-panel,
 .rabet-concierge-panel {
   position: fixed;
   right: 16px;
+  left: auto;
   bottom: calc(152px + env(safe-area-inset-bottom));
   z-index: 1140;
   width: min(380px, calc(100vw - 32px));
-  max-height: min(500px, calc(100dvh - 184px));
+  max-height: min(460px, calc(100dvh - 196px));
   display: flex;
   flex-direction: column;
   overflow: hidden;
   border-radius: var(--r-xl);
-  background: var(--glass-bg-strong);
+  background: var(--bg-elevated);
   backdrop-filter: var(--glass-blur);
   -webkit-backdrop-filter: var(--glass-blur);
   border: 1px solid var(--glass-border-strong);
@@ -3869,32 +3870,62 @@ aside#rabet-ai-panel[aria-hidden="true"],
 }
 
 #rabet-ai-header,
+.rabet-ai-header,
 .rabet-concierge-header {
   display: flex;
+  flex-direction: row;
+  flex-wrap: nowrap;
   align-items: center;
   justify-content: space-between;
-  flex-wrap: nowrap;
-  gap: 10px;
-  padding: 12px 14px;
-  border-bottom: 1px solid var(--glass-border);
+  gap: 12px;
+  padding: 14px 16px 12px;
+  border-bottom: 1px solid var(--border-subtle);
+  background: var(--glass-surface);
+}
+
+.rabet-ai-title-wrap {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  flex: 1 1 auto;
+  min-width: 0;
+  padding-left: 2px;
+}
+
+.rabet-ai-dot {
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  background: var(--accent-emerald);
+  flex-shrink: 0;
 }
 
 #rabet-ai-header h3,
+.rabet-ai-header h3,
 .rabet-concierge-header h3 {
   font-family: var(--font-serif);
-  font-size: 1.05rem;
+  font-size: 1.02rem;
+  line-height: 1.25;
   margin: 0;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
 }
 
 #rabet-ai-close,
+.rabet-ai-close,
 .rabet-concierge-close {
   width: 32px;
   height: 32px;
-  flex-shrink: 0;
+  flex: 0 0 32px;
+  margin-left: auto;
   border-radius: 999px;
-  border: 1px solid var(--glass-border-strong);
+  border: 1px solid var(--border-subtle);
   background: var(--glass-bg);
   color: var(--text-primary);
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
   cursor: pointer;
 }
 
@@ -3903,13 +3934,13 @@ aside#rabet-ai-panel[aria-hidden="true"],
   flex-wrap: wrap;
   gap: 6px;
   padding: 10px 14px;
-  border-bottom: 1px solid var(--glass-border);
+  border-bottom: 1px solid var(--border-subtle);
 }
 
 .rabet-concierge-chip {
   padding: 5px 10px;
   border-radius: 999px;
-  border: 1px solid var(--glass-border-strong);
+  border: 1px solid var(--border-subtle);
   background: var(--glass-bg);
   color: var(--text-secondary);
   font-size: 0.72rem;
@@ -3926,37 +3957,42 @@ aside#rabet-ai-panel[aria-hidden="true"],
 .rabet-concierge-messages {
   flex: 1 1 auto;
   overflow-y: auto;
-  padding: 14px;
+  padding: 12px 14px;
   display: flex;
   flex-direction: column;
-  gap: 12px;
+  gap: 10px;
 }
 
 #rabet-ai-messages .msg,
 #rabet-ai-messages .message,
+#rabet-ai-messages .rabet-ai-msg,
 .rabet-concierge-msg {
-  max-width: 86%;
-  padding: 10px 13px;
-  border-radius: var(--r-md);
-  font-size: 0.84rem;
-  line-height: 1.45;
+  max-width: 90%;
+  padding: 9px 12px;
+  border-radius: 14px;
+  font-size: 0.8rem;
+  line-height: 1.44;
   white-space: pre-line;
   word-wrap: break-word;
+  box-shadow: none;
 }
 
 #rabet-ai-messages .user,
+#rabet-ai-messages .rabet-ai-msg.user,
 .rabet-concierge-msg.user {
   align-self: flex-end;
   background: linear-gradient(135deg, var(--accent-cyan), var(--accent-violet));
   color: #FFFFFF;
+  border: none;
 }
 
 #rabet-ai-messages .assistant,
 #rabet-ai-messages .bot,
+#rabet-ai-messages .rabet-ai-msg.assistant,
 .rabet-concierge-msg.assistant {
   align-self: flex-start;
   background: var(--glass-bg);
-  border: 1px solid var(--glass-border-strong);
+  border: 1px solid var(--border-subtle);
   color: var(--text-primary);
 }
 
@@ -3965,7 +4001,8 @@ aside#rabet-ai-panel[aria-hidden="true"],
   display: flex;
   gap: 8px;
   padding: 10px 12px;
-  border-top: 1px solid var(--glass-border);
+  border-top: 1px solid var(--border-subtle);
+  background: var(--glass-surface);
 }
 
 #rabet-ai-form input,
@@ -3986,28 +4023,6 @@ aside#rabet-ai-panel[aria-hidden="true"],
   font-weight: 700;
   font-size: 0.8rem;
   cursor: pointer;
-}
-
-#rabet-ai-header,
-.rabet-ai-header {
-  display: flex;
-  flex-direction: row;
-  flex-wrap: nowrap;
-  align-items: center;
-  justify-content: space-between;
-  gap: 8px;
-}
-
-#rabet-ai-header .rabet-ai-title-wrap,
-.rabet-ai-header .rabet-ai-title-wrap {
-  flex: 1 1 auto;
-  min-width: 0;
-}
-
-#rabet-ai-close,
-.rabet-ai-close {
-  flex: 0 0 auto;
-  margin-left: auto;
 }
 
 /* =========================================================
@@ -4241,16 +4256,18 @@ aside#rabet-ai-panel[aria-hidden="true"],
   #rabet-ai-fab,
   .rabet-concierge-fab {
     right: 14px;
-    bottom: calc(82px + env(safe-area-inset-bottom));
+    bottom: calc(86px + env(safe-area-inset-bottom));
     padding: 10px 14px;
     font-size: 0.76rem;
   }
 
   aside#rabet-ai-panel,
   .rabet-concierge-panel {
+    left: 14px;
     right: 14px;
-    bottom: calc(134px + env(safe-area-inset-bottom));
-    width: calc(100vw - 28px);
+    width: auto;
+    bottom: calc(144px + env(safe-area-inset-bottom));
+    max-height: min(340px, calc(100dvh - 245px));
   }
 }
 
