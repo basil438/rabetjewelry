@@ -374,7 +374,9 @@
           </div>
           <div class="product-body">
             <div class="product-meta-top">
-              ${code ? `<span class="product-code">${code}</span>` : `<span></span>`} <span class="product-stock ${stock > 0 ? "in-stock" : "out-stock"}"> ${stock > 0 ? `Stock: ${stock}` : "Out of stock"}
+              ${code ? `<span class="product-code">${code}</span>` : `<span></span>`}
+              <span class="product-stock ${stock > 0 ? "in-stock" : "out-stock"}">
+                ${stock > 0 ? `Stock: ${stock}` : "Out of stock"}
               </span>
             </div>
             <h3 class="product-title">${name}</h3>
@@ -702,7 +704,7 @@
 
     renderCart();
 
-    searchInput.addEventListener("input", (e) => {
+    searchInput?.addEventListener("input", (e) => {
       searchQuery = e.target.value;
       renderProducts();
     });
@@ -730,4 +732,33 @@
 
     function applyRabetTheme(theme) {
       const isDark = theme === "dark";
-      document.body.classList.toggle("dark
+      document.body.classList.toggle("dark-gold", isDark);
+      document.body.classList.toggle("dark-theme", isDark);
+      if (themeToggle) {
+        themeToggle.setAttribute("aria-pressed", String(isDark));
+        themeToggle.textContent = isDark ? "☀ Light" : "☾ Dark Gold";
+      }
+    }
+
+    let savedTheme = "light";
+    try {
+      savedTheme = localStorage.getItem(THEME_STORAGE_KEY) || "light";
+    } catch {
+      savedTheme = "light";
+    }
+    applyRabetTheme(savedTheme);
+
+    themeToggle?.addEventListener("click", () => {
+      const nextTheme = document.body.classList.contains("dark-gold") ? "light" : "dark";
+      try {
+        localStorage.setItem(THEME_STORAGE_KEY, nextTheme);
+      } catch {
+        // Ignore storage write errors
+      }
+      applyRabetTheme(nextTheme);
+    });
+  </script>
+
+  <script type="module" src="./ai-concierge.js"></script>
+</body>
+</html>
