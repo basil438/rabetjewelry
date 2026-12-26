@@ -3988,6 +3988,28 @@ aside#rabet-ai-panel[aria-hidden="true"],
   cursor: pointer;
 }
 
+#rabet-ai-header,
+.rabet-ai-header {
+  display: flex;
+  flex-direction: row;
+  flex-wrap: nowrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+}
+
+#rabet-ai-header .rabet-ai-title-wrap,
+.rabet-ai-header .rabet-ai-title-wrap {
+  flex: 1 1 auto;
+  min-width: 0;
+}
+
+#rabet-ai-close,
+.rabet-ai-close {
+  flex: 0 0 auto;
+  margin-left: auto;
+}
+
 /* =========================================================
    RESPONSIVE BREAKPOINTS
    ========================================================= */
