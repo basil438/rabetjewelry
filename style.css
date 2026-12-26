@@ -4252,7 +4252,7 @@ aside#rabet-ai-panel[aria-hidden="true"],
   .profile-layout { grid-template-columns: 320px 1fr; align-items: start; }
   .profile-form-grid { grid-template-columns: repeat(2, 1fr); }
   .admin-stats-grid { grid-template-columns: repeat(4, 1fr); }
-  .glass-bottom-nav { display: none; }
+  .glass-bottom-nav { display: flex; }
 }
 
 @media (min-width: 1024px) {
