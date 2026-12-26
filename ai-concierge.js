@@ -37,7 +37,7 @@ initializeAppCheck(app, {
 const ai = getAI(app, { backend: new GoogleAIBackend() });
 
 const model = getGenerativeModel(ai, {
-  model: "gemini-2.5-flash",
+  model: "gemini-3.5-flash-lite",
   systemInstruction: `You are the Rabet Jewelry AI Concierge.
 Be warm, concise, and helpful. Help shoppers compare pieces, explain sizing and care,
 guide them to checkout or order tracking, and recommend WhatsApp for custom orders.
