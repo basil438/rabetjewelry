@@ -1,3 +1,4 @@
+
 <!DOCTYPE html>
 <html lang="en">
 <head>
@@ -186,10 +187,16 @@
         const authForms = document.getElementById("auth-forms");
         const photoFileInput = document.getElementById("photo-file-input");
         const photoStatusText = document.getElementById("photo-status-text");
+        const removePhotoBtn = document.getElementById("remove-photo-btn");
+        const locateMeBtn = document.getElementById("locate-me-btn");
+        const saveLocationBtn = document.getElementById("save-location-btn");
+        const logoutBtn = document.getElementById("logout-btn");
 
         let deliveryMap = null;
         let deliveryMarker = null;
         let selectedCoords = { lat: -1.3961, lng: 36.7595 };
+        let currentUser = null;
+        let currentProfile = {};
 
         function showStatus(message, isError = false) {
             if (!statusMsg) return;
@@ -248,11 +255,12 @@
             });
         }
 
-        function initDeliveryMap(lat, lng, landmark = "") {
+        function initDeliveryMap(lat, lng, landmark = "", hasSavedPin = false) {
             selectedCoords = { lat, lng };
             document.getElementById("delivery-landmark").value = landmark;
-            document.getElementById("saved-coords-text").textContent =
-                `Selected pin: ${lat.toFixed(5)}, ${lng.toFixed(5)}`;
+            document.getElementById("saved-coords-text").textContent = hasSavedPin
+                ? `Saved pin: ${lat.toFixed(5)}, ${lng.toFixed(5)}`
+                : `Default pin: ${lat.toFixed(5)}, ${lng.toFixed(5)} (tap map or save to confirm)`;
 
             if (!deliveryMap) {
                 deliveryMap = L.map("delivery-map").setView([lat, lng], 14);
@@ -280,13 +288,266 @@
         }
 
         onAuthStateChanged(auth, async (user) => {
+            currentUser = user;
             if (user) {
                 authForms.style.display = "none";
                 profileView.style.display = "block";
-                const snap = await getDoc(doc(db, "users", user.uid));
-                if (snap.exists()) {
-                    const data = snap.data();
-                    document.getElementById("prof-name").textContent = data.fullName || "";
-                    document.getElementById("prof-username").textContent = data.username ? "@" + data.username : "";
-                    document.getElementById("prof-email").textContent = data.email || user.email || "";
-                    document.getElementById("prof-phone").textContent = data.
+
+                let data = {
+                    fullName: user.displayName || "",
+                    username: "",
+                    email: user.email || "",
+                    phone: "",
+                    address: "",
+                    photoURL: ""
+                };
+
+                try {
+                    const snap = await getDoc(doc(db, "users", user.uid));
+                    if (snap.exists()) {
+                        data = { ...data, ...snap.data() };
+                    }
+                } catch (err) {
+                    console.error("Failed to load profile doc:", err);
+                    showStatus("Signed in, but could not load saved profile details.", true);
+                }
+
+                currentProfile = data;
+                document.getElementById("prof-name").textContent = data.fullName || "Rabet Customer";
+                document.getElementById("prof-username").textContent = data.username ? "@" + data.username : "";
+                document.getElementById("prof-email").textContent = data.email || user.email || "";
+                document.getElementById("prof-phone").textContent = data.phone || "Not set";
+                document.getElementById("prof-address").textContent = data.address || "Not set";
+
+                renderAvatar(data.photoURL, data.fullName || user.email);
+
+                if (typeof renderSidebarUser === "function") {
+                    try {
+                        renderSidebarUser(user, data);
+                    } catch {
+                        const badge = document.getElementById("sidebar-user");
+                        if (badge) badge.textContent = data.fullName || user.email || "Signed in";
+                    }
+                }
+
+                const savedPin = data.deliveryLocation;
+                const lat = typeof savedPin?.lat === "number" ? savedPin.lat : -1.3961;
+                const lng = typeof savedPin?.lng === "number" ? savedPin.lng : 36.7595;
+                initDeliveryMap(lat, lng, data.deliveryLandmark || "", Boolean(savedPin));
+            } else {
+                currentProfile = {};
+                profileView.style.display = "none";
+                authForms.style.display = "grid";
+                const badge = document.getElementById("sidebar-user");
+                if (badge) badge.textContent = "Guest session";
+            }
+        });
+
+        photoFileInput?.addEventListener("change", async (e) => {
+            const file = e.target.files?.[0];
+            if (!file || !currentUser) return;
+
+            if (!file.type.startsWith("image/")) {
+                photoStatusText.textContent = "Please choose a valid image file.";
+                return;
+            }
+
+            try {
+                photoStatusText.textContent = "Compressing and uploading photo...";
+                const dataUrl = await fileToCompressedDataUrl(file);
+                await setDoc(doc(db, "users", currentUser.uid), {
+                    photoURL: dataUrl,
+                    updatedAt: serverTimestamp()
+                }, { merge: true });
+
+                currentProfile.photoURL = dataUrl;
+                renderAvatar(dataUrl, currentProfile.fullName || currentUser.email);
+                photoStatusText.textContent = "Profile picture updated.";
+                showStatus("Profile picture saved.");
+                if (typeof logStoreActivity === "function") {
+                    await logStoreActivity("profile_photo_updated", { uid: currentUser.uid });
+                }
+            } catch (err) {
+                console.error("Photo upload error:", err);
+                photoStatusText.textContent = "Could not save profile photo.";
+                showStatus(err.message || "Failed to update profile picture.", true);
+            }
+        });
+
+        removePhotoBtn?.addEventListener("click", async () => {
+            if (!currentUser) return;
+            try {
+                await setDoc(doc(db, "users", currentUser.uid), {
+                    photoURL: "",
+                    updatedAt: serverTimestamp()
+                }, { merge: true });
+                currentProfile.photoURL = "";
+                photoFileInput.value = "";
+                renderAvatar("", currentProfile.fullName || currentUser.email);
+                photoStatusText.textContent = "Profile picture removed.";
+                showStatus("Profile picture removed.");
+            } catch (err) {
+                console.error("Remove photo error:", err);
+                showStatus("Could not remove profile photo.", true);
+            }
+        });
+
+        locateMeBtn?.addEventListener("click", () => {
+            if (!navigator.geolocation) {
+                showStatus("Geolocation is not supported by this browser.", true);
+                return;
+            }
+            locateMeBtn.disabled = true;
+            locateMeBtn.textContent = "Locating...";
+            navigator.geolocation.getCurrentPosition(
+                (pos) => {
+                    initDeliveryMap(
+                        pos.coords.latitude,
+                        pos.coords.longitude,
+                        document.getElementById("delivery-landmark").value.trim(),
+                        false
+                    );
+                    showStatus("Map pin moved to your current location. Click Save Delivery Pin to store it.");
+                    locateMeBtn.disabled = false;
+                    locateMeBtn.textContent = "Use My Current Location";
+                },
+                (err) => {
+                    console.warn("Geolocation failed:", err);
+                    showStatus("Unable to fetch GPS location. Tap directly on the map instead.", true);
+                    locateMeBtn.disabled = false;
+                    locateMeBtn.textContent = "Use My Current Location";
+                },
+                { enableHighAccuracy: true, timeout: 10000 }
+            );
+        });
+
+        saveLocationBtn?.addEventListener("click", async () => {
+            if (!currentUser) return;
+            const landmark = document.getElementById("delivery-landmark").value.trim();
+            try {
+                await setDoc(doc(db, "users", currentUser.uid), {
+                    deliveryLocation: {
+                        lat: selectedCoords.lat,
+                        lng: selectedCoords.lng
+                    },
+                    deliveryLandmark: landmark,
+                    updatedAt: serverTimestamp()
+                }, { merge: true });
+
+                document.getElementById("saved-coords-text").textContent =
+                    `Saved pin: ${selectedCoords.lat.toFixed(5)}, ${selectedCoords.lng.toFixed(5)}`;
+                showStatus("Delivery pin saved to your profile.");
+                if (typeof logStoreActivity === "function") {
+                    await logStoreActivity("delivery_pin_saved", {
+                        uid: currentUser.uid,
+                        lat: selectedCoords.lat,
+                        lng: selectedCoords.lng
+                    });
+                }
+            } catch (err) {
+                console.error("Save location error:", err);
+                showStatus("Failed to save delivery pin.", true);
+            }
+        });
+
+        logoutBtn?.addEventListener("click", async () => {
+            try {
+                await signOut(auth);
+                showStatus("Signed out.");
+            } catch (err) {
+                console.error("Sign out error:", err);
+                showStatus("Could not sign out. Please try again.", true);
+            }
+        });
+
+        document.getElementById("register-form")?.addEventListener("submit", async (e) => {
+            e.preventDefault();
+            const username = document.getElementById("reg-username").value.trim().toLowerCase();
+            const fullName = document.getElementById("reg-fullname").value.trim();
+            const email = document.getElementById("reg-email").value.trim();
+            const phone = document.getElementById("reg-phone").value.trim();
+            const address = document.getElementById("reg-address").value.trim();
+            const password = document.getElementById("reg-password").value;
+
+            try {
+                const cred = await createUserWithEmailAndPassword(auth, email, password);
+                const profileDoc = {
+                    username,
+                    fullName,
+                    email,
+                    phone,
+                    address,
+                    photoURL: "",
+                    createdAt: serverTimestamp()
+                };
+                await setDoc(doc(db, "users", cred.user.uid), profileDoc, { merge: true });
+                showStatus("Profile created! Welcome to Rabet Jewelry.");
+                if (typeof logStoreActivity === "function") {
+                    await logStoreActivity("customer_registered", { uid: cred.user.uid, username });
+                }
+            } catch (err) {
+                console.error("Register error:", err);
+                showStatus(err.message || "Could not create profile.", true);
+            }
+        });
+
+        document.getElementById("login-form")?.addEventListener("submit", async (e) => {
+            e.preventDefault();
+            const email = document.getElementById("login-email").value.trim();
+            const password = document.getElementById("login-password").value;
+
+            try {
+                const cred = await signInWithEmailAndPassword(auth, email, password);
+                showStatus("Signed in successfully.");
+                if (typeof logStoreActivity === "function") {
+                    await logStoreActivity("customer_login", { uid: cred.user.uid });
+                }
+            } catch (err) {
+                console.error("Login error:", err);
+                showStatus(err.message || "Invalid email or password.", true);
+            }
+        });
+
+        const sidebarToggle = document.getElementById("sidebar-toggle");
+        const sidebarEl = document.getElementById("sidebar");
+        const mainEl = document.querySelector(".main-content");
+        sidebarToggle?.addEventListener("click", () => {
+            sidebarEl?.classList.toggle("closed");
+            mainEl?.classList.toggle("expanded");
+        });
+
+        const THEME_STORAGE_KEY = "rabet_theme";
+        const themeToggle = document.getElementById("theme-toggle");
+
+        function applyRabetTheme(theme) {
+            const isDark = theme === "dark";
+            document.body.classList.toggle("dark-gold", isDark);
+            document.body.classList.toggle("dark-theme", isDark);
+            if (themeToggle) {
+                themeToggle.setAttribute("aria-pressed", String(isDark));
+                themeToggle.textContent = isDark ? "☀ Light" : "☾ Dark Gold";
+            }
+        }
+
+        let savedTheme = "light";
+        try {
+            savedTheme = localStorage.getItem(THEME_STORAGE_KEY) || "light";
+        } catch {
+            savedTheme = "light";
+        }
+        applyRabetTheme(savedTheme);
+
+        themeToggle?.addEventListener("click", () => {
+            const nextTheme = document.body.classList.contains("dark-gold") ? "light" : "dark";
+            try {
+                localStorage.setItem(THEME_STORAGE_KEY, nextTheme);
+            } catch {
+                // Ignore storage write errors
+            }
+            applyRabetTheme(nextTheme);
+        });
+    </script>
+
+    <script type="module" src="./ai-concierge.js"></script>
+</body>
+</html>
