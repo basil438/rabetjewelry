@@ -65,6 +65,17 @@
           </div>
           <p id="cart-action-status" class="cart-action-status" role="status" aria-live="polite"></p>
         </div>
+
+        <!-- Pending AI Concierge Orders -->
+        <div class="cart-summary-card" id="concierge-orders-card" style="margin-top: 18px;">
+          <div class="cart-panel-header" style="margin-bottom: 10px;">
+            <h3 style="margin: 0; font-size: 1rem;">Pending AI Concierge Orders</h3>
+            <span id="concierge-orders-count" class="cart-count-pill">0 orders</span>
+          </div>
+          <div id="concierge-orders-list">
+            <p class="empty-cart-state">No pending AI concierge orders yet.</p>
+          </div>
+        </div>
       </div>
 
       <!-- RIGHT: Live Delivery Stage Tracker -->
@@ -179,7 +190,7 @@
     })();
   </script>
 
-  <!-- Cart, WhatsApp Checkout & Real-Time Firestore Tracker Script -->
+  <!-- Cart, Concierge Pending Orders, WhatsApp Checkout & Real-Time Firestore Tracker Script -->
   <script type="module">
     import { db, auth, escapeHtml, safeUrl } from "./firebase-config.js";
     import { onAuthStateChanged } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-auth.js";
@@ -193,6 +204,7 @@
 
     const WHATSAPP_NUMBER = "254119871223";
     const DELIVERY_FEE = 0;
+    const CONCIERGE_ORDERS_KEY = "rabet_concierge_orders";
 
     function getStageIndex(rawStatus = "") {
       const s = String(rawStatus).toLowerCase().trim();
@@ -211,6 +223,8 @@
     const statusEl = document.getElementById("cart-action-status");
     const orderBadgeEl = document.getElementById("tracker-order-id");
     const trackerSubEl = document.getElementById("tracker-subtitle");
+    const conciergeListEl = document.getElementById("concierge-orders-list");
+    const conciergeCountEl = document.getElementById("concierge-orders-count");
 
     let activeOrderUnsub = null;
 
@@ -225,6 +239,15 @@
     function saveCart(cart) {
       localStorage.setItem("rabet_cart", JSON.stringify(cart));
       renderCart();
+    }
+
+    function getConciergeOrders() {
+      try {
+        const raw = JSON.parse(localStorage.getItem(CONCIERGE_ORDERS_KEY) || "[]");
+        return Array.isArray(raw) ? raw : [];
+      } catch {
+        return [];
+      }
     }
 
     function formatKES(num) {
@@ -260,6 +283,65 @@
       }
       if (note) msg += `\nNote/Location: ${note}`;
       return msg;
+    }
+
+    function buildConciergeOrderWhatsApp(order) {
+      const items = Array.isArray(order.items) ? order.items : [];
+      const itemSummary = items.length
+        ? items.map((i) => `${i.name || "Item"} x${i.qty || 1}`).join(", ")
+        : "Concierge Jewelry Request";
+      const total = Number(order.totalAmount || 0);
+      const lines = [
+        "*NEW ORDER - RABET JEWELRY (AI CONCIERGE)*",
+        `*Ref:* ${order.trackingCode || "Pending"}`,
+        `*Customer:* ${order.customerName || "Concierge Shopper"}`,
+        `*Phone:* ${order.customerPhone || "Not provided"}`,
+        `*Items:* ${itemSummary}`,
+        total ? `*Total:* ${formatKES(total)}` : "*Total:* Confirm with seller"
+      ];
+      return `https://wa.me/${WHATSAPP_NUMBER}?text=${encodeURIComponent(lines.join("\n"))}`;
+    }
+
+    function renderConciergeOrders() {
+      const orders = getConciergeOrders();
+      if (conciergeCountEl) {
+        conciergeCountEl.textContent = `${orders.length} ${orders.length === 1 ? "order" : "orders"}`;
+      }
+      if (!conciergeListEl) return;
+
+      if (!orders.length) {
+        conciergeListEl.innerHTML = `<p class="empty-cart-state">No pending AI concierge orders yet.</p>`;
+        return;
+      }
+
+      conciergeListEl.innerHTML = orders
+        .map((order) => {
+          const code = escapeHtml(order.trackingCode || "TRK-PENDING");
+          const status = escapeHtml(order.status || "Pending");
+          const total = Number(order.totalAmount || 0);
+          const firstItem = Array.isArray(order.items) && order.items[0] ? order.items[0] : null;
+          const itemLabel = escapeHtml(
+            firstItem ? `${firstItem.name || "Request"} x${firstItem.qty || 1}` : "Concierge Request"
+          );
+          const syncLabel = order.savedToFirestore ? "Synced to Admin" : "Local only (send on WhatsApp)";
+          const waHref = escapeHtml(buildConciergeOrderWhatsApp(order));
+          const trackHref = `track.html?ref=${encodeURIComponent(order.trackingCode || "")}`;
+
+          return `
+            <div class="cart-item-row" style="grid-template-columns: 1fr auto; gap: 10px;">
+              <div>
+                <strong>${code}</strong> <span class="order-status">${status}</span>
+                <div style="font-size:0.84rem;opacity:0.86;">${itemLabel} · ${formatKES(total)}</div>
+                <div style="font-size:0.75rem;opacity:0.7;">${escapeHtml(syncLabel)}</div>
+              </div>
+              <div style="display:flex;flex-direction:column;gap:6px;align-items:flex-end;">
+                <a class="btn-outline" style="padding:6px 12px;font-size:0.76rem;" href="${waHref}" target="_blank" rel="noopener noreferrer">WhatsApp</a>
+                <a class="back-link" style="font-size:0.76rem;" href="${trackHref}">Track</a>
+              </div>
+            </div>
+          `;
+        })
+        .join("");
     }
 
     function renderCart() {
@@ -341,7 +423,7 @@
       const text = cart.length
         ? buildCartText(cart, null)
         : "Hello Rabet Jewelry! I'd like to ask about your jewelry before placing an order.";
-      window.open(`https://wa.me/${WHATSAPP_NUMBER}?text=${encodeURIComponent(text)}`, "_blank");
+      window.open(`https://wa.me/${WHATSAPP_NUMBER}?text=${encodeURIComponent(text)}`, "_blank", "noopener,noreferrer");
     });
 
     // Checkout via WhatsApp + Create live Firestore order
@@ -383,7 +465,7 @@
       }
 
       const msg = buildCartText(cart, trackingCode);
-      window.open(`https://wa.me/${WHATSAPP_NUMBER}?text=${encodeURIComponent(msg)}`, "_blank");
+      window.open(`https://wa.me/${WHATSAPP_NUMBER}?text=${encodeURIComponent(msg)}`, "_blank", "noopener,noreferrer");
     });
 
     // Auto-updating Live Delivery Tracker
@@ -426,11 +508,25 @@
     }
 
     renderCart();
+    renderConciergeOrders();
+
+    // Seed live tracker from latest concierge order if no active bag order is saved
+    const savedOrderId = localStorage.getItem("rabet_active_order_id");
+    const savedCode = localStorage.getItem("rabet_active_tracking_code");
+    const conciergeOrders = getConciergeOrders();
+    if (!savedOrderId && conciergeOrders.length) {
+      const latest = conciergeOrders[0];
+      orderBadgeEl.textContent = latest.trackingCode || "TRK-PENDING";
+      trackerSubEl.textContent = latest.savedToFirestore
+        ? "AI Concierge order recorded. Open Track Order for full status."
+        : "AI Concierge order saved locally. Send on WhatsApp so Admin receives it.";
+      updateTimelineUI(latest.status || "Pending", latest.trackingCode || "");
+    }
 
     onAuthStateChanged(auth, () => {
-      const savedOrderId = localStorage.getItem("rabet_active_order_id");
-      const savedCode = localStorage.getItem("rabet_active_tracking_code");
-      if (savedOrderId) listenToOrder(savedOrderId, savedCode);
+      const id = localStorage.getItem("rabet_active_order_id");
+      const code = localStorage.getItem("rabet_active_tracking_code");
+      if (id) listenToOrder(id, code);
     });
   </script>
 
