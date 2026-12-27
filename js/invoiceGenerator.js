@@ -43,7 +43,7 @@ export function buildInvoiceHtml(order) {
 <html lang="en">
 <head>
   <meta charset="utf-8" />
-  <title>${escapeHtml(docTitle)} — ${escapeHtml(order?.orderId || "ORDER")}</title>
+  <title>${escapeHtml(docTitle)} — ${escapeHtml(order?.orderId || order?.trackingCode || "ORDER")}</title>
   <style>
     body { font-family: system-ui, -apple-system, sans-serif; margin: 32px; color: #141418; }
     .head { display: flex; justify-content: space-between; align-items: flex-start; border-bottom: 2px solid #141418; padding-bottom: 16px; }
@@ -68,7 +68,7 @@ export function buildInvoiceHtml(order) {
     </div>
     <div style="text-align:right;">
       <span class="badge">${escapeHtml(String(order?.status || "pending").toUpperCase())}</span>
-      <div style="margin-top:6px;font-size:13px;"><strong>Order:</strong> ${escapeHtml(order?.orderId || "ORDER")}</div>
+      <div style="margin-top:6px;font-size:13px;"><strong>Order:</strong> ${escapeHtml(order?.orderId || order?.trackingCode || "ORDER")}</div>
     </div>
   </div>
 
@@ -98,25 +98,74 @@ export function buildInvoiceHtml(order) {
 </html>`;
 }
 
-export function openPrintableInvoice(order, { autoPrint = true } = {}) {
-  const win = window.open("", "_blank", "noopener,noreferrer");
-  if (!win) {
-    alert("Pop-up blocked. Allow pop-ups for Rabet Jewelry to save or print your invoice as PDF.");
+function printViaIframe(html, order) {
+  const iframe = document.createElement("iframe");
+  iframe.style.cssText = "position:fixed;right:0;bottom:0;width:0;height:0;border:0;";
+  document.body.appendChild(iframe);
+
+  const frameWin = iframe.contentWindow;
+  if (!frameWin?.document) {
+    iframe.remove();
+    downloadInvoiceHtml(order);
     return;
   }
-  win.document.open();
-  win.document.write(buildInvoiceHtml(order));
-  win.document.close();
-  win.focus();
-  if (autoPrint) {
-    setTimeout(() => {
-      try {
-        win.print();
-      } catch {
-        // User can still click the Print / Save PDF button inside the sheet
-      }
-    }, 200);
+
+  frameWin.document.open();
+  frameWin.document.write(html);
+  frameWin.document.close();
+  frameWin.focus();
+
+  setTimeout(() => {
+    try {
+      frameWin.print();
+    } catch {
+      downloadInvoiceHtml(order);
+    }
+    setTimeout(() => iframe.remove(), 1500);
+  }, 200);
+}
+
+export function openPrintableInvoice(order, { autoPrint = false } = {}) {
+  if (!order || typeof order !== "object") {
+    console.warn("Missing order details for invoice.");
+    return;
   }
+
+  const html = buildInvoiceHtml(order);
+
+  let win = null;
+  try {
+    win = window.open("", "_blank", "noopener");
+  } catch {
+    win = null;
+  }
+
+  if (win && win.document) {
+    try {
+      win.document.open();
+      win.document.write(html);
+      win.document.close();
+      win.focus();
+      if (autoPrint) {
+        setTimeout(() => {
+          try {
+            win.print();
+          } catch {
+            // Leave invoice tab open so user can click Print / Save PDF
+          }
+        }, 200);
+      }
+      return;
+    } catch {
+      try {
+        win.close();
+      } catch {
+        // Ignore close failures
+      }
+    }
+  }
+
+  printViaIframe(html, order);
 }
 
 export function downloadInvoicePdf(order) {
@@ -124,7 +173,7 @@ export function downloadInvoicePdf(order) {
 }
 
 export function downloadInvoiceHtml(order) {
-  const safeId = String(order?.orderId || "order").replace(/[^a-zA-Z0-9_-]/g, "");
+  const safeId = String(order?.orderId || order?.trackingCode || "order").replace(/[^a-zA-Z0-9_-]/g, "");
   const blob = new Blob([buildInvoiceHtml(order)], { type: "text/html;charset=utf-8" });
   const url = URL.createObjectURL(blob);
   const a = document.createElement("a");
