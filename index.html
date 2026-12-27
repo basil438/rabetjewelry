@@ -105,7 +105,7 @@
           <span class="trust-icon">🛡️</span>
           <div>
             <h4>Secure Payment</h4>
-            <p>100% Fully Encrypted</p>
+            <p>M-Pesa Pochi la Biashara</p>
           </div>
         </div>
         <div class="trust-item">
@@ -131,7 +131,7 @@
               <span>Nairobi &amp; Rongai Dispatch</span>
           </div>
           <div class="stat-card">
-              <strong class="stat-number" id="stat-catalog" data-target="18" data-suffix="+">0</strong>
+              <strong class="stat-number" id="stat-catalog-count" data-target="18" data-suffix="+">0</strong>
               <span>Curated Catalog Pieces</span>
           </div>
       </section>
@@ -388,6 +388,15 @@
           placeholder="WhatsApp Number (e.g. 0712345678)"
           style="padding:8px 10px; border-radius:6px; border:1px solid #334155; background:#0f172a; color:#f8fafc;"
         />
+        <input
+          type="text"
+          id="customer-address"
+          placeholder="Delivery / Note (e.g. Ongata Rongai, gift note)"
+          style="padding:8px 10px; border-radius:6px; border:1px solid #334155; background:#0f172a; color:#f8fafc;"
+        />
+        <p id="pochi-checkout-notice" style="margin:0; font-size:0.78rem; color:#cbd5e1;">
+          Pay via M-Pesa Pochi la Biashara after creating your order. Orders hold for 24h.
+        </p>
       </div>
 
       <div id="whatsapp-order-box"></div>
@@ -505,17 +514,25 @@
         orderBy,
         serverTimestamp
       } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
+      import { createHardenedPochiOrder } from "./js/pochiCheckout.js";
+      import { openPrintableInvoice, downloadInvoiceHtml } from "./js/invoiceGenerator.js";
+      import { PAYMENT_CONFIG } from "./config/payment.js";
 
       let allProducts = [];
       let cart = [];
+      let lastOrderRecord = null;
 
       const alertBox = document.getElementById("alert-box");
       const cartItemsEl = document.getElementById("cart-items");
       const catalogGrid = document.getElementById("product-grid");
       const cartDrawerEl = document.getElementById("cart-section");
       const whatsappOrderBox = document.getElementById("whatsapp-order-box");
+      const pochiNoticeEl = document.getElementById("pochi-checkout-notice");
 
-      // Reviews helpers (Firestore + localStorage fallback)
+      if (pochiNoticeEl) {
+        pochiNoticeEl.textContent = `Pay via M-Pesa Pochi la Biashara (${PAYMENT_CONFIG.pochiPhone}). Orders hold for ${PAYMENT_CONFIG.holdHours}h.`;
+      }
+
       const LOCAL_REVIEWS_KEY = "rabet_product_reviews_v1";
 
       function escapeHtml(str) {
@@ -660,10 +677,6 @@
 
       function normalizePhone(phone) {
         return String(phone || "").replace(/\D/g, "");
-      }
-
-      function generateTrackingRef() {
-        return "TRK-" + Math.random().toString(36).substring(2, 8).toUpperCase();
       }
 
       function showAlert(message, type = "success") {
@@ -860,9 +873,24 @@
         updateCart();
       });
 
-      document.getElementById("checkout-btn")?.addEventListener("click", async () => {
+      whatsappOrderBox?.addEventListener("click", (e) => {
+        if (!lastOrderRecord) return;
+        if (e.target.closest("#print-invoice-btn")) {
+          openPrintableInvoice(lastOrderRecord);
+        } else if (e.target.closest("#download-invoice-btn")) {
+          downloadInvoiceHtml(lastOrderRecord);
+        }
+      });
+
+      const checkoutBtn = document.getElementById("checkout-btn");
+      checkoutBtn?.addEventListener("click", async () => {
         if (!cart.length) {
           alert("Your cart is empty.");
+          return;
+        }
+
+        if (!auth?.currentUser) {
+          showAlert('Please sign in first before placing an order. <a href="profile.html" style="color:#d4af37; margin-left:8px;">Sign In</a>', "error");
           return;
         }
 
@@ -875,70 +903,74 @@
           return;
         }
 
-        const trackingRef = generateTrackingRef();
-        const totalAmount = cart.reduce((sum, entry) => sum + entry.price * entry.qty, 0);
+        const origLabel = checkoutBtn.textContent;
+        checkoutBtn.disabled = true;
+        checkoutBtn.textContent = "Creating Order...";
 
         try {
-          await addDoc(collection(db, "orders"), {
-            trackingCode: trackingRef,
-            customerName,
-            customerPhone,
-            customerAddress: customerAddress || "Not specified",
-            items: cart.map(({ id, code, name, price, qty }) => ({ id, code, name, price, qty })),
-            totalAmount,
-            status: "Pending",
-            userId: auth.currentUser ? auth.currentUser.uid : null,
-            createdAt: serverTimestamp()
+          const noteParts = [
+            `Name: ${customerName}`,
+            `Phone: ${customerPhone}`,
+            customerAddress ? `Address/Note: ${customerAddress}` : ""
+          ].filter(Boolean);
+
+          const cartPayload = cart.map(({ id, name, price, qty }) => ({
+            id,
+            title: name,
+            priceKes: price,
+            qty
+          }));
+
+          const result = await createHardenedPochiOrder({
+            db,
+            auth,
+            cartItems: cartPayload,
+            deliveryFeeKes: 0,
+            customerNote: noteParts.join(" | ")
           });
 
+          lastOrderRecord = result.orderData;
+
           if (typeof logStoreActivity === "function") {
-            await logStoreActivity("ORDER_CREATED", `New order ${trackingRef} by ${customerName}`);
+            await logStoreActivity("ORDER_CREATED", `New Pochi order ${result.orderId} by ${customerName}`);
           }
-        } catch (err) {
-          console.error("Error saving order:", err);
-        }
 
-        const lines = cart
-          .map((entry, idx) => `${idx + 1}. ${entry.name} (${entry.code || String(entry.id || "").slice(0, 6).toUpperCase()}) x${entry.qty} - KSh ${(entry.price * entry.qty).toLocaleString()}`)
-          .join("\n");
-
-        const message = [
-          "*NEW ORDER - RABET JEWELRY*",
-          `*Ref:* ${trackingRef}`,
-          `*Customer:* ${customerName}`,
-          `*Phone:* ${customerPhone}`,
-          `*Address:* ${customerAddress || "Not specified"}`,
-          "",
-          "*Items:*",
-          lines,
-          "",
-          `*Total:* KSh ${totalAmount.toLocaleString()}`,
-        ].join("\n");
-
-        const waUrl = `https://wa.me/254119871223?text=${encodeURIComponent(message)}`;
-
-        if (whatsappOrderBox) {
-          whatsappOrderBox.innerHTML = `
-            <div style="margin-top:12px; padding:12px; border:1px solid #10b981; border-radius:8px; background:#0f172a;">
-              <div style="font-size:0.85rem; color:#10b981; font-weight:600; margin-bottom:8px;">
-                Order Confirmed (${trackingRef})
+          if (whatsappOrderBox) {
+            whatsappOrderBox.innerHTML = `
+              <div style="margin-top:12px; padding:12px; border:1px solid #10b981; border-radius:8px; background:#0f172a; display:flex; flex-direction:column; gap:8px;">
+                <div style="font-size:0.85rem; color:#10b981; font-weight:600;">
+                  Pending Order Created (${escapeHtml(result.orderId)})
+                </div>
+                <div style="font-size:0.78rem; color:#cbd5e1;">
+                  Send KES ${Number(result.totalKes).toLocaleString()} to Pochi la Biashara <strong>${escapeHtml(PAYMENT_CONFIG.pochiPhone)}</strong>, then attach your M-Pesa code in WhatsApp.
+                </div>
+                <a href="${result.waUrl}" target="_blank" rel="noopener noreferrer"
+                  style="display:block; text-align:center; background:#25D366; color:#0c0e13; font-weight:700; padding:10px; border-radius:8px; text-decoration:none;">
+                  Send Order on WhatsApp
+                </a>
+                <div style="display:flex; gap:8px;">
+                  <button type="button" id="print-invoice-btn" class="btn-outline" style="flex:1; padding:8px;">Print / PDF Invoice</button>
+                  <button type="button" id="download-invoice-btn" class="btn-outline" style="flex:1; padding:8px;">Download Invoice</button>
+                </div>
               </div>
-              <a href="${waUrl}" target="_blank" rel="noopener noreferrer"
-                style="display:block; text-align:center; background:#25D366; color:#0c0e13; font-weight:700; padding:10px; border-radius:8px; text-decoration:none;">
-                Send Order on WhatsApp
-              </a>
-            </div>
-          `;
+            `;
+          }
+
+          showAlert(
+            `Pending order <strong>${escapeHtml(result.orderId)}</strong> created! <a href="orders.html" style="color:#d4af37; margin-left:10px;">View Orders</a>`,
+            "success"
+          );
+
+          window.open(result.waUrl, "_blank", "noopener,noreferrer");
+          cart = [];
+          updateCart();
+        } catch (err) {
+          console.error("Error creating Pochi order:", err);
+          showAlert(escapeHtml(err?.message || "Could not create order. Please try again."), "error");
+        } finally {
+          checkoutBtn.disabled = false;
+          checkoutBtn.textContent = origLabel;
         }
-
-        showAlert(
-          `Order confirmed for <strong>${trackingRef}</strong>! <a href="track.html" style="color:#d4af37; margin-left:10px;">Track Order</a>`,
-          "success"
-        );
-
-        window.open(waUrl, "_blank", "noopener,noreferrer");
-        cart = [];
-        updateCart();
       });
 
       updateCart();
