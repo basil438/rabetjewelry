@@ -3047,12 +3047,49 @@ aside#cart-section.is-hidden,
 }
 
 /* =========================================================
-   QUICK-VIEW MODAL (GLASS DIALOG)
+   QUICK-VIEW MODAL & PRODUCT REVIEWS (GLASS DIALOG)
    ========================================================= */
+.product-review-row {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  font-size: 0.74rem;
+  color: var(--text-secondary);
+  background: transparent;
+  border: none;
+  padding: 0;
+  cursor: pointer;
+  text-align: left;
+  width: fit-content;
+}
+
+.product-review-row:hover .review-count-label {
+  color: var(--accent-cyan);
+  text-decoration: underline;
+}
+
+.review-stars {
+  color: var(--star);
+  letter-spacing: 0.08em;
+  font-size: 0.8rem;
+  line-height: 1;
+}
+
+.review-avg {
+  font-weight: 700;
+  color: var(--text-primary);
+  font-variant-numeric: tabular-nums;
+}
+
+.review-count-label {
+  color: var(--text-muted);
+  transition: color 0.2s ease;
+}
+
 .rabet-qv-backdrop {
   position: fixed;
   inset: 0;
-  z-index: 1300;
+  z-index: 1400;
   display: none;
   align-items: center;
   justify-content: center;
@@ -3068,18 +3105,25 @@ aside#cart-section.is-hidden,
 
 .rabet-qv-dialog {
   width: min(760px, 100%);
+  max-height: 90vh;
+  overflow-y: auto;
   display: grid;
   grid-template-columns: repeat(2, minmax(0, 1fr));
   gap: 20px;
   padding: 22px;
   border-radius: var(--r-xl);
-  background: var(--glass-surface);
+  background: var(--glass-bg-strong);
   backdrop-filter: var(--glass-blur);
   -webkit-backdrop-filter: var(--glass-blur);
   border: 1px solid var(--glass-border-strong);
   box-shadow: var(--shadow-lg);
   color: var(--text-primary);
   position: relative;
+}
+
+.rabet-review-modal {
+  grid-template-columns: 1fr;
+  max-width: 560px;
 }
 
 .rabet-qv-media img {
@@ -3100,7 +3144,19 @@ aside#cart-section.is-hidden,
   border: 1px solid var(--glass-border-strong);
   background: var(--glass-bg);
   color: inherit;
+  font-size: 1.15rem;
   cursor: pointer;
+}
+
+.rabet-qv-body h3,
+.rabet-review-modal-head h3 {
+  margin: 6px 0;
+  font-family: var(--font-serif);
+  font-size: 1.45rem;
+}
+
+.rabet-review-modal-head {
+  padding-right: 42px;
 }
 
 .rabet-qv-swatches {
@@ -3137,6 +3193,97 @@ aside#cart-section.is-hidden,
   margin-bottom: 10px;
   font-size: 0.82rem;
   color: var(--success);
+}
+
+.rabet-reviews-section {
+  grid-column: 1 / -1;
+  border-top: 1px solid var(--glass-border);
+  padding-top: 14px;
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+.rabet-reviews-section h4 {
+  margin: 0;
+  font-family: var(--font-serif);
+  font-size: 1.1rem;
+}
+
+.rabet-reviews-list {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  max-height: 220px;
+  overflow-y: auto;
+  padding-right: 4px;
+}
+
+.rabet-review-item {
+  padding: 10px 12px;
+  border-radius: var(--r-sm);
+  background: var(--glass-bg);
+  border: 1px solid var(--glass-border-strong);
+  font-size: 0.82rem;
+}
+
+.rabet-review-meta {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  margin-bottom: 4px;
+}
+
+.rabet-review-author {
+  font-weight: 700;
+  color: var(--text-primary);
+}
+
+.rabet-review-comment {
+  margin: 0;
+  color: var(--text-secondary);
+  line-height: 1.45;
+}
+
+.rabet-review-form {
+  display: grid;
+  gap: 8px;
+  padding-top: 6px;
+}
+
+.rabet-review-form-row {
+  display: grid;
+  grid-template-columns: 1fr auto;
+  gap: 8px;
+  align-items: center;
+}
+
+.rabet-star-picker {
+  display: inline-flex;
+  align-items: center;
+  gap: 2px;
+}
+
+.rabet-star-picker button {
+  background: transparent;
+  border: none;
+  color: var(--text-muted);
+  font-size: 1.15rem;
+  cursor: pointer;
+  padding: 0 2px;
+  transition: transform 0.15s ease, color 0.15s ease;
+}
+
+.rabet-star-picker button.is-active,
+.rabet-star-picker button:hover {
+  color: var(--star);
+  transform: scale(1.12);
+}
+
+.rabet-review-form textarea {
+  resize: vertical;
+  min-height: 64px;
 }
 
 /* =========================================================
@@ -4322,6 +4469,7 @@ aside#rabet-ai-panel[aria-hidden="true"],
 }
 
 @media (max-width: 640px) {
+  .rabet-review-form-row { grid-template-columns: 1fr; }
   #admin-panel .grid-2 > .card:first-child,
   #admin-panel .grid-2 > .card:last-child,
   #admin-panel > .card { padding: 16px; }
