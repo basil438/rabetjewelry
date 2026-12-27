@@ -212,6 +212,9 @@
           <input type="text" id="customer-name" placeholder="Full Name" />
           <input type="tel" id="customer-phone" placeholder="WhatsApp Number (e.g. 0712345678)" />
           <input type="text" id="customer-address" placeholder="Delivery Location / Address (Optional)" />
+          <p id="catalog-pochi-notice" style="margin:0; font-size:0.78rem; color:#cbd5e1;">
+            Pay via M-Pesa Pochi la Biashara after creating your order. Orders hold for 24h.
+          </p>
         </div>
 
         <div style="display:grid; gap:8px;">
@@ -224,7 +227,7 @@
         </div>
 
         <div id="cart-whatsapp-box" style="display:none; margin-top:12px; padding:10px; border:1px solid #334155; border-radius:8px; background:#0f172a;">
-          <div style="font-size:0.8rem; color:#94a3b8; margin-bottom:6px;">Your Encoded WhatsApp Order:</div>
+          <div id="cart-order-summary" style="font-size:0.8rem; color:#94a3b8; margin-bottom:8px;"></div>
           <a
             id="cart-whatsapp-link"
             href="#"
@@ -234,6 +237,10 @@
           >
             Send Order on WhatsApp
           </a>
+          <div style="display:flex; gap:8px; margin-top:8px;">
+            <button type="button" id="catalog-print-invoice-btn" class="btn-outline" style="flex:1; padding:8px;">Print / PDF Invoice</button>
+            <button type="button" id="catalog-download-invoice-btn" class="btn-outline" style="flex:1; padding:8px;">Download Invoice</button>
+          </div>
         </div>
       </div>
     </div>
@@ -287,7 +294,7 @@
 
   <script type="module" src="./firebase-config.js"></script>
   <script type="module">
-    import { db } from "./firebase-config.js";
+    import { auth, db, logStoreActivity } from "./firebase-config.js";
     import {
       collection,
       getDocs,
@@ -296,6 +303,9 @@
       orderBy,
       serverTimestamp
     } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
+    import { createHardenedPochiOrder } from "./js/pochiCheckout.js";
+    import { openPrintableInvoice, downloadInvoiceHtml } from "./js/invoiceGenerator.js";
+    import { PAYMENT_CONFIG } from "./config/payment.js";
 
     const sidebarToggle = document.getElementById("sidebar-toggle");
     const sidebarEl = document.getElementById("sidebar");
@@ -348,10 +358,16 @@
     const activeLabelEl = document.getElementById("catalog-active-label");
     const searchInput = document.getElementById("catalog-search");
     const filterButtons = Array.from(document.querySelectorAll(".filter-btn"));
+    const pochiNoticeEl = document.getElementById("catalog-pochi-notice");
+
+    if (pochiNoticeEl) {
+      pochiNoticeEl.textContent = `Pay via M-Pesa Pochi la Biashara (${PAYMENT_CONFIG.pochiPhone}). Orders hold for ${PAYMENT_CONFIG.holdHours}h.`;
+    }
 
     let allProducts = [];
     let activeCategory = "all";
     let searchQuery = "";
+    let lastCatalogOrder = null;
 
     const LOCAL_REVIEWS_KEY = "rabet_product_reviews_v1";
     const reviewStatsCache = new Map();
@@ -711,7 +727,6 @@
     const bottomNavBadge = document.getElementById("cart-nav-badge");
 
     const CART_STORAGE_KEY = "rabet_cart";
-    const businessWhatsApp = "254119871223";
 
     function getCart() {
       try {
@@ -889,10 +904,21 @@
       const message = activeCart.length
         ? `Hello Rabet Jewelry! Before ordering, I'd like to ask about:\n${lines.join("\n")}`
         : "Hello Rabet Jewelry! I'd like to inquire about your pieces before ordering.";
-      window.open(`https://wa.me/${businessWhatsApp}?text=${encodeURIComponent(message)}`, "_blank", "noopener,noreferrer");
+      window.open(`https://wa.me/${PAYMENT_CONFIG.whatsappSeller}?text=${encodeURIComponent(message)}`, "_blank", "noopener,noreferrer");
     });
 
-    document.getElementById("checkout-btn")?.addEventListener("click", (e) => {
+    const waBox = document.getElementById("cart-whatsapp-box");
+    waBox?.addEventListener("click", (e) => {
+      if (!lastCatalogOrder) return;
+      if (e.target.closest("#catalog-print-invoice-btn")) {
+        openPrintableInvoice(lastCatalogOrder);
+      } else if (e.target.closest("#catalog-download-invoice-btn")) {
+        downloadInvoiceHtml(lastCatalogOrder);
+      }
+    });
+
+    const checkoutBtn = document.getElementById("checkout-btn");
+    checkoutBtn?.addEventListener("click", async (e) => {
       e.preventDefault();
       const activeCart = getCart();
       if (!activeCart.length) {
@@ -900,49 +926,72 @@
         return;
       }
 
+      if (!auth?.currentUser) {
+        alert("Please sign in on your Profile page before placing an order.");
+        return;
+      }
+
       const customerName = document.getElementById("customer-name")?.value.trim() || "";
       const customerPhone = document.getElementById("customer-phone")?.value.trim() || "";
-      const customerAddress = document.getElementById("customer-address")?.value.trim() || "Not specified";
+      const customerAddress = document.getElementById("customer-address")?.value.trim() || "";
 
       if (!customerName || !customerPhone) {
         alert("Please enter your full name and WhatsApp phone number.");
         return;
       }
 
-      const totalAmount = activeCart.reduce(
-        (sum, entry) => sum + Number(entry.price || 0) * Number(entry.qty || 1),
-        0
-      );
+      const origLabel = checkoutBtn.textContent;
+      checkoutBtn.disabled = true;
+      checkoutBtn.textContent = "Creating Order...";
 
-      const itemLines = activeCart.map((entry, idx) => {
-        const qty = Number(entry.qty || 1);
-        const subtotal = Number(entry.price || 0) * qty;
-        const code = entry.code || String(entry.id || "").slice(0, 6).toUpperCase();
-        return `${idx + 1}. ${entry.name}${code ? ` [${code}]` : ""} x${qty} - KES ${subtotal.toLocaleString()}`;
-      });
+      try {
+        const noteParts = [
+          `Name: ${customerName}`,
+          `Phone: ${customerPhone}`,
+          customerAddress ? `Address: ${customerAddress}` : ""
+        ].filter(Boolean);
 
-      const rawMessage = [
-        "*NEW ORDER - RABET JEWELRY*",
-        `*Customer:* ${customerName}`,
-        `*Phone:* ${customerPhone}`,
-        `*Address:* ${customerAddress}`,
-        "",
-        "*Items:*",
-        ...itemLines,
-        "",
-        `*Total:* KES ${totalAmount.toLocaleString()}`
-      ].join("\n");
+        const cartPayload = activeCart.map(({ id, name, price, qty }) => ({
+          id,
+          title: name,
+          priceKes: Number(price || 0),
+          qty: Number(qty || 1)
+        }));
 
-      const waUrl = `https://wa.me/${businessWhatsApp}?text=${encodeURIComponent(rawMessage)}`;
-      const waBox = document.getElementById("cart-whatsapp-box");
-      const waLink = document.getElementById("cart-whatsapp-link");
+        const result = await createHardenedPochiOrder({
+          db,
+          auth,
+          cartItems: cartPayload,
+          deliveryFeeKes: 0,
+          customerNote: noteParts.join(" | ")
+        });
 
-      if (waLink && waBox) {
-        waLink.href = waUrl;
-        waBox.style.display = "block";
+        lastCatalogOrder = result.orderData;
+
+        if (typeof logStoreActivity === "function") {
+          await logStoreActivity("ORDER_CREATED", `New Pochi order ${result.orderId} from catalog by ${customerName}`);
+        }
+
+        const summaryEl = document.getElementById("cart-order-summary");
+        const waLink = document.getElementById("cart-whatsapp-link");
+
+        if (summaryEl) {
+          summaryEl.textContent = `Pending Order ${result.orderId} — Pay KES ${Number(result.totalKes).toLocaleString()} to Pochi ${PAYMENT_CONFIG.pochiPhone}, then attach your M-Pesa code in WhatsApp.`;
+        }
+        if (waLink && waBox) {
+          waLink.href = result.waUrl;
+          waBox.style.display = "block";
+        }
+
+        window.open(result.waUrl, "_blank", "noopener,noreferrer");
+        saveCart([]);
+      } catch (err) {
+        console.error("Catalog checkout error:", err);
+        alert(err?.message || "Could not create order. Please try again.");
+      } finally {
+        checkoutBtn.disabled = false;
+        checkoutBtn.textContent = origLabel;
       }
-
-      window.open(waUrl, "_blank", "noopener,noreferrer");
     });
 
     window.addEventListener("storage", (e) => {
