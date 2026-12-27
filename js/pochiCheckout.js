@@ -48,17 +48,18 @@ export async function createHardenedPochiOrder({
 
     const prod = prodSnap.data();
     if (prod.active === false) {
-      throw new Error(`${prod.title || "Item"} is currently unavailable.`);
+      throw new Error(`${prod.title || prod.name || "Item"} is currently unavailable.`);
     }
 
-    const priceKes = Number(prod.priceKes);
-    if (!Number.isFinite(priceKes) || priceKes <= 0) {
-      throw new Error("Invalid catalog price.");
+    const rawPrice = prod.priceKes ?? prod.price;
+    const priceKes = Number(rawPrice);
+    if (rawPrice === undefined || rawPrice === null || !Number.isFinite(priceKes) || priceKes <= 0) {
+      throw new Error(`Invalid catalog price for ${prod.title || prod.name || prodSnap.id}.`);
     }
 
     verifiedItems.push({
       id: prodSnap.id,
-      title: String(prod.title || raw.title || "Jewelry Item"),
+      title: String(prod.title || prod.name || raw.title || "Jewelry Item"),
       priceKes,
       qty,
       variant: raw.variant ? String(raw.variant).slice(0, 60) : ""
