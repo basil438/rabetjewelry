@@ -11,7 +11,7 @@
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,600;0,700;1,600&family=Playfair+Display:wght@400;600;700&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet" />
-  <link rel="stylesheet" href="style.css" />
+  <link rel="stylesheet" href="style.css?v=7" />
 </head>
 <body>
 
@@ -158,6 +158,41 @@
     </section>
   </main>
 
+  <!-- Product Reviews Modal -->
+  <div id="review-modal-backdrop" class="rabet-qv-backdrop" aria-hidden="true">
+    <div class="rabet-qv-dialog rabet-review-modal" role="dialog" aria-modal="true" aria-labelledby="review-modal-title">
+      <button type="button" class="rabet-qv-close" id="close-review-modal" aria-label="Close reviews">✕</button>
+
+      <div class="rabet-review-modal-head">
+        <div>
+          <span class="catalog-pill" id="review-modal-summary">0.0 ★ (0 reviews)</span>
+          <h3 id="review-modal-title">Customer Reviews</h3>
+        </div>
+      </div>
+
+      <div class="rabet-reviews-section" id="review-modal-body">
+        <div class="rabet-reviews-list" id="review-modal-list">
+          <p class="empty-cart-state">Loading reviews...</p>
+        </div>
+
+        <form class="rabet-review-form" id="review-modal-form">
+          <div class="rabet-review-form-row">
+            <input type="text" id="review-author-input" placeholder="Your name" required />
+            <div class="rabet-star-picker" id="review-star-picker" role="radiogroup" aria-label="Rating">
+              <button type="button" data-rating="1" aria-label="1 star">★</button>
+              <button type="button" data-rating="2" aria-label="2 stars">★</button>
+              <button type="button" data-rating="3" aria-label="3 stars">★</button>
+              <button type="button" data-rating="4" aria-label="4 stars">★</button>
+              <button type="button" data-rating="5" class="is-active" aria-label="5 stars">★</button>
+            </div>
+          </div>
+          <textarea id="review-comment-input" placeholder="Share what you love about this piece..." required></textarea>
+          <button type="submit" class="btn-primary" id="review-submit-btn">Submit Review</button>
+        </form>
+      </div>
+    </div>
+  </div>
+
   <!-- Cart Drawer & Backdrop -->
   <div id="cart-backdrop" class="cart-backdrop" hidden></div>
   <aside id="cart-drawer" class="cart-drawer" aria-hidden="true">
@@ -253,7 +288,14 @@
   <script type="module" src="./firebase-config.js"></script>
   <script type="module">
     import { db } from "./firebase-config.js";
-    import { collection, getDocs } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
+    import {
+      collection,
+      getDocs,
+      addDoc,
+      query,
+      orderBy,
+      serverTimestamp
+    } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
 
     const sidebarToggle = document.getElementById("sidebar-toggle");
     const sidebarEl = document.getElementById("sidebar");
@@ -311,42 +353,85 @@
     let activeCategory = "all";
     let searchQuery = "";
 
-    async function loadProducts() {
-      let items = [];
+    const LOCAL_REVIEWS_KEY = "rabet_product_reviews_v1";
+    const reviewStatsCache = new Map();
+
+    function escapeHtml(str) {
+      return String(str || "")
+        .replace(/&/g, "&amp;")
+        .replace(/</g, "&lt;")
+        .replace(/>/g, "&gt;")
+        .replace(/"/g, "&quot;");
+    }
+
+    function renderStars(avg) {
+      const rounded = Math.max(0, Math.min(5, Math.round(Number(avg) || 0)));
+      return "★".repeat(rounded) + "☆".repeat(5 - rounded);
+    }
+
+    function getLocalReviews(productId) {
       try {
-        if (db) {
-          const snap = await getDocs(collection(db, "products"));
-          snap.forEach((docSnap) => {
-            items.push({ id: docSnap.id, ...docSnap.data() });
-          });
-        }
-      } catch (err) {
-        console.warn("Firestore product load fallback:", err);
+        const store = JSON.parse(localStorage.getItem(LOCAL_REVIEWS_KEY) || "{}");
+        return Array.isArray(store[productId]) ? store[productId] : [];
+      } catch {
+        return [];
       }
+    }
 
-      if (!items.length) {
+    function saveLocalReview(productId, review) {
+      try {
+        const store = JSON.parse(localStorage.getItem(LOCAL_REVIEWS_KEY) || "{}");
+        const list = Array.isArray(store[productId]) ? store[productId] : [];
+        list.unshift(review);
+        store[productId] = list;
+        localStorage.setItem(LOCAL_REVIEWS_KEY, JSON.stringify(store));
+      } catch {
+        // Ignore storage errors
+      }
+    }
+
+    async function fetchProductReviews(productId) {
+      const safeId = encodeURIComponent(String(productId || "piece"));
+      if (db) {
         try {
-          items = JSON.parse(localStorage.getItem("rabet_products") || "[]");
+          const q = query(
+            collection(db, "products", safeId, "reviews"),
+            orderBy("createdAt", "desc")
+          );
+          const snap = await getDocs(q);
+          if (!snap.empty) {
+            return snap.docs.map((d) => ({ id: d.id, ...d.data() }));
+          }
         } catch {
-          items = [];
+          // Fallback to local reviews if Firestore rules/network block reads
         }
       }
+      return getLocalReviews(safeId);
+    }
 
-      allProducts = items;
-      if (items.length) {
-        window.RABET_CATALOG_SUMMARY = items
-          .slice(0, 40)
-          .map((p) => {
-            const name = p.name || p.title || "Jewelry Piece";
-            const code = p.code || p.sku || "";
-            const price = Number(p.price || 0).toLocaleString("en-KE");
-            const stock = Number(p.stock ?? 0) > 0 ? `in stock (${Number(p.stock)})` : "out of stock";
-            return `${name}${code ? ` [${code}]` : ""}: KES ${price} [${stock}]`;
-          })
-          .join(" | ");
-      }
-      renderProducts();
-      renderRecommendations();
+    function applyReviewSummaryToDom(productId, reviews) {
+      const count = reviews.length;
+      const avg = count
+        ? (reviews.reduce((sum, r) => sum + Number(r.rating || 0), 0) / count).toFixed(1)
+        : "0.0";
+
+      reviewStatsCache.set(productId, { avg, count });
+
+      document.querySelectorAll(`[data-review-summary-id="${CSS.escape(productId)}"]`).forEach((el) => {
+        el.innerHTML = count
+          ? `<span class="review-stars" aria-hidden="true">${renderStars(avg)}</span><span class="review-avg">${avg}</span><span class="review-count-label">(${count} ${count === 1 ? "review" : "reviews"})</span>`
+          : `<span class="review-stars" aria-hidden="true">☆☆☆☆☆</span><span class="review-count-label">No reviews yet</span>`;
+      });
+    }
+
+    async function hydrateAllReviewSummaries(products) {
+      const uniqueIds = [...new Set(products.map((p) => String(p.id || p.code || p.name || "")).filter(Boolean))];
+      await Promise.all(
+        uniqueIds.map(async (id) => {
+          const reviews = await fetchProductReviews(id);
+          applyReviewSummaryToDom(id, reviews);
+        })
+      );
     }
 
     function formatKes(amount) {
@@ -360,37 +445,52 @@
       const category = p.category || "Collection";
       const stock = Number(p.stock ?? 0);
       const image = p.image || p.imageUrl || "";
-      const id = p.id || code || name;
+      const id = String(p.id || code || name);
+      const cached = reviewStatsCache.get(id);
+
+      const reviewHtml = cached && cached.count > 0
+        ? `<span class="review-stars" aria-hidden="true">${renderStars(cached.avg)}</span><span class="review-avg">${cached.avg}</span><span class="review-count-label">(${cached.count} ${cached.count === 1 ? "review" : "reviews"})</span>`
+        : `<span class="review-stars" aria-hidden="true">☆☆☆☆☆</span><span class="review-count-label">No reviews yet</span>`;
 
       return `
         <article class="product-card card">
           <div class="product-media">
             ${
               image
-                ? `<img src="${image}" alt="${name}" loading="lazy" onerror="this.parentElement.classList.add('no-img'); this.remove();" />`
+                ? `<img src="${image}" alt="${escapeHtml(name)}" loading="lazy" onerror="this.parentElement.classList.add('no-img'); this.remove();" />`
                 : `<span class="product-monogram">RJ</span>`
             }
-            <span class="product-badge">${category}</span>
+            <span class="product-badge">${escapeHtml(category)}</span>
           </div>
           <div class="product-body">
             <div class="product-meta-top">
-              ${code ? `<span class="product-code">${code}</span>` : `<span></span>`}
+              ${code ? `<span class="product-code">${escapeHtml(code)}</span>` : `<span></span>`}
               <span class="product-stock ${stock > 0 ? "in-stock" : "out-stock"}">
                 ${stock > 0 ? `Stock: ${stock}` : "Out of stock"}
               </span>
             </div>
-            <h3 class="product-title">${name}</h3>
+            <h3 class="product-title">${escapeHtml(name)}</h3>
+            <button
+              type="button"
+              class="product-review-row"
+              data-open-reviews="1"
+              data-product-id="${escapeHtml(id)}"
+              data-product-name="${escapeHtml(name)}"
+              data-review-summary-id="${escapeHtml(id)}"
+            >
+              ${reviewHtml}
+            </button>
             <div class="product-footer">
               <strong class="product-price">${formatKes(p.price)}</strong>
               <div class="product-actions-row">
                 <button
                   type="button"
                   class="btn product-order-btn add-to-cart-btn"
-                  data-id="${id}"
-                  data-code="${code}"
-                  data-name="${name}"
+                  data-id="${escapeHtml(id)}"
+                  data-code="${escapeHtml(code)}"
+                  data-name="${escapeHtml(name)}"
                   data-price="${Number(p.price || 0)}"
-                  data-image="${image}"
+                  data-image="${escapeHtml(image)}"
                   data-stock="${stock}"
                   ${stock <= 0 ? "disabled" : ""}
                 >
@@ -400,11 +500,11 @@
                   type="button"
                   class="product-buy-btn"
                   data-buy-now="1"
-                  data-id="${id}"
-                  data-code="${code}"
-                  data-name="${name}"
+                  data-id="${escapeHtml(id)}"
+                  data-code="${escapeHtml(code)}"
+                  data-name="${escapeHtml(name)}"
                   data-price="${Number(p.price || 0)}"
-                  data-image="${image}"
+                  data-image="${escapeHtml(image)}"
                   data-stock="${stock}"
                   ${stock <= 0 ? "disabled" : ""}
                 >
@@ -460,6 +560,146 @@
       }
       recsEl.innerHTML = picks.map((p) => productCardMarkup(p, true)).join("");
     }
+
+    async function loadProducts() {
+      let items = [];
+      try {
+        if (db) {
+          const snap = await getDocs(collection(db, "products"));
+          snap.forEach((docSnap) => {
+            items.push({ id: docSnap.id, ...docSnap.data() });
+          });
+        }
+      } catch (err) {
+        console.warn("Firestore product load fallback:", err);
+      }
+
+      if (!items.length) {
+        try {
+          items = JSON.parse(localStorage.getItem("rabet_products") || "[]");
+        } catch {
+          items = [];
+        }
+      }
+
+      allProducts = items;
+      if (items.length) {
+        window.RABET_CATALOG_SUMMARY = items
+          .slice(0, 40)
+          .map((p) => {
+            const name = p.name || p.title || "Jewelry Piece";
+            const code = p.code || p.sku || "";
+            const price = Number(p.price || 0).toLocaleString("en-KE");
+            const stock = Number(p.stock ?? 0) > 0 ? `in stock (${Number(p.stock)})` : "out of stock";
+            return `${name}${code ? ` [${code}]` : ""}: KES ${price} [${stock}]`;
+          })
+          .join(" | ");
+      }
+      renderProducts();
+      renderRecommendations();
+      await hydrateAllReviewSummaries(items);
+    }
+
+    // Reviews modal state & handlers
+    const reviewBackdrop = document.getElementById("review-modal-backdrop");
+    const closeReviewBtn = document.getElementById("close-review-modal");
+    const reviewTitleEl = document.getElementById("review-modal-title");
+    const reviewSummaryEl = document.getElementById("review-modal-summary");
+    const reviewListEl = document.getElementById("review-modal-list");
+    const reviewFormEl = document.getElementById("review-modal-form");
+    const reviewStarPicker = document.getElementById("review-star-picker");
+    let activeReviewProductId = null;
+    let selectedRating = 5;
+
+    function setStarPicker(rating) {
+      selectedRating = Number(rating) || 5;
+      reviewStarPicker?.querySelectorAll("button[data-rating]").forEach((btn) => {
+        btn.classList.toggle("is-active", Number(btn.dataset.rating) <= selectedRating);
+      });
+    }
+
+    reviewStarPicker?.addEventListener("click", (e) => {
+      const btn = e.target.closest("button[data-rating]");
+      if (btn) setStarPicker(btn.dataset.rating);
+    });
+
+    async function openReviewModal(productId, productName) {
+      activeReviewProductId = productId;
+      reviewTitleEl.textContent = `${productName} — Reviews`;
+      reviewListEl.innerHTML = `<p class="empty-cart-state">Loading reviews...</p>`;
+      setStarPicker(5);
+      reviewBackdrop.classList.add("is-open");
+      reviewBackdrop.setAttribute("aria-hidden", "false");
+
+      const reviews = await fetchProductReviews(productId);
+      applyReviewSummaryToDom(productId, reviews);
+      const stats = reviewStatsCache.get(productId) || { avg: "0.0", count: 0 };
+      reviewSummaryEl.textContent = `${stats.avg} ★ (${stats.count} ${stats.count === 1 ? "review" : "reviews"})`;
+
+      if (!reviews.length) {
+        reviewListEl.innerHTML = `<p class="empty-cart-state">No reviews yet. Be the first to review this piece!</p>`;
+        return;
+      }
+
+      reviewListEl.innerHTML = reviews
+        .map(
+          (r) => `
+          <div class="rabet-review-item">
+            <div class="rabet-review-meta">
+              <span class="rabet-review-author">${escapeHtml(r.authorName || "Customer")}</span>
+              <span class="review-stars">${renderStars(r.rating || 5)}</span>
+            </div>
+            <p class="rabet-review-comment">${escapeHtml(r.comment || "")}</p>
+          </div>
+        `
+        )
+        .join("");
+    }
+
+    function closeReviewModal() {
+      reviewBackdrop?.classList.remove("is-open");
+      reviewBackdrop?.setAttribute("aria-hidden", "true");
+      activeReviewProductId = null;
+    }
+
+    closeReviewBtn?.addEventListener("click", closeReviewModal);
+    reviewBackdrop?.addEventListener("click", (e) => {
+      if (e.target === reviewBackdrop) closeReviewModal();
+    });
+
+    reviewFormEl?.addEventListener("submit", async (e) => {
+      e.preventDefault();
+      if (!activeReviewProductId) return;
+
+      const authorInput = document.getElementById("review-author-input");
+      const commentInput = document.getElementById("review-comment-input");
+      const submitBtn = document.getElementById("review-submit-btn");
+
+      const authorName = authorInput?.value.trim() || "";
+      const comment = commentInput?.value.trim() || "";
+      if (!authorName || !comment) return;
+
+      submitBtn.disabled = true;
+      const safeId = encodeURIComponent(String(activeReviewProductId));
+      const newReview = { authorName, rating: selectedRating, comment };
+
+      try {
+        if (db) {
+          await addDoc(collection(db, "products", safeId, "reviews"), {
+            ...newReview,
+            createdAt: serverTimestamp(),
+          });
+        }
+      } catch {
+        // Fallback to local storage if Firestore rules block writes
+      }
+      saveLocalReview(safeId, newReview);
+
+      authorInput.value = "";
+      commentInput.value = "";
+      submitBtn.disabled = false;
+      await openReviewModal(activeReviewProductId, reviewTitleEl.textContent.replace(/ — Reviews$/, ""));
+    });
 
     const cartDrawer = document.getElementById("cart-drawer");
     const cartBackdrop = document.getElementById("cart-backdrop");
@@ -545,12 +785,19 @@
 
     document.addEventListener("keydown", (e) => {
       if (e.key === "Escape") {
+        closeReviewModal();
         closeCart();
         closeSidebar();
       }
     });
 
     const handleCardAction = (e) => {
+      const reviewBtn = e.target.closest("[data-open-reviews]");
+      if (reviewBtn) {
+        openReviewModal(reviewBtn.dataset.productId, reviewBtn.dataset.productName || "Jewelry Piece");
+        return;
+      }
+
       const buyBtn = e.target.closest("[data-buy-now]");
       if (buyBtn && !buyBtn.disabled) {
         window.rabetAddToCart({
@@ -618,14 +865,14 @@
           (item) => `
           <div class="cart-item-row">
             <div class="cart-item-info">
-              <strong>${item.name}</strong>
+              <strong>${escapeHtml(item.name)}</strong>
               <span>${formatKes(item.price)} × ${item.qty}</span>
             </div>
             <div class="cart-item-actions">
-              <button type="button" data-cart-action="dec" data-id="${item.id}">−</button>
+              <button type="button" data-cart-action="dec" data-id="${escapeHtml(item.id)}">−</button>
               <span>${item.qty}</span>
-              <button type="button" data-cart-action="inc" data-id="${item.id}">+</button>
-              <button type="button" data-cart-action="remove" data-id="${item.id}" aria-label="Remove item">✕</button>
+              <button type="button" data-cart-action="inc" data-id="${escapeHtml(item.id)}">+</button>
+              <button type="button" data-cart-action="remove" data-id="${escapeHtml(item.id)}" aria-label="Remove item">✕</button>
             </div>
           </div>
         `
