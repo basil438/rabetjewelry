@@ -4508,3 +4508,43 @@ aside#rabet-ai-panel[aria-hidden="true"],
     scroll-behavior: auto !important;
   }
 }
+
+/* =========================================================
+   POCHI LA BIASHARA PAYMENT STATUS & PRINT INVOICE ADDITIONS
+   ========================================================= */
+.status-badge.expired,
+.status-badge.cancelled {
+  background: rgba(229, 72, 77, 0.16);
+  color: var(--danger);
+  border-color: rgba(229, 72, 77, 0.42);
+}
+
+#admin-panel .mpesa-code-input,
+#admin-panel .mpesa-amt-input {
+  background: var(--glass-bg);
+  color: var(--text-primary);
+  border: 1px solid var(--glass-border-strong);
+  border-radius: var(--r-sm);
+  font-size: 0.8rem;
+}
+
+@media print {
+  .posh-header,
+  .cart-topbar,
+  .glass-bottom-nav,
+  .sidebar,
+  .drawer-backdrop,
+  #rabet-ai-fab,
+  #rabet-ai-panel,
+  .rabet-concierge-fab,
+  .rabet-concierge-panel,
+  .rabet-newsletter-footer {
+    display: none !important;
+  }
+
+  body {
+    background: #FFFFFF !important;
+    color: #111827 !important;
+    padding-bottom: 0 !important;
+  }
+}
