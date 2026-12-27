@@ -189,6 +189,40 @@
             adminAlert.innerHTML = `<div class="card" style="border-color:${color};">${message}</div>`;
         }
 
+        function buildInvoicePayload(rawOrder, orderId, fallbackSubtotal, fallbackDelivery, fallbackTotal) {
+            const items = Array.isArray(rawOrder.items) && rawOrder.items.length
+                ? rawOrder.items.map((entry) => ({
+                      id: entry.id || "",
+                      title: entry.title || entry.name || "Jewelry Item",
+                      variant: entry.variant || "",
+                      qty: Math.max(1, Number(entry.qty || 1)),
+                      priceKes: Number(entry.priceKes ?? entry.price ?? 0)
+                  }))
+                : [
+                      {
+                          title: rawOrder.productName || "Item",
+                          qty: 1,
+                          priceKes: fallbackTotal
+                      }
+                  ];
+
+            return {
+                orderId,
+                status: rawOrder.status || "pending",
+                userEmail: rawOrder.userEmail || rawOrder.customerName || rawOrder.userId || "Customer",
+                userId: rawOrder.userId || "",
+                pochiPhone: rawOrder.pochiPhone || PAYMENT_CONFIG.pochiPhone,
+                mpesaCode: rawOrder.mpesaCode || "",
+                verifiedAmountKes: rawOrder.verifiedAmountKes ?? null,
+                customerNote: rawOrder.customerNote || "",
+                subtotalKes: Number(rawOrder.subtotalKes ?? fallbackSubtotal),
+                deliveryFeeKes: Number(rawOrder.deliveryFeeKes ?? fallbackDelivery),
+                totalKes: Number(rawOrder.totalKes ?? fallbackTotal),
+                holdHours: rawOrder.holdHours ?? PAYMENT_CONFIG.holdHours,
+                items
+            };
+        }
+
         async function verifyAndMarkOrderPaid({ orderId, mpesaCode, verifiedAmountKes }) {
             const adminUser = auth.currentUser;
             if (!adminUser) throw new Error("Admin sign-in required.");
@@ -388,6 +422,8 @@
 
                     const numericAmount = Number(rawAmount);
                     const safeAmount = Number.isFinite(numericAmount) ? numericAmount : 0;
+                    const deliveryFee = Number(o.deliveryFeeKes || 0);
+                    const subtotal = Number(o.subtotalKes ?? Math.max(0, safeAmount - deliveryFee));
                     const pochiLine = o.pochiPhone || PAYMENT_CONFIG.pochiPhone;
 
                     const tr = document.createElement("tr");
@@ -451,9 +487,13 @@
                         }
                     });
 
-                    const invoiceDoc = { ...o, orderId };
-                    tr.querySelector(".invoice-btn").addEventListener("click", () => openPrintableInvoice(invoiceDoc));
-                    tr.querySelector(".dl-invoice-btn").addEventListener("click", () => downloadInvoiceHtml(invoiceDoc));
+                    const invoiceDoc = buildInvoicePayload(o, orderId, subtotal, deliveryFee, safeAmount);
+                    tr.querySelector(".invoice-btn").addEventListener("click", () => {
+                        openPrintableInvoice(invoiceDoc, { autoPrint: false });
+                    });
+                    tr.querySelector(".dl-invoice-btn").addEventListener("click", () => {
+                        downloadInvoiceHtml(invoiceDoc);
+                    });
 
                     tbody.appendChild(tr);
                 });
