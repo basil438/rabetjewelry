@@ -1,4 +1,5 @@
 import { initializeApp, getApps } from "https://www.gstatic.com/firebasejs/13.5.1/firebase-app.js";
+import { getAuth } from "https://www.gstatic.com/firebasejs/13.5.1/firebase-auth.js";
 import {
   initializeAppCheck,
   ReCaptchaEnterpriseProvider
@@ -11,8 +12,14 @@ import {
 import {
   getFirestore,
   collection,
+  doc,
   addDoc,
-  serverTimestamp
+  getDoc,
+  getDocs,
+  limit,
+  query,
+  serverTimestamp,
+  where
 } from "https://www.gstatic.com/firebasejs/13.5.1/firebase-firestore.js";
 
 // Reuse your existing rabet-jewelry Firebase configuration
@@ -29,6 +36,7 @@ const firebaseConfig = {
 
 const SELLER_WHATSAPP_NUMBER = "254119871223";
 const LOCAL_ORDERS_KEY = "rabet_concierge_orders";
+const ORDER_ID_REGEX = /\b((?:RBJ|TRK)-[A-Z0-9-]+)\b/i;
 
 const PAGE_LINKS = [
   { key: "catalog", label: "Shop Catalog", href: "catalog.html" },
@@ -41,6 +49,7 @@ const PAGE_LINKS = [
 
 const app = getApps().length ? getApps()[0] : initializeApp(firebaseConfig);
 const db = getFirestore(app);
+const auth = getAuth(app);
 
 const isLocalhost = ["localhost", "127.0.0.1"].includes(window.location.hostname);
 if (isLocalhost) {
@@ -81,6 +90,145 @@ function saveLocalOrder(order) {
   } catch {
     // Ignore storage quota errors
   }
+}
+
+function findLocalOrder(orderId) {
+  try {
+    const existing = JSON.parse(localStorage.getItem(LOCAL_ORDERS_KEY) || "[]");
+    return (
+      existing.find(
+        (o) =>
+          String(o.orderId || "").toUpperCase() === orderId ||
+          String(o.trackingCode || "").toUpperCase() === orderId
+      ) || null
+    );
+  } catch {
+    return null;
+  }
+}
+
+function extractOrderId(prompt = "") {
+  const match = String(prompt).match(ORDER_ID_REGEX);
+  return match ? match[1].toUpperCase() : "";
+}
+
+async function lookupOrderById(rawOrderId) {
+  const orderId = String(rawOrderId || "").trim().toUpperCase();
+  if (!orderId) return null;
+
+  let data = null;
+  let firestoreBlocked = false;
+
+  try {
+    // 1. Direct doc lookup (used by pochiCheckout.js: doc(db, "orders", orderId))
+    const directSnap = await getDoc(doc(db, "orders", orderId));
+    if (directSnap.exists()) {
+      data = { id: directSnap.id, ...directSnap.data() };
+    } else {
+      // 2. Fallback query for legacy trackingCode documents
+      const q = query(
+        collection(db, "orders"),
+        where("trackingCode", "==", orderId),
+        limit(1)
+      );
+      const snap = await getDocs(q);
+      if (!snap.empty) {
+        const d = snap.docs[0];
+        data = { id: d.id, ...d.data() };
+      }
+    }
+  } catch (err) {
+    console.warn("Concierge Firestore order lookup error:", err);
+    firestoreBlocked = true;
+  }
+
+  // 3. Fallback to localStorage orders saved on this device
+  if (!data) {
+    data = findLocalOrder(orderId);
+  }
+
+  if (!data) {
+    return { notFound: true, firestoreBlocked, orderId };
+  }
+
+  // Owner check when signed in (admin claim can view any order)
+  const currentUser = auth.currentUser;
+  if (currentUser && data.userId && data.userId !== currentUser.uid) {
+    const token = await currentUser.getIdTokenResult().catch(() => null);
+    if (!token?.claims?.admin) {
+      return { unauthorized: true, orderId };
+    }
+  }
+
+  return { notFound: false, order: data, orderId };
+}
+
+function formatOrderTrackingReply(result) {
+  if (result.unauthorized) {
+    return {
+      text: `Order ${result.orderId} belongs to another account. Please sign in to the account that placed it, or check with the seller on WhatsApp.`,
+      actions: [
+        { label: "Sign In", href: "profile.html" },
+        {
+          label: "Chat Seller (WhatsApp)",
+          href: buildWhatsAppUrl(`Hi Rabet Jewelry, I need help checking order ${result.orderId}.`),
+          external: true
+        }
+      ]
+    };
+  }
+
+  if (result.notFound) {
+    const reason = result.firestoreBlocked
+      ? "I couldn't access order records right now (you may need to sign in first)."
+      : `I couldn't find order ${result.orderId}. Double-check the ID and try again.`;
+    return {
+      text: reason,
+      actions: [
+        { label: "Open Track Page", href: `track.html?ref=${encodeURIComponent(result.orderId)}` },
+        {
+          label: "Ask Seller on WhatsApp",
+          href: buildWhatsAppUrl(`Hi Rabet Jewelry, could you check order ${result.orderId}?`),
+          external: true
+        }
+      ]
+    };
+  }
+
+  const o = result.order;
+  const code = o.orderId || o.trackingCode || result.orderId;
+  const status = String(o.status || "pending");
+  const isPaid = status.toLowerCase() === "paid";
+  const total = Number(o.totalKes ?? o.totalAmount ?? o.total ?? 0);
+  const itemsText =
+    Array.isArray(o.items) && o.items.length
+      ? o.items.map((i) => `${i.title || i.name || "Item"} x${Number(i.qty || 1)}`).join(", ")
+      : "Jewelry order";
+
+  const paymentLine = isPaid
+    ? `Payment: Verified${o.mpesaCode ? ` (${o.mpesaCode})` : ""}`
+    : `Payment: Awaiting M-Pesa Pochi verification${o.pochiPhone ? ` (${o.pochiPhone})` : ""}`;
+
+  const text = [
+    `Order ${code}`,
+    `Status: ${status}`,
+    `Items: ${itemsText}`,
+    total ? `Total: KES ${total.toLocaleString("en-KE")}` : "Total: Confirm with seller",
+    paymentLine
+  ].join("\n");
+
+  return {
+    text,
+    actions: [
+      { label: "Full Timeline", href: `track.html?ref=${encodeURIComponent(code)}` },
+      { label: "My Orders", href: "orders.html" },
+      {
+        label: "WhatsApp Support",
+        href: buildWhatsAppUrl(`Hi Rabet Jewelry, checking on order ${code} (Status: ${status}).`),
+        external: true
+      }
+    ]
+  };
 }
 
 function parseOrderIntent(prompt) {
@@ -184,7 +332,7 @@ if (!document.getElementById("rabet-ai-fab")) {
         id="rabet-ai-input"
         type="text"
         autocomplete="off"
-        placeholder="Ask, open a page, or order…"
+        placeholder="Ask, paste order ID, or order…"
         required
       />
       <button class="rabet-ai-send" type="submit">Send</button>
@@ -255,7 +403,7 @@ if (!document.getElementById("rabet-ai-fab")) {
 
   appendMessage(
     "assistant",
-    "Welcome to Rabet Jewelry. Ask about pieces, place an order with a tracking code, or jump to a page.",
+    "Welcome to Rabet Jewelry. Ask about pieces, paste an Order ID (RBJ-... or TRK-...) to track it, or jump to a page.",
     [
       { label: "Shop Catalog", href: "catalog.html" },
       { label: "Cart", href: "cart.html" },
@@ -330,7 +478,6 @@ if (!document.getElementById("rabet-ai-fab")) {
 
     const waUrl = buildWhatsAppUrl(waMessage);
 
-    // Attempt to open WhatsApp directly (may be blocked by strict pop-up blockers; always provide button)
     try {
       window.open(waUrl, "_blank", "noopener,noreferrer");
     } catch {
@@ -348,6 +495,18 @@ if (!document.getElementById("rabet-ai-fab")) {
     input.value = "";
     sendBtn.disabled = true;
     appendMessage("user", prompt);
+
+    // 1. Intercept pasted Order IDs (RBJ-... or TRK-...) and track immediately
+    const pastedOrderId = extractOrderId(prompt);
+    if (pastedOrderId) {
+      const pending = appendMessage("assistant", `Looking up order ${pastedOrderId}…`);
+      const result = await lookupOrderById(pastedOrderId);
+      const reply = formatOrderTrackingReply(result);
+      pending.remove();
+      appendMessage("assistant", reply.text, reply.actions);
+      sendBtn.disabled = false;
+      return;
+    }
 
     const navTargets = detectNavigationTargets(prompt);
     const wantsSellerChat = /\b(chat with seller|talk to seller|whatsapp|human|agent|support)\b/i.test(prompt);
