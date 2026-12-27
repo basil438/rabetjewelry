@@ -54,6 +54,9 @@
             class="cart-note-input"
             placeholder="Delivery location or special request (optional)"
           />
+          <p id="cart-pochi-notice" class="cart-action-status" style="margin-top:8px;">
+            Pay via M-Pesa Pochi la Biashara after creating your order. Orders hold for 24h.
+          </p>
 
           <div class="cart-cta-group">
             <button type="button" id="chat-seller-btn" class="btn-chat-seller">
@@ -64,6 +67,10 @@
             </button>
           </div>
           <p id="cart-action-status" class="cart-action-status" role="status" aria-live="polite"></p>
+          <div id="cart-invoice-actions" style="display:none; gap:8px; margin-top:10px;">
+            <button type="button" id="cart-print-invoice-btn" class="btn-outline" style="flex:1; padding:8px;">Print / PDF Invoice</button>
+            <button type="button" id="cart-download-invoice-btn" class="btn-outline" style="flex:1; padding:8px;">Download Invoice</button>
+          </div>
         </div>
 
         <!-- Pending AI Concierge Orders -->
@@ -93,14 +100,14 @@
             <span class="step-dot"></span>
             <div>
               <strong>Order Received</strong>
-              <p>Waiting for seller confirmation.</p>
+              <p>Waiting for M-Pesa Pochi verification.</p>
             </div>
           </li>
           <li class="timeline-step" data-stage="confirmed">
             <span class="step-dot"></span>
             <div>
-              <strong>Confirmed &amp; Packing</strong>
-              <p>Your jewelry is being inspected and boxed.</p>
+              <strong>Paid &amp; Packing</strong>
+              <p>Payment verified; your jewelry is being inspected and boxed.</p>
             </div>
           </li>
           <li class="timeline-step" data-stage="dispatched">
@@ -190,19 +197,15 @@
     })();
   </script>
 
-  <!-- Cart, Concierge Pending Orders, WhatsApp Checkout & Real-Time Firestore Tracker Script -->
+  <!-- Cart, Concierge Pending Orders, Hardened Pochi Checkout, Invoice & Live Tracker -->
   <script type="module">
     import { db, auth, escapeHtml, safeUrl } from "./firebase-config.js";
     import { onAuthStateChanged } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-auth.js";
-    import {
-      doc,
-      collection,
-      addDoc,
-      onSnapshot,
-      serverTimestamp,
-    } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
+    import { doc, onSnapshot } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
+    import { createHardenedPochiOrder } from "./js/pochiCheckout.js";
+    import { openPrintableInvoice, downloadInvoiceHtml } from "./js/invoiceGenerator.js";
+    import { PAYMENT_CONFIG } from "./config/payment.js";
 
-    const WHATSAPP_NUMBER = "254119871223";
     const DELIVERY_FEE = 0;
     const CONCIERGE_ORDERS_KEY = "rabet_concierge_orders";
 
@@ -210,7 +213,7 @@
       const s = String(rawStatus).toLowerCase().trim();
       if (s.includes("deliver")) return 3;
       if (s.includes("ship") || s.includes("dispatch")) return 2;
-      if (s.includes("confirm") || s.includes("process") || s.includes("pack")) return 1;
+      if (s.includes("paid") || s.includes("confirm") || s.includes("process") || s.includes("pack")) return 1;
       return 0;
     }
 
@@ -221,12 +224,19 @@
     const totalEl = document.getElementById("cart-total");
     const noteInput = document.getElementById("order-delivery-note");
     const statusEl = document.getElementById("cart-action-status");
+    const pochiNoticeEl = document.getElementById("cart-pochi-notice");
+    const invoiceActionsEl = document.getElementById("cart-invoice-actions");
     const orderBadgeEl = document.getElementById("tracker-order-id");
     const trackerSubEl = document.getElementById("tracker-subtitle");
     const conciergeListEl = document.getElementById("concierge-orders-list");
     const conciergeCountEl = document.getElementById("concierge-orders-count");
 
     let activeOrderUnsub = null;
+    let lastCartOrder = null;
+
+    if (pochiNoticeEl) {
+      pochiNoticeEl.textContent = `Pay via M-Pesa Pochi la Biashara (${PAYMENT_CONFIG.pochiPhone}). Orders hold for ${PAYMENT_CONFIG.holdHours}h.`;
+    }
 
     function getCart() {
       try {
@@ -254,33 +264,16 @@
       return `KES ${Number(num || 0).toLocaleString("en-KE")}`;
     }
 
-    function generateTrackingCode() {
-      const chars = "ABCDEFGHJKLMNPQRSTUVWXYZ23456789";
-      let code = "";
-      for (let i = 0; i < 6; i++) {
-        code += chars[Math.floor(Math.random() * chars.length)];
-      }
-      return `TRK-${code}`;
-    }
-
-    function buildCartText(cart, trackingCode = null) {
+    function buildCartText(cart) {
       const lines = cart.map(
         (item) => `• ${item.name} x${item.qty} — ${formatKES(item.price * item.qty)}`
       );
       const subtotal = cart.reduce((sum, item) => sum + item.price * item.qty, 0);
-      const total = subtotal + (cart.length ? DELIVERY_FEE : 0);
       const note = noteInput?.value.trim();
 
-      let msg = trackingCode
-        ? `Hello Rabet Jewelry! I'd like to place Order ${trackingCode}:\n\n`
-        : `Hello Rabet Jewelry! I have a question about these items in my bag before ordering:\n\n`;
-
+      let msg = `Hello Rabet Jewelry! I have a question about these items in my bag before ordering:\n\n`;
       msg += lines.join("\n");
       msg += `\n\nSubtotal: ${formatKES(subtotal)}`;
-      if (trackingCode) {
-        msg += `\nDelivery (Est.): ${formatKES(DELIVERY_FEE)}`;
-        msg += `\nTotal: ${formatKES(total)}`;
-      }
       if (note) msg += `\nNote/Location: ${note}`;
       return msg;
     }
@@ -299,7 +292,7 @@
         `*Items:* ${itemSummary}`,
         total ? `*Total:* ${formatKES(total)}` : "*Total:* Confirm with seller"
       ];
-      return `https://wa.me/${WHATSAPP_NUMBER}?text=${encodeURIComponent(lines.join("\n"))}`;
+      return `https://wa.me/${PAYMENT_CONFIG.whatsappSeller}?text=${encodeURIComponent(lines.join("\n"))}`;
     }
 
     function renderConciergeOrders() {
@@ -421,51 +414,70 @@
     document.getElementById("chat-seller-btn").addEventListener("click", () => {
       const cart = getCart();
       const text = cart.length
-        ? buildCartText(cart, null)
+        ? buildCartText(cart)
         : "Hello Rabet Jewelry! I'd like to ask about your jewelry before placing an order.";
-      window.open(`https://wa.me/${WHATSAPP_NUMBER}?text=${encodeURIComponent(text)}`, "_blank", "noopener,noreferrer");
+      window.open(`https://wa.me/${PAYMENT_CONFIG.whatsappSeller}?text=${encodeURIComponent(text)}`, "_blank", "noopener,noreferrer");
     });
 
-    // Checkout via WhatsApp + Create live Firestore order
-    document.getElementById("whatsapp-checkout-btn").addEventListener("click", async () => {
+    document.getElementById("cart-print-invoice-btn")?.addEventListener("click", () => {
+      if (lastCartOrder) openPrintableInvoice(lastCartOrder);
+    });
+    document.getElementById("cart-download-invoice-btn")?.addEventListener("click", () => {
+      if (lastCartOrder) downloadInvoiceHtml(lastCartOrder);
+    });
+
+    // Hardened Pochi la Biashara Checkout + WhatsApp + Live Tracker
+    const checkoutBtn = document.getElementById("whatsapp-checkout-btn");
+    checkoutBtn.addEventListener("click", async () => {
       const cart = getCart();
       if (!cart.length) {
         statusEl.textContent = "Add at least one item to your bag first.";
         return;
       }
 
-      const subtotal = cart.reduce((sum, item) => sum + Number(item.price || 0) * Number(item.qty || 1), 0);
-      const totalAmount = subtotal + DELIVERY_FEE;
-      const trackingCode = generateTrackingCode();
-      const user = auth?.currentUser || null;
-
-      try {
-        const docRef = await addDoc(collection(db, "orders"), {
-          trackingCode,
-          customerName: user?.displayName || "Guest Customer",
-          userEmail: user?.email || "",
-          userId: user?.uid || "",
-          items: cart,
-          subtotal,
-          deliveryFee: DELIVERY_FEE,
-          total: totalAmount,
-          totalAmount,
-          note: noteInput.value.trim(),
-          status: "Pending",
-          createdAt: serverTimestamp(),
-        });
-        const orderId = docRef.id;
-        localStorage.setItem("rabet_active_order_id", orderId);
-        localStorage.setItem("rabet_active_tracking_code", trackingCode);
-        statusEl.textContent = `Order ${trackingCode} saved! Opening WhatsApp...`;
-        listenToOrder(orderId, trackingCode);
-      } catch (err) {
-        console.error("Failed to save order to Firestore:", err);
-        statusEl.textContent = `Opened in WhatsApp, but order could not save (${err.code || err.message}).`;
+      if (!auth?.currentUser) {
+        statusEl.textContent = "Please sign in on Profile before placing an order.";
+        return;
       }
 
-      const msg = buildCartText(cart, trackingCode);
-      window.open(`https://wa.me/${WHATSAPP_NUMBER}?text=${encodeURIComponent(msg)}`, "_blank", "noopener,noreferrer");
+      const origLabel = checkoutBtn.textContent;
+      checkoutBtn.disabled = true;
+      checkoutBtn.textContent = "Creating Order...";
+
+      try {
+        const cartPayload = cart.map((item) => ({
+          id: item.id,
+          title: item.name,
+          priceKes: Number(item.price || 0),
+          qty: Math.max(1, Number(item.qty || 1)),
+          variant: item.variant || ""
+        }));
+
+        const result = await createHardenedPochiOrder({
+          db,
+          auth,
+          cartItems: cartPayload,
+          deliveryFeeKes: DELIVERY_FEE,
+          customerNote: noteInput?.value.trim() || ""
+        });
+
+        lastCartOrder = result.orderData;
+        localStorage.setItem("rabet_active_order_id", result.orderId);
+        localStorage.setItem("rabet_active_tracking_code", result.orderId);
+
+        if (invoiceActionsEl) invoiceActionsEl.style.display = "flex";
+        statusEl.textContent = `Pending order ${result.orderId} saved! Pay KES ${Number(result.totalKes).toLocaleString()} to Pochi ${PAYMENT_CONFIG.pochiPhone} and attach your M-Pesa code in WhatsApp.`;
+
+        listenToOrder(result.orderId, result.orderId);
+        window.open(result.waUrl, "_blank", "noopener,noreferrer");
+        saveCart([]);
+      } catch (err) {
+        console.error("Failed to create Pochi order:", err);
+        statusEl.textContent = err?.message || "Order could not be saved.";
+      } finally {
+        checkoutBtn.disabled = false;
+        checkoutBtn.textContent = origLabel;
+      }
     });
 
     // Auto-updating Live Delivery Tracker
@@ -475,7 +487,7 @@
         el.classList.toggle("is-completed", idx < currentIdx);
         el.classList.toggle("is-current", idx === currentIdx);
       });
-      window.RABET_TRACKING_CONTEXT = `Live bag order${codeText ? ` ${codeText}` : ""}: ${statusText || "Pending"}`;
+      window.RABET_TRACKING_CONTEXT = `Live bag order${codeText ? ` ${codeText}` : ""}: ${statusText || "pending"}`;
     }
 
     function listenToOrder(orderId, trackingCode = null) {
@@ -487,16 +499,18 @@
 
       const initialCode = trackingCode || `#${orderId.slice(0, 8).toUpperCase()}`;
       orderBadgeEl.textContent = initialCode;
-      trackerSubEl.textContent = "Connected — updates automatically when the seller moves your order.";
+      trackerSubEl.textContent = "Connected — updates automatically when the seller verifies your M-Pesa payment.";
 
       activeOrderUnsub = onSnapshot(
         doc(db, "orders", orderId),
         (snap) => {
           if (!snap.exists()) return;
           const data = snap.data();
-          const code = data.trackingCode || initialCode;
-          if (data.trackingCode) orderBadgeEl.textContent = data.trackingCode;
-          updateTimelineUI(data.status || "Pending", code);
+          lastCartOrder = data;
+          if (invoiceActionsEl) invoiceActionsEl.style.display = "flex";
+          const code = data.orderId || data.trackingCode || initialCode;
+          orderBadgeEl.textContent = code;
+          updateTimelineUI(data.status || "pending", code);
         },
         (err) => {
           console.warn("Live order tracker unavailable:", err.code);
@@ -520,7 +534,7 @@
       trackerSubEl.textContent = latest.savedToFirestore
         ? "AI Concierge order recorded. Open Track Order for full status."
         : "AI Concierge order saved locally. Send on WhatsApp so Admin receives it.";
-      updateTimelineUI(latest.status || "Pending", latest.trackingCode || "");
+      updateTimelineUI(latest.status || "pending", latest.trackingCode || "");
     }
 
     onAuthStateChanged(auth, () => {
