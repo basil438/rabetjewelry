@@ -135,7 +135,7 @@
               <span>Curated Catalog Pieces</span>
           </div>
       </section>
-                  
+
       <!-- 3. SHOP BY CATEGORY -->
       <section class="category-showcase" id="categories">
         <div class="section-divider">
@@ -233,6 +233,10 @@
             </div>
             <div class="prod-info">
               <h3>Watch combination</h3>
+              <button type="button" class="product-review-row" data-review-summary-id="featured-watch-combo" data-product-id="featured-watch-combo" data-product-name="Watch combination">
+                <span class="review-stars" aria-hidden="true">☆☆☆☆☆</span>
+                <span class="review-count-label">No reviews yet</span>
+              </button>
               <p class="price">KSh 600</p>
               <button type="button" class="add-to-cart-btn" data-id="featured-watch-combo">🛒 ADD TO CART</button>
             </div>
@@ -245,6 +249,10 @@
             </div>
             <div class="prod-info">
               <h3>Watch pair</h3>
+              <button type="button" class="product-review-row" data-review-summary-id="featured-watch-pair" data-product-id="featured-watch-pair" data-product-name="Watch pair">
+                <span class="review-stars" aria-hidden="true">☆☆☆☆☆</span>
+                <span class="review-count-label">No reviews yet</span>
+              </button>
               <p class="price">KSh 650</p>
               <button type="button" class="add-to-cart-btn" data-id="featured-watch-pair">🛒 ADD TO CART</button>
             </div>
@@ -257,6 +265,10 @@
             </div>
             <div class="prod-info">
               <h3>Couple Bracelet</h3>
+              <button type="button" class="product-review-row" data-review-summary-id="featured-couple-bracelet" data-product-id="featured-couple-bracelet" data-product-name="Couple Bracelet">
+                <span class="review-stars" aria-hidden="true">☆☆☆☆☆</span>
+                <span class="review-count-label">No reviews yet</span>
+              </button>
               <p class="price">KSh 450</p>
               <button type="button" class="add-to-cart-btn" data-id="featured-couple-bracelet">🛒 ADD TO CART</button>
             </div>
@@ -269,6 +281,10 @@
             </div>
             <div class="prod-info">
               <h3>Bow Necklace</h3>
+              <button type="button" class="product-review-row" data-review-summary-id="featured-bow-necklace" data-product-id="featured-bow-necklace" data-product-name="Bow Necklace">
+                <span class="review-stars" aria-hidden="true">☆☆☆☆☆</span>
+                <span class="review-count-label">No reviews yet</span>
+              </button>
               <p class="price">KSh 300</p>
               <button type="button" class="add-to-cart-btn" data-id="featured-bow-necklace">🛒 ADD TO CART</button>
             </div>
@@ -306,16 +322,13 @@
       <footer class="rabet-newsletter-footer" aria-label="Store footer">
         <div class="rabet-footer-card">
             <div class="rabet-footer-top">
-                <!-- Left: Brand -->
                 <div class="rabet-footer-brand">
                     <h2>Rabet<span class="rabet-footer-dot">.</span></h2>
                     <p>Timeless jewelry, new drops, styling notes, and exclusive offers delivered to your inbox</p>
                 </div>
 
-                <!-- Subtle vertical divider -->
                 <div class="rabet-footer-divider" aria-hidden="true"></div>
 
-                <!-- Right: Newsletter Signup -->
                 <div class="rabet-footer-newsletter">
                     <h3>Join Our Newsletter</h3>
                     <p>Get early access to new collection and private restocks every week.</p>
@@ -340,7 +353,6 @@
                 </div>
             </div>
 
-            <!-- Bottom bar -->
             <div class="rabet-footer-bottom">
               <span>&copy; 2026 Rabet Jewelry. All rights reserved.</span>
               <nav class="rabet-footer-links" aria-label="Footer links">
@@ -388,7 +400,7 @@
         <button type="button" id="checkout-btn" class="btn-primary">Proceed to Checkout</button>
       </div>
     </aside>
-    
+
     <nav class="glass-bottom-nav" aria-label="Primary mobile navigation">
       <a href="#top" class="glass-nav-item is-active">
         <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true">
@@ -457,7 +469,6 @@
           });
         }
 
-        // Smooth scroll & filter trigger when clicking "Shop By Category" cards
         document.querySelectorAll(".cat-feature-card").forEach((card) => {
           card.addEventListener("click", (e) => {
             const cat = card.getAttribute("data-category");
@@ -470,7 +481,6 @@
           });
         });
 
-        // Ground the AI Concierge in the featured products visible on the home page
         const featuredSummary = Array.from(document.querySelectorAll("#product-grid .product-card"))
           .map((card) => {
             const name = card.querySelector("h3")?.textContent.trim();
@@ -491,13 +501,13 @@
         collection,
         addDoc,
         getDocs,
+        query,
+        orderBy,
         serverTimestamp
       } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
 
       let allProducts = [];
       let cart = [];
-      let selectedCollection = "ALL";
-      let selectedCategory = "ALL";
 
       const alertBox = document.getElementById("alert-box");
       const cartItemsEl = document.getElementById("cart-items");
@@ -505,7 +515,136 @@
       const cartDrawerEl = document.getElementById("cart-section");
       const whatsappOrderBox = document.getElementById("whatsapp-order-box");
 
-      // 1. Sidebar menu toggle
+      // Reviews helpers (Firestore + localStorage fallback)
+      const LOCAL_REVIEWS_KEY = "rabet_product_reviews_v1";
+
+      function escapeHtml(str) {
+        return String(str || "")
+          .replace(/&/g, "&amp;")
+          .replace(/</g, "&lt;")
+          .replace(/>/g, "&gt;")
+          .replace(/"/g, "&quot;");
+      }
+
+      function renderStars(avg) {
+        const rounded = Math.max(0, Math.min(5, Math.round(Number(avg) || 0)));
+        return "★".repeat(rounded) + "☆".repeat(5 - rounded);
+      }
+
+      function getLocalReviews(productId) {
+        try {
+          const store = JSON.parse(localStorage.getItem(LOCAL_REVIEWS_KEY) || "{}");
+          return Array.isArray(store[productId]) ? store[productId] : [];
+        } catch {
+          return [];
+        }
+      }
+
+      function saveLocalReview(productId, review) {
+        try {
+          const store = JSON.parse(localStorage.getItem(LOCAL_REVIEWS_KEY) || "{}");
+          const list = Array.isArray(store[productId]) ? store[productId] : [];
+          list.unshift(review);
+          store[productId] = list;
+          localStorage.setItem(LOCAL_REVIEWS_KEY, JSON.stringify(store));
+        } catch {
+          // Ignore storage write errors
+        }
+      }
+
+      async function fetchProductReviews(productId) {
+        const safeId = encodeURIComponent(String(productId || "piece"));
+        if (db) {
+          try {
+            const q = query(
+              collection(db, "products", safeId, "reviews"),
+              orderBy("createdAt", "desc")
+            );
+            const snap = await getDocs(q);
+            if (!snap.empty) {
+              return snap.docs.map((d) => ({ id: d.id, ...d.data() }));
+            }
+          } catch {
+            // Fallback to localStorage
+          }
+        }
+        return getLocalReviews(safeId);
+      }
+
+      function applyReviewSummary(productId, reviews) {
+        const count = reviews.length;
+        const avg = count
+          ? (reviews.reduce((sum, r) => sum + Number(r.rating || 0), 0) / count).toFixed(1)
+          : "0.0";
+
+        document.querySelectorAll(`[data-review-summary-id="${CSS.escape(productId)}"]`).forEach((el) => {
+          el.innerHTML = count
+            ? `<span class="review-stars" aria-hidden="true">${renderStars(avg)}</span><span class="review-avg">${avg}</span><span class="review-count-label">(${count} ${count === 1 ? "review" : "reviews"})</span>`
+            : `<span class="review-stars" aria-hidden="true">☆☆☆☆☆</span><span class="review-count-label">No reviews yet</span>`;
+        });
+      }
+
+      window.rabetLoadQuickViewReviews = async function (productId, listEl) {
+        if (!listEl) return;
+        listEl.innerHTML = `<p class="empty-cart-state">Loading reviews...</p>`;
+        const reviews = await fetchProductReviews(productId);
+        applyReviewSummary(productId, reviews);
+
+        if (!reviews.length) {
+          listEl.innerHTML = `<p class="empty-cart-state">No reviews yet. Be the first to review this piece!</p>`;
+          return;
+        }
+
+        listEl.innerHTML = reviews
+          .map(
+            (r) => `
+            <div class="rabet-review-item">
+              <div class="rabet-review-meta">
+                <span class="rabet-review-author">${escapeHtml(r.authorName || "Customer")}</span>
+                <span class="review-stars">${renderStars(r.rating || 5)}</span>
+              </div>
+              <p class="rabet-review-comment">${escapeHtml(r.comment || "")}</p>
+            </div>
+          `
+          )
+          .join("");
+      };
+
+      window.rabetSubmitQuickViewReview = async function (productId, { authorName, rating, comment }) {
+        const safeId = encodeURIComponent(String(productId || "piece"));
+        const newReview = {
+          authorName: String(authorName).trim(),
+          rating: Number(rating) || 5,
+          comment: String(comment).trim(),
+        };
+
+        try {
+          if (db) {
+            await addDoc(collection(db, "products", safeId, "reviews"), {
+              ...newReview,
+              createdAt: serverTimestamp(),
+            });
+          }
+        } catch {
+          // Fallback to localStorage
+        }
+        saveLocalReview(safeId, newReview);
+      };
+
+      async function hydrateFeaturedReviews() {
+        const ids = Array.from(document.querySelectorAll("#product-grid .product-card"))
+          .map((card) => card.dataset.id)
+          .filter(Boolean);
+        await Promise.all(
+          ids.map(async (id) => {
+            const reviews = await fetchProductReviews(id);
+            applyReviewSummary(id, reviews);
+          })
+        );
+      }
+
+      hydrateFeaturedReviews();
+
       const sidebarToggle = document.getElementById("sidebar-toggle");
       const sidebarEl = document.querySelector(".sidebar");
       const storefrontEl = document.querySelector(".storefront-page");
@@ -519,7 +658,6 @@
         });
       }
 
-      // 2. Helpers
       function normalizePhone(phone) {
         return String(phone || "").replace(/\D/g, "");
       }
@@ -612,7 +750,7 @@
             const saved = JSON.parse(localStorage.getItem("rabet_products") || "[]");
             if (Array.isArray(saved) && saved.length) count = saved.length;
           } catch {
-            // Keep default data-target if localStorage is unavailable
+            // Keep default data-target
           }
         }
 
@@ -623,7 +761,6 @@
 
       syncCatalogStatFromStore();
 
-      // 5. Update cart UI
       function updateCart() {
         const totalQty = cart.reduce((sum, entry) => sum + entry.qty, 0);
         const totalAmount = cart.reduce((sum, entry) => sum + Number(entry.price) * entry.qty, 0);
@@ -653,7 +790,7 @@
             (entry, idx) => `
             <div style="display:flex; justify-content:space-between; align-items:center; gap:8px; padding:8px 0; border-bottom:1px solid #262c3a;">
               <div>
-                <div style="font-size:0.85rem; font-weight:600;">${entry.name}</div>
+                <div style="font-size:0.85rem; font-weight:600;">${escapeHtml(entry.name)}</div>
                 <div style="font-size:0.75rem; color:#e5be49;">
                   KSh ${(Number(entry.price) * entry.qty).toLocaleString()} (${entry.qty}x)
                 </div>
@@ -807,7 +944,7 @@
       updateCart();
     </script>
 
-    <!-- Batch 2 Animation Hooks: Scroll Progress, Scroll Reveals, Filter Fade & Cart Pop -->
+    <!-- Batch 2 Animation Hooks + Quick-View Reviews -->
     <script>
       (() => {
         const prefersReduced = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
@@ -1029,17 +1166,56 @@
               <div class="rabet-qv-swatches" id="qv-swatches" aria-label="Select finish"></div>
               <button type="button" class="add-to-cart-btn" id="qv-add-btn">Add to Cart</button>
             </div>
+            <div class="rabet-reviews-section" id="qv-reviews-section">
+              <h4>Customer Reviews</h4>
+              <div class="rabet-reviews-list" id="qv-reviews-list">
+                <p class="empty-cart-state">No reviews yet. Be the first to review this piece!</p>
+              </div>
+              <form class="rabet-review-form" id="qv-review-form">
+                <div class="rabet-review-form-row">
+                  <input type="text" id="qv-review-name" placeholder="Your name" required />
+                  <div class="rabet-star-picker" id="qv-star-picker" role="radiogroup" aria-label="Rating">
+                    <button type="button" data-rating="1" aria-label="1 star">★</button>
+                    <button type="button" data-rating="2" aria-label="2 stars">★</button>
+                    <button type="button" data-rating="3" aria-label="3 stars">★</button>
+                    <button type="button" data-rating="4" aria-label="4 stars">★</button>
+                    <button type="button" data-rating="5" class="is-active" aria-label="5 stars">★</button>
+                  </div>
+                </div>
+                <textarea id="qv-review-comment" placeholder="Share what you love about this piece..." required></textarea>
+                <button type="submit" class="btn-primary" id="qv-review-submit">Submit Review</button>
+              </form>
+            </div>
           </div>
         `;
         document.body.appendChild(backdrop);
 
         let activeCard = null;
+        let activeProductId = null;
         let selectedFinish = "18k Gold Finish";
+        let qvRating = 5;
+
+        const qvListEl = document.getElementById("qv-reviews-list");
+        const qvFormEl = document.getElementById("qv-review-form");
+        const qvPickerEl = document.getElementById("qv-star-picker");
+
+        function setQvRating(val) {
+          qvRating = Number(val) || 5;
+          qvPickerEl?.querySelectorAll("button[data-rating]").forEach((btn) => {
+            btn.classList.toggle("is-active", Number(btn.dataset.rating) <= qvRating);
+          });
+        }
+
+        qvPickerEl?.addEventListener("click", (e) => {
+          const btn = e.target.closest("button[data-rating]");
+          if (btn) setQvRating(btn.dataset.rating);
+        });
 
         const closeModal = () => {
           backdrop.classList.remove("is-open");
           backdrop.setAttribute("aria-hidden", "true");
           activeCard = null;
+          activeProductId = null;
         };
 
         backdrop.addEventListener("click", (e) => {
@@ -1073,6 +1249,7 @@
           if (!img || !titleEl) return;
 
           activeCard = card;
+          activeProductId = card.dataset.id || titleEl.textContent.trim().toLowerCase().replace(/\s+/g, "-");
           const title = titleEl.textContent.trim();
           const stockMap = window.rabetProductStock || {};
           const stockVal = stockMap[title] ?? card.dataset.stock;
@@ -1104,8 +1281,42 @@
             swatchesEl.innerHTML = "";
           }
 
+          setQvRating(5);
+          if (typeof window.rabetLoadQuickViewReviews === "function") {
+            window.rabetLoadQuickViewReviews(activeProductId, qvListEl);
+          }
+
           backdrop.classList.add("is-open");
           backdrop.setAttribute("aria-hidden", "false");
+        });
+
+        qvFormEl?.addEventListener("submit", async (e) => {
+          e.preventDefault();
+          if (!activeProductId) return;
+
+          const nameInput = document.getElementById("qv-review-name");
+          const commentInput = document.getElementById("qv-review-comment");
+          const submitBtn = document.getElementById("qv-review-submit");
+
+          const authorName = nameInput?.value.trim() || "";
+          const comment = commentInput?.value.trim() || "";
+          if (!authorName || !comment) return;
+
+          submitBtn.disabled = true;
+          if (typeof window.rabetSubmitQuickViewReview === "function") {
+            await window.rabetSubmitQuickViewReview(activeProductId, {
+              authorName,
+              rating: qvRating,
+              comment,
+            });
+          }
+          nameInput.value = "";
+          commentInput.value = "";
+          submitBtn.disabled = false;
+
+          if (typeof window.rabetLoadQuickViewReviews === "function") {
+            await window.rabetLoadQuickViewReviews(activeProductId, qvListEl);
+          }
         });
 
         document.getElementById("qv-add-btn").addEventListener("click", () => {
