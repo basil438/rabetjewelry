@@ -53,13 +53,13 @@
 
         <section class="page-banner">
           <h1>Store Admin <em class="banner-script">Dashboard</em></h1>
-          <p class="subtitle">Manage inventory, add new jewelry pieces, and update customer order statuses.</p>
+          <p class="subtitle">Manage inventory, reconcile M-Pesa Pochi la Biashara payments, issue invoices, and update order statuses.</p>
         </section>
 
         <!-- Access Denied Notice -->
         <div id="access-denied" class="card" style="border-color:#ef4444; display:none;">
             <h2 style="color:#ef4444;">Admin Access Restricted</h2>
-            <p>You must sign in with the authorized store administrator email on the <a href="profile.html" style="color:#d4af37;">Customer Profile</a> page to access this panel.</p>
+            <p>You must sign in with the authorized store administrator account on the <a href="profile.html" style="color:#d4af37;">Customer Profile</a> page to access this panel.</p>
         </div>
 
         <!-- Authorized Admin Controls -->
@@ -96,19 +96,19 @@
                 </div>
             </div>
 
-            <!-- Customer Orders Management -->
+            <!-- Customer Orders Management & Pochi Reconciliation -->
             <div class="card">
-                <h2>All Customer Orders (Update Status)</h2>
+                <h2>All Customer Orders (Pochi Reconciliation &amp; Status)</h2>
                 <div class="table-wrapper">
                     <table>
                         <thead>
                             <tr>
-                                <th>Tracking Code</th>
+                                <th>Order / Ref</th>
                                 <th>Customer</th>
                                 <th>Item</th>
                                 <th>Amount</th>
-                                <th>Status</th>
-                                <th>Update</th>
+                                <th>Status &amp; M-Pesa</th>
+                                <th>Verify Paid / Update</th>
                             </tr>
                         </thead>
                         <tbody id="admin-orders-tbody">
@@ -173,8 +173,12 @@
             updateDoc,
             deleteDoc,
             orderBy,
-            query
+            query,
+            where,
+            serverTimestamp
         } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
+        import { openPrintableInvoice, downloadInvoiceHtml } from "./js/invoiceGenerator.js";
+        import { PAYMENT_CONFIG } from "./config/payment.js";
 
         const accessDenied = document.getElementById("access-denied");
         const adminPanel = document.getElementById("admin-panel");
@@ -185,8 +189,63 @@
             adminAlert.innerHTML = `<div class="card" style="border-color:${color};">${message}</div>`;
         }
 
-        onAuthStateChanged(auth, (user) => {
-            if (user && user.email === ADMIN_EMAIL) {
+        async function verifyAndMarkOrderPaid({ orderId, mpesaCode, verifiedAmountKes }) {
+            const adminUser = auth.currentUser;
+            if (!adminUser) throw new Error("Admin sign-in required.");
+
+            const code = String(mpesaCode || "").trim().toUpperCase();
+            if (!/^[A-Z0-9]{8,14}$/.test(code)) {
+                throw new Error("Enter a valid M-Pesa confirmation code (8-14 alphanumeric chars).");
+            }
+
+            const amount = Number(verifiedAmountKes);
+            if (!Number.isFinite(amount) || amount <= 0) {
+                throw new Error("Enter the verified KES amount received.");
+            }
+
+            const dupSnap = await getDocs(
+                query(collection(db, "orders"), where("mpesaCode", "==", code))
+            );
+            const conflict = dupSnap.docs.find((d) => d.id !== orderId);
+            if (conflict) {
+                throw new Error(`M-Pesa code ${code} is already attached to order ${conflict.id}.`);
+            }
+
+            await updateDoc(doc(db, "orders", orderId), {
+                mpesaCode: code,
+                verifiedAmountKes: amount,
+                status: "paid",
+                paidAt: serverTimestamp(),
+                verifiedBy: adminUser.uid
+            });
+
+            await addDoc(collection(db, "orders", orderId, "auditLog"), {
+                action: "marked_paid",
+                mpesaCode: code,
+                verifiedAmountKes: amount,
+                actorUid: adminUser.uid,
+                createdAt: serverTimestamp()
+            });
+        }
+
+        onAuthStateChanged(auth, async (user) => {
+            if (!user) {
+                adminPanel.style.display = "none";
+                accessDenied.style.display = "block";
+                return;
+            }
+
+            let isAuthorizedAdmin = user.email === ADMIN_EMAIL;
+            try {
+                const tokenResult = await user.getIdTokenResult();
+                if (tokenResult?.claims?.admin === true) {
+                    isAuthorizedAdmin = true;
+                }
+            } catch {
+                // Keep email fallback if token refresh fails
+            }
+
+            if (isAuthorizedAdmin) {
                 accessDenied.style.display = "none";
                 adminPanel.style.display = "block";
                 loadAdminInventory();
@@ -197,7 +256,7 @@
             }
         });
 
-        // Add Product
+        // Add Product (writes both legacy `price` and hardened `priceKes` + `active`)
         document.getElementById("add-product-form").addEventListener("submit", async (e) => {
             e.preventDefault();
             const code = document.getElementById("prod-code").value.trim().toUpperCase();
@@ -209,7 +268,15 @@
 
             try {
                 await addDoc(collection(db, "products"), {
-                    code, name, category, price, stock, image
+                    code,
+                    name,
+                    title: name,
+                    category,
+                    price,
+                    priceKes: price,
+                    active: true,
+                    stock,
+                    image
                 });
 
                 await logStoreActivity("ADMIN_ADD_PRODUCT", `Added new item: ${name} (${code})`, ADMIN_EMAIL);
@@ -236,9 +303,9 @@
 
                 snap.forEach(docSnap => {
                     const p = docSnap.data();
-                    const safeName = escapeHtml(p.name || "Item");
+                    const safeName = escapeHtml(p.name || p.title || "Item");
                     const safeCode = escapeHtml(p.code || "");
-                    const safePrice = Number(p.price || 0).toLocaleString();
+                    const safePrice = Number(p.priceKes ?? p.price ?? 0).toLocaleString();
                     const safeStock = Number(p.stock || 0);
 
                     const row = document.createElement("div");
@@ -253,7 +320,7 @@
                     row.querySelector("button").addEventListener("click", async () => {
                         try {
                             await deleteDoc(doc(db, "products", docSnap.id));
-                            await logStoreActivity("ADMIN_DELETE_PRODUCT", `Removed item: ${p.name} (${p.code})`, ADMIN_EMAIL);
+                            await logStoreActivity("ADMIN_DELETE_PRODUCT", `Removed item: ${p.name || p.title} (${p.code})`, ADMIN_EMAIL);
                             showAlert(`Removed <strong>${safeName}</strong> from inventory.`);
                             loadAdminInventory();
                         } catch (err) {
@@ -269,7 +336,7 @@
             }
         }
 
-        // Load All Customer Orders & Update Status
+        // Load All Customer Orders, Verify Pochi M-Pesa Codes, Issue Invoices & Update Status
         async function loadAllOrders() {
             const tbody = document.getElementById("admin-orders-tbody");
             try {
@@ -284,9 +351,9 @@
                 tbody.innerHTML = "";
                 snap.forEach(docSnap => {
                     const o = docSnap.data();
-                    const trackingCode = o.trackingCode || docSnap.id.slice(0, 6).toUpperCase();
-                    const currentStatus = o.status || "Pending";
-                    const statuses = ["Pending", "Order Confirmed", "Processing", "Shipped", "Delivered"];
+                    const orderId = o.orderId || o.trackingCode || docSnap.id;
+                    const currentStatus = o.status || "pending";
+                    const statuses = ["pending", "paid", "Order Confirmed", "Processing", "Shipped", "Delivered"];
                     const options = statuses
                         .map(s => `<option value="${escapeHtml(s)}" ${currentStatus === s ? "selected" : ""}>${escapeHtml(s)}</option>`)
                         .join("");
@@ -295,23 +362,25 @@
                         o.customerName ||
                         o.userEmail ||
                         o.customerPhone ||
+                        o.userId ||
                         "Unknown Customer";
 
                     const itemLabel =
                         Array.isArray(o.items) && o.items.length
                             ? o.items
-                                  .map((entry) => `${entry.name || "Item"} (x${Number(entry.qty || 1)})`)
+                                  .map((entry) => `${entry.name || entry.title || "Item"} (x${Number(entry.qty || 1)})`)
                                   .join(", ")
                             : o.productName || "Item";
 
                     const computedItemsTotal = Array.isArray(o.items)
                         ? o.items.reduce(
-                              (sum, entry) => sum + Number(entry.price || 0) * Number(entry.qty || 1),
+                              (sum, entry) => sum + Number(entry.priceKes ?? entry.price ?? 0) * Number(entry.qty || 1),
                               0
                           )
                         : 0;
 
                     const rawAmount =
+                        o.totalKes ??
                         o.totalAmount ??
                         o.total ??
                         o.price ??
@@ -319,32 +388,72 @@
 
                     const numericAmount = Number(rawAmount);
                     const safeAmount = Number.isFinite(numericAmount) ? numericAmount : 0;
+                    const pochiLine = o.pochiPhone || PAYMENT_CONFIG.pochiPhone;
 
                     const tr = document.createElement("tr");
                     tr.innerHTML = `
-                        <td><strong style="color:#d4af37;">${escapeHtml(trackingCode)}</strong></td>
+                        <td><strong style="color:#d4af37;">${escapeHtml(orderId)}</strong></td>
                         <td>${escapeHtml(customerLabel)}</td>
                         <td>${escapeHtml(itemLabel)}</td>
                         <td>KES ${safeAmount.toLocaleString()}</td>
-                        <td><span class="badge">${escapeHtml(currentStatus)}</span></td>
-                        <td style="display:flex; gap:8px; align-items:center;">
-                            <select style="margin:0; padding:6px; width:auto;">${options}</select>
-                            <button type="button" class="btn" style="padding:6px 12px; width:auto;">Save</button>
+                        <td>
+                            <span class="badge">${escapeHtml(currentStatus)}</span>
+                            <div style="font-size:0.75rem; color:#94a3b8; margin-top:4px;">
+                                Pochi: ${escapeHtml(pochiLine)}<br>
+                                Code: ${escapeHtml(o.mpesaCode || "Unverified")}
+                            </div>
+                        </td>
+                        <td>
+                            <div style="display:flex; flex-direction:column; gap:6px; min-width:210px;">
+                                <div style="display:flex; gap:6px;">
+                                    <input type="text" class="mpesa-code-input" placeholder="M-Pesa Code" value="${escapeHtml(o.mpesaCode || "")}" style="margin:0; padding:6px; width:110px; text-transform:uppercase;">
+                                    <input type="number" class="mpesa-amt-input" placeholder="KES" value="${o.verifiedAmountKes ?? safeAmount}" style="margin:0; padding:6px; width:86px;">
+                                    <button type="button" class="btn verify-paid-btn" style="padding:6px 10px; width:auto;">Verify Paid</button>
+                                </div>
+                                <div style="display:flex; gap:6px; align-items:center;">
+                                    <select class="status-select" style="margin:0; padding:6px; width:auto;">${options}</select>
+                                    <button type="button" class="btn save-status-btn" style="padding:6px 10px; width:auto;">Save</button>
+                                    <button type="button" class="btn-outline invoice-btn" style="padding:6px 8px; width:auto;">Invoice</button>
+                                    <button type="button" class="btn-outline dl-invoice-btn" style="padding:6px 8px; width:auto;">HTML</button>
+                                </div>
+                            </div>
                         </td>
                     `;
 
-                    tr.querySelector("button").addEventListener("click", async () => {
-                        const newStatus = tr.querySelector("select").value;
+                    tr.querySelector(".verify-paid-btn").addEventListener("click", async () => {
+                        const codeVal = tr.querySelector(".mpesa-code-input").value;
+                        const amtVal = tr.querySelector(".mpesa-amt-input").value;
+                        try {
+                            await verifyAndMarkOrderPaid({
+                                orderId: docSnap.id,
+                                mpesaCode: codeVal,
+                                verifiedAmountKes: amtVal
+                            });
+                            await logStoreActivity("ADMIN_VERIFY_PAID", `Verified M-Pesa ${codeVal.trim().toUpperCase()} for ${orderId}`, ADMIN_EMAIL);
+                            showAlert(`Order <strong>${escapeHtml(orderId)}</strong> verified and marked <strong>paid</strong>.`);
+                            loadAllOrders();
+                        } catch (err) {
+                            console.error("Failed to verify M-Pesa payment:", err);
+                            showAlert(`Verification failed: ${escapeHtml(err.code || err.message)}`, "error");
+                        }
+                    });
+
+                    tr.querySelector(".save-status-btn").addEventListener("click", async () => {
+                        const newStatus = tr.querySelector(".status-select").value;
                         try {
                             await updateDoc(doc(db, "orders", docSnap.id), { status: newStatus });
-                            await logStoreActivity("ADMIN_ORDER_UPDATE", `Updated ${trackingCode} to "${newStatus}"`, ADMIN_EMAIL);
-                            showAlert(`Order <strong>${escapeHtml(trackingCode)}</strong> updated to <strong>${escapeHtml(newStatus)}</strong>.`);
+                            await logStoreActivity("ADMIN_ORDER_UPDATE", `Updated ${orderId} to "${newStatus}"`, ADMIN_EMAIL);
+                            showAlert(`Order <strong>${escapeHtml(orderId)}</strong> updated to <strong>${escapeHtml(newStatus)}</strong>.`);
                             loadAllOrders();
                         } catch (err) {
                             console.error("Failed to update order:", err);
                             showAlert(`Could not update order: ${escapeHtml(err.code || err.message)}`, "error");
                         }
                     });
+
+                    const invoiceDoc = { ...o, orderId };
+                    tr.querySelector(".invoice-btn").addEventListener("click", () => openPrintableInvoice(invoiceDoc));
+                    tr.querySelector(".dl-invoice-btn").addEventListener("click", () => downloadInvoiceHtml(invoiceDoc));
 
                     tbody.appendChild(tr);
                 });
