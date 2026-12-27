@@ -13,17 +13,18 @@ function formatKes(amount) {
 }
 
 export function buildInvoiceHtml(order) {
-  const isPaid = order.status === "paid";
+  const isPaid = String(order?.status || "").toLowerCase() === "paid";
   const docTitle = isPaid ? "OFFICIAL INVOICE / RECEIPT" : "PROFORMA INVOICE";
-  const items = Array.isArray(order.items) ? order.items : [];
+  const items = Array.isArray(order?.items) ? order.items : [];
+  const holdHours = Number(order?.holdHours ?? PAYMENT_CONFIG.holdHours ?? 24);
 
   const rowsHtml = items
     .map((item) => {
-      const qty = Number(item.qty || 1);
-      const unit = Number(item.priceKes || 0);
+      const qty = Math.max(1, Number(item.qty || 1));
+      const unit = Number(item.priceKes ?? item.price ?? 0);
       return `
         <tr>
-          <td>${escapeHtml(item.title)}${item.variant ? ` <small>(${escapeHtml(item.variant)})</small>` : ""}</td>
+          <td>${escapeHtml(item.title || item.name || "Jewelry Item")}${item.variant ? ` <small>(${escapeHtml(item.variant)})</small>` : ""}</td>
           <td class="num">${qty}</td>
           <td class="num">${escapeHtml(formatKes(unit))}</td>
           <td class="num">${escapeHtml(formatKes(qty * unit))}</td>
@@ -36,13 +37,13 @@ export function buildInvoiceHtml(order) {
     ? `<p><strong>M-Pesa Code:</strong> ${escapeHtml(order.mpesaCode || "Verified")}</p>
        <p><strong>Verified Amount:</strong> ${escapeHtml(formatKes(order.verifiedAmountKes ?? order.totalKes))}</p>`
     : `<p><strong>Pay via M-Pesa Pochi la Biashara:</strong> ${escapeHtml(order.pochiPhone || PAYMENT_CONFIG.pochiPhone)}</p>
-       <p><strong>Hold Window:</strong> ${PAYMENT_CONFIG.holdHours} hours (attach M-Pesa confirmation in WhatsApp)</p>`;
+       <p><strong>Hold Window:</strong> ${holdHours} hours (attach M-Pesa confirmation in WhatsApp)</p>`;
 
   return `<!doctype html>
 <html lang="en">
 <head>
   <meta charset="utf-8" />
-  <title>${escapeHtml(docTitle)} — ${escapeHtml(order.orderId)}</title>
+  <title>${escapeHtml(docTitle)} — ${escapeHtml(order?.orderId || "ORDER")}</title>
   <style>
     body { font-family: system-ui, -apple-system, sans-serif; margin: 32px; color: #141418; }
     .head { display: flex; justify-content: space-between; align-items: flex-start; border-bottom: 2px solid #141418; padding-bottom: 16px; }
@@ -66,15 +67,15 @@ export function buildInvoiceHtml(order) {
       <div>${escapeHtml(docTitle)}</div>
     </div>
     <div style="text-align:right;">
-      <span class="badge">${escapeHtml(String(order.status || "pending").toUpperCase())}</span>
-      <div style="margin-top:6px;font-size:13px;"><strong>Order:</strong> ${escapeHtml(order.orderId)}</div>
+      <span class="badge">${escapeHtml(String(order?.status || "pending").toUpperCase())}</span>
+      <div style="margin-top:6px;font-size:13px;"><strong>Order:</strong> ${escapeHtml(order?.orderId || "ORDER")}</div>
     </div>
   </div>
 
   <div class="meta">
-    <p><strong>Customer:</strong> ${escapeHtml(order.userEmail || order.userId || "Customer")}</p>
+    <p><strong>Customer:</strong> ${escapeHtml(order?.userEmail || order?.userId || "Customer")}</p>
     ${paymentMeta}
-    ${order.customerNote ? `<p><strong>Note:</strong> ${escapeHtml(order.customerNote)}</p>` : ""}
+    ${order?.customerNote ? `<p><strong>Note:</strong> ${escapeHtml(order.customerNote)}</p>` : ""}
   </div>
 
   <table>
@@ -85,9 +86,9 @@ export function buildInvoiceHtml(order) {
   </table>
 
   <div class="totals">
-    <div><span>Subtotal</span><span>${escapeHtml(formatKes(order.subtotalKes))}</span></div>
-    <div><span>Delivery</span><span>${escapeHtml(formatKes(order.deliveryFeeKes || 0))}</span></div>
-    <div class="grand"><span>Total</span><span>${escapeHtml(formatKes(order.totalKes))}</span></div>
+    <div><span>Subtotal</span><span>${escapeHtml(formatKes(order?.subtotalKes))}</span></div>
+    <div><span>Delivery</span><span>${escapeHtml(formatKes(order?.deliveryFeeKes || 0))}</span></div>
+    <div class="grand"><span>Total</span><span>${escapeHtml(formatKes(order?.totalKes))}</span></div>
   </div>
 
   <div class="no-print" style="margin-top:24px;">
@@ -97,22 +98,40 @@ export function buildInvoiceHtml(order) {
 </html>`;
 }
 
-export function openPrintableInvoice(order) {
+export function openPrintableInvoice(order, { autoPrint = true } = {}) {
   const win = window.open("", "_blank", "noopener,noreferrer");
-  if (!win) return;
+  if (!win) {
+    alert("Pop-up blocked. Allow pop-ups for Rabet Jewelry to save or print your invoice as PDF.");
+    return;
+  }
   win.document.open();
   win.document.write(buildInvoiceHtml(order));
   win.document.close();
+  win.focus();
+  if (autoPrint) {
+    setTimeout(() => {
+      try {
+        win.print();
+      } catch {
+        // User can still click the Print / Save PDF button inside the sheet
+      }
+    }, 200);
+  }
+}
+
+export function downloadInvoicePdf(order) {
+  openPrintableInvoice(order, { autoPrint: true });
 }
 
 export function downloadInvoiceHtml(order) {
+  const safeId = String(order?.orderId || "order").replace(/[^a-zA-Z0-9_-]/g, "");
   const blob = new Blob([buildInvoiceHtml(order)], { type: "text/html;charset=utf-8" });
   const url = URL.createObjectURL(blob);
   const a = document.createElement("a");
   a.href = url;
-  a.download = `invoice-${order.orderId || "order"}.html`;
+  a.download = `invoice-${safeId}.html`;
   document.body.appendChild(a);
   a.click();
   a.remove();
-  URL.revokeObjectURL(url);
+  setTimeout(() => URL.revokeObjectURL(url), 1000);
 }
