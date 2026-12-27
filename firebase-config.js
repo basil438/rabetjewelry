@@ -92,8 +92,11 @@ export async function seedDefaultProductsIfEmpty() {
                 {
                     code: "JWL-101",
                     name: "18k Gold Plated Herringbone Chain",
+                    title: "18k Gold Plated Herringbone Chain",
                     category: "Necklaces",
                     price: 4500,
+                    priceKes: 4500,
+                    active: true,
                     stock: 2,
                     image: "https://images.unsplash.com/photo-1599643478518-a784e5dc4c8f?auto=format&fit=crop&q=80"
                 }
@@ -131,14 +134,27 @@ export async function renderSidebarUser(user = auth.currentUser) {
     }
 
     let profile = {};
+    let isAdmin = user.email === ADMIN_EMAIL;
+
+    try {
+        const tokenResult = await user.getIdTokenResult();
+        if (tokenResult?.claims?.admin === true) {
+            isAdmin = true;
+        }
+    } catch {
+        // Keep email fallback if token refresh fails
+    }
+
     try {
         const snap = await getDoc(doc(db, "users", user.uid));
-        if (snap.exists()) profile = snap.data();
+        if (snap.exists()) {
+            profile = snap.data();
+            if (profile.role === "admin") isAdmin = true;
+        }
     } catch (error) {
         console.warn("Could not load user profile for sidebar:", error);
     }
 
-    const isAdmin = user.email === ADMIN_EMAIL || profile.role === "admin";
     const displayName = profile.fullName || user.displayName || user.email || "Member";
     const subText = profile.username ? `@${profile.username}` : (user.email || "");
     const rawPhoto = profile.photoURL || profile.photo || profile.avatar || user.photoURL || "";
