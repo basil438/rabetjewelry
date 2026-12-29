@@ -3046,6 +3046,7 @@ aside#cart-section.is-hidden,
   color: #0B1120;
 }
 
+/* Glassy filter pills matching the store's pill/header look */
 .order-filters {
   display: flex;
   flex-wrap: wrap;
@@ -3054,20 +3055,59 @@ aside#cart-section.is-hidden,
 }
 
 .filter-pill {
-  padding: 6px 14px;
+  padding: 7px 15px;
   border-radius: 999px;
-  border: 1px solid rgba(212, 175, 55, 0.35);
-  background: transparent;
+  border: 1px solid rgba(148, 163, 184, 0.28);
+  background: rgba(255, 255, 255, 0.62);
+  backdrop-filter: blur(14px);
+  -webkit-backdrop-filter: blur(14px);
   color: inherit;
-  font-size: 0.88rem;
+  font-size: 0.86rem;
+  font-weight: 500;
   cursor: pointer;
+  box-shadow: 0 6px 18px rgba(15, 23, 42, 0.06);
+  transition: transform 0.15s ease, background 0.2s ease, border-color 0.2s ease;
+}
+
+body.dark-theme .filter-pill {
+  background: rgba(24, 24, 28, 0.62);
+  border-color: rgba(212, 175, 55, 0.28);
+  box-shadow: 0 8px 22px rgba(0, 0, 0, 0.28);
+}
+
+.filter-pill:hover {
+  transform: translateY(-1px);
+  border-color: rgba(212, 175, 55, 0.55);
 }
 
 .filter-pill.is-active {
-  background: #d4af37;
-  color: #111827;
-  border-color: #d4af37;
+  background: linear-gradient(135deg, #6d5dfc 0%, #5643e4 100%);
+  color: #ffffff;
+  border-color: rgba(255, 255, 255, 0.28);
   font-weight: 600;
+  box-shadow: 0 10px 24px rgba(92, 72, 232, 0.28);
+}
+
+/* Order rows & mobile overflow protection */
+.order-row {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  align-items: flex-start;
+  gap: 12px;
+  min-width: 0;
+}
+
+.order-item {
+  flex: 1 1 260px;
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+
+.order-status,
+.order-total {
+  flex-shrink: 0;
+  white-space: nowrap;
 }
 
 .order-meta-line {
@@ -3075,63 +3115,136 @@ aside#cart-section.is-hidden,
   flex-wrap: wrap;
   gap: 8px;
   align-items: center;
-  font-size: 0.84rem;
-  opacity: 0.85;
-  margin-top: 4px;
+  font-size: 0.83rem;
+  opacity: 0.86;
+  margin-top: 6px;
 }
 
 .code-chip {
-  font-family: monospace;
-  font-size: 0.82rem;
-  padding: 2px 8px;
-  border-radius: 6px;
-  background: rgba(212, 175, 55, 0.14);
-  border: 1px solid rgba(212, 175, 55, 0.3);
+  font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+  font-size: 0.8rem;
+  padding: 3px 9px;
+  border-radius: 999px;
+  background: rgba(255, 255, 255, 0.55);
+  backdrop-filter: blur(10px);
+  -webkit-backdrop-filter: blur(10px);
+  border: 1px solid rgba(148, 163, 184, 0.26);
+  max-width: 100%;
+  overflow-wrap: anywhere;
 }
 
+body.dark-theme .code-chip {
+  background: rgba(255, 255, 255, 0.07);
+  border-color: rgba(212, 175, 55, 0.25);
+}
+
+/* Glassy action buttons */
 .order-actions {
   display: flex;
   flex-wrap: wrap;
   gap: 8px;
-  margin-top: 10px;
+  margin-top: 12px;
 }
 
 .order-action-btn,
 .order-action-link {
-  padding: 5px 11px;
-  border-radius: 8px;
+  padding: 6px 13px;
+  border-radius: 999px;
   font-size: 0.82rem;
+  font-weight: 500;
   text-decoration: none;
-  border: 1px solid rgba(212, 175, 55, 0.45);
-  background: transparent;
+  border: 1px solid rgba(148, 163, 184, 0.3);
+  background: rgba(255, 255, 255, 0.6);
+  backdrop-filter: blur(12px);
+  -webkit-backdrop-filter: blur(12px);
   color: inherit;
   cursor: pointer;
+  box-shadow: 0 4px 14px rgba(15, 23, 42, 0.05);
+  transition: transform 0.15s ease, background 0.2s ease, border-color 0.2s ease;
+}
+
+body.dark-theme .order-action-btn,
+body.dark-theme .order-action-link {
+  background: rgba(255, 255, 255, 0.08);
+  border-color: rgba(212, 175, 55, 0.26);
+}
+
+.order-action-btn:hover,
+.order-action-link:hover {
+  transform: translateY(-1px);
+  border-color: rgba(212, 175, 55, 0.6);
 }
 
 .order-action-btn.primary {
-  background: #d4af37;
+  background: linear-gradient(135deg, rgba(212, 175, 55, 0.92) 0%, rgba(180, 138, 28, 0.92) 100%);
   color: #111827;
-  border-color: #d4af37;
+  border-color: rgba(255, 255, 255, 0.35);
   font-weight: 600;
+  box-shadow: 0 8px 20px rgba(212, 175, 55, 0.25);
 }
 
+/* Fix Activity Log clashing & overflow */
+#activity-feed {
+  overflow: hidden;
+}
+
+.activity-row {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr);
+  gap: 6px 12px;
+  align-items: center;
+  padding: 12px 0;
+  border-bottom: 1px solid rgba(148, 163, 184, 0.18);
+  min-width: 0;
+}
+
+.activity-row:last-child {
+  border-bottom: none;
+}
+
+.activity-user {
+  min-width: 0;
+  overflow-wrap: anywhere;
+  font-size: 0.88rem;
+}
+
+.activity-details {
+  grid-column: 1 / -1;
+  min-width: 0;
+  overflow-wrap: anywhere;
+  line-height: 1.45;
+  font-size: 0.88rem;
+  opacity: 0.9;
+}
+
+.activity-time {
+  grid-column: 1 / -1;
+  font-size: 0.78rem;
+  opacity: 0.65;
+}
+
+/* Glassy Invoice dialog */
 dialog.invoice-dialog {
   width: min(560px, calc(100vw - 28px));
-  border: 1px solid rgba(212, 175, 55, 0.45);
-  border-radius: 16px;
+  border: 1px solid rgba(255, 255, 255, 0.35);
+  border-radius: 22px;
   padding: 22px;
-  background: #111827;
-  color: #f9fafb;
-  box-shadow: 0 24px 60px rgba(0, 0, 0, 0.45);
+  background: rgba(248, 250, 252, 0.9);
+  backdrop-filter: blur(20px);
+  -webkit-backdrop-filter: blur(20px);
+  color: #111827;
+  box-shadow: 0 24px 60px rgba(15, 23, 42, 0.28);
 }
 
-body.light-theme dialog.invoice-dialog {
-  background: #ffffff;
-  color: #111827;
+body.dark-theme dialog.invoice-dialog {
+  background: rgba(17, 24, 39, 0.9);
+  border-color: rgba(212, 175, 55, 0.35);
+  color: #f9fafb;
 }
 
 dialog.invoice-dialog::backdrop {
-  background: rgba(0, 0, 0, 0.6);
+  background: rgba(15, 23, 42, 0.45);
+  backdrop-filter: blur(4px);
 }
 
 .invoice-header {
@@ -3146,12 +3259,17 @@ dialog.invoice-dialog::backdrop {
 
 .invoice-title {
   margin: 0;
+  color: #b48a1c;
+}
+
+body.dark-theme .invoice-title {
   color: #d4af37;
 }
 
 .invoice-subtitle {
   font-size: 0.85rem;
   opacity: 0.8;
+  overflow-wrap: anywhere;
 }
 
 .invoice-items {
@@ -3171,6 +3289,7 @@ dialog.invoice-dialog::backdrop {
 .invoice-items th:last-child,
 .invoice-items td:last-child {
   text-align: right;
+  white-space: nowrap;
 }
 
 .invoice-status-line {
@@ -3182,6 +3301,7 @@ dialog.invoice-dialog::backdrop {
   margin: 0 0 10px;
   font-size: 0.85rem;
   opacity: 0.85;
+  overflow-wrap: anywhere;
 }
 
 .invoice-total-row {
@@ -3201,6 +3321,7 @@ dialog.invoice-dialog::backdrop {
 
 .invoice-footer-actions {
   display: flex;
+  flex-wrap: wrap;
   gap: 8px;
 }
 
@@ -3209,11 +3330,20 @@ dialog.invoice-dialog::backdrop {
 }
 
 .inline-gold-link {
+  color: #b48a1c;
+}
+
+body.dark-theme .inline-gold-link {
   color: #d4af37;
 }
 
 .orders-error-text {
   color: #ef4444;
+}
+
+/* Give page content room above the floating glass bottom nav */
+.main-content {
+  padding-bottom: 108px;
 }
 
 @media print {
@@ -3232,6 +3362,7 @@ dialog.invoice-dialog::backdrop {
     box-shadow: none;
     border: none;
     width: 100%;
+    backdrop-filter: none;
   }
 }
 
