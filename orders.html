@@ -11,6 +11,7 @@
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Great+Vibes&display=swap" rel="stylesheet">
   <link rel="stylesheet" href="style.css" />
+  <link rel="stylesheet" href="orders.css" />
 </head>
 <body>
 
@@ -23,7 +24,7 @@
       <a href="track.html">Order Tracking</a>
       <a href="profile.html">Customer Profile</a>
       <a href="about.html">About Store</a>
-      <a href="admin.html" class="admin-link">Admin Dashboard</a>
+      <a href="admin.html" class="admin-link" hidden>Admin Dashboard</a>
     </nav>
     <div class="user-badge" id="sidebar-user">Loading account...</div>
   </aside>
@@ -36,7 +37,7 @@
         <a href="orders.html" class="active">Orders</a>
         <a href="track.html">Tracking</a>
         <a href="profile.html">Profile</a>
-        <a href="admin.html" class="admin-link">Admin</a>
+        <a href="admin.html" class="admin-link" hidden>Admin</a>
       </nav>
     </div>
 
@@ -52,13 +53,41 @@
 
   <main class="main-content">
     <h1>My Orders</h1>
-    <p class="subtitle">Review your personal purchase history and current delivery status.</p>
+    <p class="subtitle">Review your personal purchase history, tracking codes, and printable invoices.</p>
+
+    <div class="order-filters" role="tablist" aria-label="Filter orders by status">
+      <button type="button" class="filter-pill is-active" data-filter="all">All</button>
+      <button type="button" class="filter-pill" data-filter="paid">Paid / Verified</button>
+      <button type="button" class="filter-pill" data-filter="pending">Pending</button>
+      <button type="button" class="filter-pill" data-filter="transit">In Transit</button>
+    </div>
+
     <div class="card" id="my-orders-list">Loading your orders...</div>
 
-    <h2 style="margin-top:34px;">Recent Store Activity Log</h2>
-    <p class="subtitle">Real-time database log of actions recorded across Rabet Jewelry.</p>
-    <div class="card" id="activity-feed">Loading activity logs...</div>
+    <section id="activity-section" hidden>
+      <h2 class="activity-section-heading">Recent Store Activity Log</h2>
+      <p class="subtitle">Real-time database log of actions recorded across Rabet Jewelry.</p>
+      <div class="card" id="activity-feed">Loading activity logs...</div>
+    </section>
   </main>
+
+  <dialog class="invoice-dialog" id="invoice-modal" aria-labelledby="invoice-title">
+    <div class="invoice-header">
+      <div>
+        <h2 id="invoice-title" class="invoice-title">Rabet Jewelry Invoice</h2>
+        <div id="invoice-subtitle" class="invoice-subtitle"></div>
+      </div>
+      <button type="button" class="order-action-btn no-print" id="invoice-close-btn">Close</button>
+    </div>
+    <div id="invoice-body"></div>
+    <div class="invoice-footer no-print">
+      <a id="invoice-track-link" class="order-action-link" href="track.html">Track Order</a>
+      <div class="invoice-footer-actions">
+        <button type="button" class="order-action-btn" id="invoice-copy-btn">Copy Tracking Code</button>
+        <button type="button" class="order-action-btn primary" id="invoice-print-btn">Print / Save PDF</button>
+      </div>
+    </div>
+  </dialog>
 
   <nav class="glass-bottom-nav" aria-label="Primary mobile navigation">
     <a href="index.html" class="glass-nav-item">
@@ -114,9 +143,231 @@
       getDocs
     } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
 
+    const ordersById = new Map();
+    let allUserOrders = [];
+    let activeFilter = "all";
+    let activeInvoiceOrder = null;
+
     function isStoreAdmin(user) {
       return Boolean(user && user.email === ADMIN_EMAIL && user.emailVerified);
     }
+
+    function normalizeOrder(docSnap) {
+      const o = docSnap.data();
+      const items = Array.isArray(o.items) ? o.items : [];
+
+      const itemTitle = items.length
+        ? items.map((item) => `${item.title || item.name || "Jewelry Item"} x${Number(item.qty || 1)}`).join(", ")
+        : (o.productName || o.title || "Jewelry Order");
+
+      const trackingCode = o.trackingCode || o.orderId || docSnap.id;
+      const itemCode =
+        o.productCode ||
+        o.orderId ||
+        o.trackingCode ||
+        (items[0] && (items[0].code || items[0].sku)) ||
+        docSnap.id;
+
+      const rawTotal =
+        o.verifiedAmountKes ??
+        o.totalKes ??
+        o.totalAmount ??
+        o.total ??
+        o.price ??
+        0;
+      const safeTotal = Number.isFinite(Number(rawTotal)) ? Number(rawTotal) : 0;
+
+      const status = String(o.status || "Pending");
+      const deliveryStatus = String(o.deliveryStatus || o.fulfillmentStatus || "");
+      const paymentRef = String(o.mpesaCode || o.pochiRef || "");
+      const receiptStatus = o.receiptSentAt ? "Receipt Sent" : "Receipt Pending";
+
+      const createdDate =
+        o.createdAt && typeof o.createdAt.toDate === "function"
+          ? o.createdAt.toDate().toLocaleString()
+          : (o.createdAt || "");
+
+      return {
+        id: docSnap.id,
+        raw: o,
+        items,
+        itemTitle,
+        itemCode,
+        trackingCode,
+        safeTotal,
+        status,
+        deliveryStatus,
+        paymentRef,
+        receiptStatus,
+        createdDate,
+        customerEmail: o.userEmail || o.email || o.customerEmail || ""
+      };
+    }
+
+    function matchesFilter(order, filter) {
+      const s = `${order.status} ${order.deliveryStatus}`.toLowerCase();
+      if (filter === "all") return true;
+      if (filter === "paid") return s.includes("paid") || s.includes("verified") || s.includes("confirmed");
+      if (filter === "pending") return s.includes("pending") || s.includes("unverified");
+      if (filter === "transit") return s.includes("transit") || s.includes("shipped") || s.includes("dispatch") || s.includes("delivered");
+      return true;
+    }
+
+    function renderOrdersList() {
+      const ordersBox = document.getElementById("my-orders-list");
+      if (!ordersBox) return;
+
+      const filtered = allUserOrders.filter((order) => matchesFilter(order, activeFilter));
+
+      if (!filtered.length) {
+        ordersBox.innerHTML = `<p>No orders match the <strong>${escapeHtml(activeFilter)}</strong> filter.</p>`;
+        return;
+      }
+
+      ordersBox.innerHTML = filtered.map((order) => {
+        const trackHref = `track.html?code=${encodeURIComponent(order.trackingCode)}`;
+        const supportSubject = encodeURIComponent(`Order Support: ${order.trackingCode}`);
+        const supportHref = `mailto:${encodeURIComponent(ADMIN_EMAIL || "basilosieko@gmail.com")}?subject=${supportSubject}`;
+
+        return `
+          <div class="order-row" data-order-doc-id="${escapeHtml(order.id)}">
+            <div class="order-item">
+              <strong>${escapeHtml(order.itemTitle)}</strong>
+              ${order.itemCode ? `<span class="order-code">${escapeHtml(order.itemCode)}</span>` : ""}
+              <div class="order-meta-line">
+                <span class="code-chip">Track: ${escapeHtml(order.trackingCode)}</span>
+                ${order.paymentRef ? `<span class="code-chip">Ref: ${escapeHtml(order.paymentRef)}</span>` : ""}
+                <span>${escapeHtml(order.receiptStatus)}</span>
+                ${order.deliveryStatus ? `<span>· ${escapeHtml(order.deliveryStatus)}</span>` : ""}
+                ${order.createdDate ? `<span>· ${escapeHtml(order.createdDate)}</span>` : ""}
+              </div>
+              <div class="order-actions">
+                <a class="order-action-link" href="${escapeHtml(trackHref)}">Track Order</a>
+                <button type="button" class="order-action-btn copy-code-btn" data-code="${escapeHtml(order.trackingCode)}">Copy Code</button>
+                <button type="button" class="order-action-btn primary invoice-btn" data-order-id="${escapeHtml(order.id)}">Invoice</button>
+                <a class="order-action-link" href="${escapeHtml(supportHref)}">Need Help</a>
+              </div>
+            </div>
+            <div class="order-status"><span class="badge">${escapeHtml(order.status)}</span></div>
+            <div class="order-total">KES ${order.safeTotal.toLocaleString()}</div>
+          </div>
+        `;
+      }).join("");
+    }
+
+    function openInvoiceModal(order) {
+      const dialog = document.getElementById("invoice-modal");
+      const subtitle = document.getElementById("invoice-subtitle");
+      const body = document.getElementById("invoice-body");
+      const trackLink = document.getElementById("invoice-track-link");
+      if (!dialog || !subtitle || !body || !order) return;
+
+      activeInvoiceOrder = order;
+      subtitle.textContent = `Tracking: ${order.trackingCode}${order.createdDate ? ` · ${order.createdDate}` : ""}`;
+      if (trackLink) {
+        trackLink.href = `track.html?code=${encodeURIComponent(order.trackingCode)}`;
+      }
+
+      const rowsHtml = order.items.length
+        ? order.items.map((item) => {
+            const name = escapeHtml(item.title || item.name || "Jewelry Item");
+            const qty = Number(item.qty || 1);
+            const price = Number(item.priceKes ?? item.price ?? 0);
+            const lineTotal = Number.isFinite(price) ? price * qty : 0;
+            return `
+              <tr>
+                <td>${name}</td>
+                <td>x${qty}</td>
+                <td>KES ${lineTotal.toLocaleString()}</td>
+              </tr>
+            `;
+          }).join("")
+        : `
+          <tr>
+            <td>${escapeHtml(order.itemTitle)}</td>
+            <td>x1</td>
+            <td>KES ${order.safeTotal.toLocaleString()}</td>
+          </tr>
+        `;
+
+      body.innerHTML = `
+        <p class="invoice-status-line">
+          <strong>Status:</strong> ${escapeHtml(order.status)}
+          ${order.paymentRef ? ` · <strong>Payment Ref:</strong> ${escapeHtml(order.paymentRef)}` : ""}
+        </p>
+        ${order.customerEmail ? `<p class="invoice-customer-line"><strong>Customer:</strong> ${escapeHtml(order.customerEmail)}</p>` : ""}
+        <table class="invoice-items">
+          <thead>
+            <tr>
+              <th>Item</th>
+              <th>Qty</th>
+              <th>Amount</th>
+            </tr>
+          </thead>
+          <tbody>${rowsHtml}</tbody>
+        </table>
+        <div class="invoice-total-row">
+          <span>Total</span>
+          <span>KES ${order.safeTotal.toLocaleString()}</span>
+        </div>
+      `;
+
+      if (typeof dialog.showModal === "function") {
+        dialog.showModal();
+      }
+    }
+
+    async function copyText(text, btn) {
+      if (!text) return;
+      try {
+        await navigator.clipboard.writeText(text);
+        if (btn) {
+          const prev = btn.textContent;
+          btn.textContent = "Copied!";
+          setTimeout(() => { btn.textContent = prev; }, 1400);
+        }
+      } catch {
+        window.prompt("Copy your order tracking code:", text);
+      }
+    }
+
+    document.querySelectorAll(".filter-pill").forEach((pill) => {
+      pill.addEventListener("click", () => {
+        activeFilter = pill.dataset.filter || "all";
+        document.querySelectorAll(".filter-pill").forEach((el) => {
+          el.classList.toggle("is-active", el === pill);
+        });
+        renderOrdersList();
+      });
+    });
+
+    document.getElementById("my-orders-list")?.addEventListener("click", (e) => {
+      const copyBtn = e.target.closest(".copy-code-btn");
+      if (copyBtn) {
+        copyText(copyBtn.dataset.code || "", copyBtn);
+        return;
+      }
+
+      const invoiceBtn = e.target.closest(".invoice-btn");
+      if (invoiceBtn) {
+        const order = ordersById.get(invoiceBtn.dataset.orderId || "");
+        if (order) openInvoiceModal(order);
+      }
+    });
+
+    document.getElementById("invoice-close-btn")?.addEventListener("click", () => {
+      document.getElementById("invoice-modal")?.close();
+    });
+
+    document.getElementById("invoice-copy-btn")?.addEventListener("click", (e) => {
+      if (activeInvoiceOrder) {
+        copyText(activeInvoiceOrder.trackingCode, e.currentTarget);
+      }
+    });
+
+    document.getElementById("invoice-print-btn")?.addEventListener("click", () => {
+      window.print();
+    });
 
     function renderActivityRows(feed, snap) {
       if (snap.empty) {
@@ -146,17 +397,12 @@
       });
     }
 
-    async function loadActivityLogs(user) {
+    async function loadActivityLogs(user, isAdmin) {
       const feed = document.getElementById("activity-feed");
-      if (!feed) return;
+      if (!feed || !isAdmin) return;
 
       if (!user) {
-        feed.innerHTML = `<p>Please <a href="profile.html" style="color:#d4af37;">sign in</a> to view store activity logs.</p>`;
-        return;
-      }
-
-      if (!isStoreAdmin(user)) {
-        feed.innerHTML = `<p style="color:#94a3b8;">Activity logs are restricted to store administrators.</p>`;
+        feed.innerHTML = `<p>Please <a href="profile.html" class="inline-gold-link">sign in</a> to view store activity logs.</p>`;
         return;
       }
 
@@ -168,19 +414,30 @@
         renderActivityRows(feed, snap);
       } catch (err) {
         console.error("Failed to load activity logs:", err);
-        feed.innerHTML = `<p style="color:#ef4444;">Unable to load activity logs (${escapeHtml(err.code || err.message)}).</p>`;
+        feed.innerHTML = `<p class="orders-error-text">Unable to load activity logs (${escapeHtml(err.code || err.message)}).</p>`;
       }
     }
 
     onAuthStateChanged(auth, async (user) => {
+      const isAdmin = isStoreAdmin(user);
+
+      document.querySelectorAll(".admin-link").forEach((el) => {
+        el.hidden = !isAdmin;
+      });
+
+      const activitySection = document.getElementById("activity-section");
+      if (activitySection) {
+        activitySection.hidden = !isAdmin;
+      }
+
       const ordersBox = document.getElementById("my-orders-list");
 
-      await loadActivityLogs(user);
+      await loadActivityLogs(user, isAdmin);
 
       if (!ordersBox) return;
 
       if (!user) {
-        ordersBox.innerHTML = `<p>Please <a href="profile.html" style="color:#d4af37;">sign in</a> to view your personal orders.</p>`;
+        ordersBox.innerHTML = `<p>Please <a href="profile.html" class="inline-gold-link">sign in</a> to view your personal orders.</p>`;
         return;
       }
 
@@ -189,34 +446,24 @@
         const snapshot = await getDocs(q);
 
         if (snapshot.empty) {
-          ordersBox.innerHTML = `<p>No orders placed yet. Visit <a href="index.html" style="color:#d4af37;">Products Catalog</a> to place one.</p>`;
+          allUserOrders = [];
+          ordersById.clear();
+          ordersBox.innerHTML = `<p>No orders placed yet. Visit <a href="index.html" class="inline-gold-link">Products Catalog</a> to place one.</p>`;
           return;
         }
 
-        ordersBox.innerHTML = "";
+        ordersById.clear();
+        allUserOrders = [];
         snapshot.forEach((docSnap) => {
-          const o = docSnap.data();
-
-          const itemTitle = Array.isArray(o.items) && o.items.length
-            ? o.items.map((item) => `${item.name || "Item"} x${Number(item.qty || 1)}`).join(", ")
-            : (o.productName || "Jewelry Order");
-
-          const itemCode = o.productCode || (Array.isArray(o.items) && o.items[0]?.code) || "";
-          const rawTotal = o.totalAmount ?? o.total ?? o.price ?? 0;
-          const safeTotal = Number.isFinite(Number(rawTotal)) ? Number(rawTotal) : 0;
-
-          ordersBox.innerHTML += `
-            <div class="order-row">
-              <div class="order-item"><strong>${escapeHtml(itemTitle)}</strong> <span class="order-code">${escapeHtml(itemCode)}</span></div>
-              <div class="order-tracking">${escapeHtml(o.trackingCode || "")}</div>
-              <div class="order-status"><span class="badge">${escapeHtml(o.status || "Pending")}</span></div>
-              <div class="order-total">KES ${safeTotal.toLocaleString()}</div>
-            </div>
-          `;
+          const normalized = normalizeOrder(docSnap);
+          ordersById.set(normalized.id, normalized);
+          allUserOrders.push(normalized);
         });
+
+        renderOrdersList();
       } catch (err) {
         console.error("Failed to load personal orders:", err);
-        ordersBox.innerHTML = `<p style="color:#ef4444;">Unable to load orders right now.</p>`;
+        ordersBox.innerHTML = `<p class="orders-error-text">Unable to load orders right now.</p>`;
       }
     });
 
