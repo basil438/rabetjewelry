@@ -3046,6 +3046,195 @@ aside#cart-section.is-hidden,
   color: #0B1120;
 }
 
+.order-filters {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin-bottom: 16px;
+}
+
+.filter-pill {
+  padding: 6px 14px;
+  border-radius: 999px;
+  border: 1px solid rgba(212, 175, 55, 0.35);
+  background: transparent;
+  color: inherit;
+  font-size: 0.88rem;
+  cursor: pointer;
+}
+
+.filter-pill.is-active {
+  background: #d4af37;
+  color: #111827;
+  border-color: #d4af37;
+  font-weight: 600;
+}
+
+.order-meta-line {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  align-items: center;
+  font-size: 0.84rem;
+  opacity: 0.85;
+  margin-top: 4px;
+}
+
+.code-chip {
+  font-family: monospace;
+  font-size: 0.82rem;
+  padding: 2px 8px;
+  border-radius: 6px;
+  background: rgba(212, 175, 55, 0.14);
+  border: 1px solid rgba(212, 175, 55, 0.3);
+}
+
+.order-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin-top: 10px;
+}
+
+.order-action-btn,
+.order-action-link {
+  padding: 5px 11px;
+  border-radius: 8px;
+  font-size: 0.82rem;
+  text-decoration: none;
+  border: 1px solid rgba(212, 175, 55, 0.45);
+  background: transparent;
+  color: inherit;
+  cursor: pointer;
+}
+
+.order-action-btn.primary {
+  background: #d4af37;
+  color: #111827;
+  border-color: #d4af37;
+  font-weight: 600;
+}
+
+dialog.invoice-dialog {
+  width: min(560px, calc(100vw - 28px));
+  border: 1px solid rgba(212, 175, 55, 0.45);
+  border-radius: 16px;
+  padding: 22px;
+  background: #111827;
+  color: #f9fafb;
+  box-shadow: 0 24px 60px rgba(0, 0, 0, 0.45);
+}
+
+body.light-theme dialog.invoice-dialog {
+  background: #ffffff;
+  color: #111827;
+}
+
+dialog.invoice-dialog::backdrop {
+  background: rgba(0, 0, 0, 0.6);
+}
+
+.invoice-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-start;
+  gap: 12px;
+  border-bottom: 1px solid rgba(212, 175, 55, 0.3);
+  padding-bottom: 12px;
+  margin-bottom: 14px;
+}
+
+.invoice-title {
+  margin: 0;
+  color: #d4af37;
+}
+
+.invoice-subtitle {
+  font-size: 0.85rem;
+  opacity: 0.8;
+}
+
+.invoice-items {
+  width: 100%;
+  border-collapse: collapse;
+  margin: 12px 0 16px;
+  font-size: 0.9rem;
+}
+
+.invoice-items th,
+.invoice-items td {
+  padding: 8px 6px;
+  border-bottom: 1px solid rgba(148, 163, 184, 0.2);
+  text-align: left;
+}
+
+.invoice-items th:last-child,
+.invoice-items td:last-child {
+  text-align: right;
+}
+
+.invoice-status-line {
+  margin: 0 0 6px;
+  font-size: 0.9rem;
+}
+
+.invoice-customer-line {
+  margin: 0 0 10px;
+  font-size: 0.85rem;
+  opacity: 0.85;
+}
+
+.invoice-total-row {
+  display: flex;
+  justify-content: space-between;
+  font-size: 1.05rem;
+  font-weight: 700;
+}
+
+.invoice-footer {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  gap: 10px;
+  margin-top: 16px;
+}
+
+.invoice-footer-actions {
+  display: flex;
+  gap: 8px;
+}
+
+.activity-section-heading {
+  margin-top: 34px;
+}
+
+.inline-gold-link {
+  color: #d4af37;
+}
+
+.orders-error-text {
+  color: #ef4444;
+}
+
+@media print {
+  .sidebar,
+  .posh-header,
+  .glass-bottom-nav,
+  .order-filters,
+  .order-actions,
+  #activity-section,
+  .no-print {
+    display: none !important;
+  }
+
+  dialog.invoice-dialog {
+    position: static;
+    box-shadow: none;
+    border: none;
+    width: 100%;
+  }
+}
+
 /* =========================================================
    QUICK-VIEW MODAL & PRODUCT REVIEWS (GLASS DIALOG)
    ========================================================= */
