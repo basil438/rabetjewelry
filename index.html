@@ -4,14 +4,15 @@
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <title>RABET JEWELRY - Wear The Moment</title>
-    <link rel="icon" type="image/jpeg" href="logo.jpeg" />
-    <link rel="shortcut icon" type="image/jpeg" href="logo.jpeg" />
-    <link rel="apple-touch-icon" href="logo.jpeg" />
+    <link rel="icon" type="image/jpeg" href="./logo.jpeg" />
+    <link rel="shortcut icon" type="image/jpeg" href="./logo.jpeg" />
+    <link rel="apple-touch-icon" href="./logo.jpeg" />
 
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-    <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,600;0,700;1,600&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,600;0,700;1,600&family=Great+Vibes&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
     <link rel="stylesheet" href="style.css">
+    <link rel="stylesheet" href="welcome.css">
 </head>
 
 <body>
@@ -309,7 +310,7 @@
           <div class="stars">★★★★★</div>
           <p class="quote">"Absolutely stunning jewelry! The quality is beyond expectations. Refined, radiant, and turned heads immediately."</p>
           <div class="author-row">
-            <img src="logo.jpeg" alt="Rabet Basil" class="author-avatar">
+            <img src="./logo.jpeg" alt="Rabet Basil" class="author-avatar">
             <div>
               <h4>Basil Osieko</h4>
               <p>Verified Customer</p>
@@ -490,7 +491,8 @@
           });
         });
 
-        const featuredSummary = Array.from(document.querySelectorAll("#product-grid .product-card"))
+        const featuredCards = Array.from(document.querySelectorAll("#product-grid .product-card"));
+        const featuredSummary = featuredCards
           .map((card) => {
             const name = card.querySelector("h3")?.textContent.trim();
             const price = card.querySelector(".price")?.textContent.trim();
@@ -500,6 +502,31 @@
           .join(" | ");
         if (featuredSummary) {
           window.RABET_CATALOG_SUMMARY = featuredSummary;
+        }
+
+        const featuredItems = featuredCards
+          .map((card) => {
+            const name = card.querySelector("h3")?.textContent.trim();
+            if (!name) return null;
+            const priceText = card.querySelector(".price")?.textContent || "0";
+            const price = Number(priceText.replace(/[^\d.]/g, "")) || 0;
+            const image = card.querySelector("img")?.getAttribute("src") || "";
+            const id = card.dataset.id || name.toLowerCase().replace(/\s+/g, "-");
+            return {
+              id,
+              code: "",
+              name,
+              category: "Featured",
+              price,
+              stock: 99,
+              image,
+              href: "catalog.html"
+            };
+          })
+          .filter(Boolean);
+        if (featuredItems.length) {
+          window.RABET_CATALOG_ITEMS = featuredItems;
+          window.dispatchEvent(new CustomEvent("rabet:catalog-loaded", { detail: { items: featuredItems } }));
         }
       })();
     </script>
@@ -745,12 +772,30 @@
             count = snap.size;
             if (!snap.empty) {
               const items = [];
+              const structured = [];
               snap.forEach((docSnap) => {
                 const d = docSnap.data() || {};
-                if (d.name) items.push(`${d.name}: KSh ${Number(d.price || 0).toLocaleString()}`);
+                const name = d.name || d.title;
+                if (name) {
+                  items.push(`${name}: KSh ${Number(d.price || 0).toLocaleString()}`);
+                  structured.push({
+                    id: docSnap.id,
+                    code: d.code || d.sku || "",
+                    name,
+                    category: d.category || "Collection",
+                    price: Number(d.price || 0),
+                    stock: Number(d.stock ?? 0),
+                    image: d.image || d.imageUrl || "",
+                    href: "catalog.html"
+                  });
+                }
               });
               if (items.length) {
                 window.RABET_CATALOG_SUMMARY = items.slice(0, 40).join(" | ");
+              }
+              if (structured.length) {
+                window.RABET_CATALOG_ITEMS = structured.slice(0, 60);
+                window.dispatchEvent(new CustomEvent("rabet:catalog-loaded", { detail: { items: window.RABET_CATALOG_ITEMS } }));
               }
             }
           }
