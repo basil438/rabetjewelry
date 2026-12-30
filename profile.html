@@ -1,17 +1,17 @@
-
 <!DOCTYPE html>
 <html lang="en">
 <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <title>Customer Profile | Rabet Jewelry</title>
-    <link rel="icon" type="image/jpeg" href="/rabetjewelry/logo.jpeg" />
-    <link rel="shortcut icon" type="image/jpeg" href="/rabetjewelry/logo.jpeg" />
-    <link rel="apple-touch-icon" href="/rabetjewelry/logo.jpeg" />
+    <link rel="icon" type="image/jpeg" href="./logo.jpeg" />
+    <link rel="shortcut icon" type="image/jpeg" href="./logo.jpeg" />
+    <link rel="apple-touch-icon" href="./logo.jpeg" />
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
     <link href="https://fonts.googleapis.com/css2?family=Great+Vibes&display=swap" rel="stylesheet">
     <link rel="stylesheet" href="style.css" />
+    <link rel="stylesheet" href="welcome.css" />
     <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" />
     <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
 </head>
@@ -25,7 +25,7 @@
             <a href="track.html">Order Tracking</a>
             <a href="profile.html" class="active">Customer Profile</a>
             <a href="about.html">About Store</a>
-            <a href="admin.html" class="admin-link">Admin Dashboard</a>
+            <a href="admin.html" class="admin-link" hidden>Admin Dashboard</a>
         </nav>
         <div class="user-badge" id="sidebar-user">Loading account...</div>
     </aside>
@@ -38,7 +38,7 @@
           <a href="orders.html">Orders</a>
           <a href="track.html">Tracking</a>
           <a href="profile.html" class="active">Profile</a>
-          <a href="admin.html" class="admin-link">Admin</a>
+          <a href="admin.html" class="admin-link" hidden>Admin</a>
         </nav>
       </div>
 
@@ -173,7 +173,7 @@
     </nav>
 
     <script type="module">
-        import { auth, db, logStoreActivity, renderSidebarUser, safeUrl } from "./firebase-config.js";
+        import { auth, db, ADMIN_EMAIL, logStoreActivity, renderSidebarUser, safeUrl } from "./firebase-config.js";
         import {
             createUserWithEmailAndPassword,
             signInWithEmailAndPassword,
@@ -197,6 +197,10 @@
         let selectedCoords = { lat: -1.3961, lng: 36.7595 };
         let currentUser = null;
         let currentProfile = {};
+
+        function isStoreAdmin(user) {
+            return Boolean(user && user.email === ADMIN_EMAIL && user.emailVerified);
+        }
 
         function showStatus(message, isError = false) {
             if (!statusMsg) return;
@@ -289,6 +293,11 @@
 
         onAuthStateChanged(auth, async (user) => {
             currentUser = user;
+            const isAdmin = isStoreAdmin(user);
+            document.querySelectorAll(".admin-link").forEach((el) => {
+                el.hidden = !isAdmin;
+            });
+
             if (user) {
                 authForms.style.display = "none";
                 profileView.style.display = "block";
@@ -521,11 +530,11 @@
 
         function applyRabetTheme(theme) {
             const isDark = theme === "dark";
-            document.body.classList.toggle("dark-gold", isDark);
             document.body.classList.toggle("dark-theme", isDark);
+            document.body.classList.toggle("light-theme", !isDark);
             if (themeToggle) {
                 themeToggle.setAttribute("aria-pressed", String(isDark));
-                themeToggle.textContent = isDark ? "☀ Light" : "☾ Dark Gold";
+                themeToggle.textContent = isDark ? "☀︎ Light" : "☾ Dark Gold";
             }
         }
 
@@ -538,7 +547,7 @@
         applyRabetTheme(savedTheme);
 
         themeToggle?.addEventListener("click", () => {
-            const nextTheme = document.body.classList.contains("dark-gold") ? "light" : "dark";
+            const nextTheme = document.body.classList.contains("dark-theme") ? "light" : "dark";
             try {
                 localStorage.setItem(THEME_STORAGE_KEY, nextTheme);
             } catch {
@@ -549,5 +558,6 @@
     </script>
 
     <script type="module" src="./ai-concierge.js"></script>
+    <script src="welcome-modal.js" defer></script>
 </body>
 </html>
