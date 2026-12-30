@@ -35,6 +35,8 @@ const firebaseConfig = {
 };
 
 const SELLER_WHATSAPP_NUMBER = "254119871223";
+const SELLER_DISPLAY_PHONE = "+254 119 871 223";
+const DEFAULT_WA_MESSAGE = "Hello Rabet Jewelry I need your assistance";
 const LOCAL_ORDERS_KEY = "rabet_concierge_orders";
 const ORDER_ID_REGEX = /\b((?:RBJ|TRK)-[A-Z0-9-]+)\b/i;
 
@@ -69,6 +71,9 @@ const model = getGenerativeModel(ai, {
   systemInstruction: `You are the Rabet Jewelry AI Concierge.
 Be warm, concise, and helpful. Help shoppers compare pieces, explain sizing and care,
 guide them to checkout or order tracking, and recommend WhatsApp for custom orders.
+When sharing the seller's WhatsApp contact, ALWAYS use ${SELLER_DISPLAY_PHONE} and the link:
+https://wa.me/${SELLER_WHATSAPP_NUMBER}?text=${encodeURIComponent(DEFAULT_WA_MESSAGE)}
+Never use or invent placeholder numbers like 254700000000.
 Never invent prices, discounts, or stock counts that are not in the catalog summary.
 Do NOT claim an order is recorded or that a payment prompt was sent unless the user actually
 submitted an order through the concierge order flow.`
@@ -78,7 +83,7 @@ function generateTrackingCode() {
   return "TRK-" + Math.random().toString(36).substring(2, 8).toUpperCase();
 }
 
-function buildWhatsAppUrl(text) {
+function buildWhatsAppUrl(text = DEFAULT_WA_MESSAGE) {
   return `https://wa.me/${SELLER_WHATSAPP_NUMBER}?text=${encodeURIComponent(text)}`;
 }
 
@@ -324,7 +329,7 @@ if (!document.getElementById("rabet-ai-fab")) {
       <button type="button" class="rabet-concierge-chip" data-nav="catalog.html">Shop</button>
       <button type="button" class="rabet-concierge-chip" data-nav="cart.html">Cart</button>
       <button type="button" class="rabet-concierge-chip" data-nav="track.html">Track Order</button>
-      <a class="rabet-concierge-chip" href="${buildWhatsAppUrl("Hi Rabet Jewelry, I would like to chat with the seller.")}" target="_blank" rel="noopener noreferrer">Chat Seller</a>
+      <a class="rabet-concierge-chip" href="${buildWhatsAppUrl()}" target="_blank" rel="noopener noreferrer">Chat Seller</a>
     </div>
     <div id="rabet-ai-messages" aria-live="polite"></div>
     <form id="rabet-ai-form">
@@ -407,7 +412,7 @@ if (!document.getElementById("rabet-ai-fab")) {
     [
       { label: "Shop Catalog", href: "catalog.html" },
       { label: "Cart", href: "cart.html" },
-      { label: "Chat Seller", href: buildWhatsAppUrl("Hi Rabet Jewelry, I need assistance."), external: true }
+      { label: "Chat Seller", href: buildWhatsAppUrl(), external: true }
     ]
   );
 
@@ -538,7 +543,7 @@ if (!document.getElementById("rabet-ai-fab")) {
       const target = navTargets[0];
       appendMessage("assistant", `Opening ${target.label}…`, [
         { label: target.label, href: target.href },
-        { label: "Chat Seller", href: buildWhatsAppUrl("Hi Rabet Jewelry, I need help."), external: true }
+        { label: "Chat Seller", href: buildWhatsAppUrl(), external: true }
       ]);
       window.location.href = target.href;
       sendBtn.disabled = false;
@@ -558,7 +563,7 @@ if (!document.getElementById("rabet-ai-fab")) {
       if (wantsSellerChat || actions.length === 0) {
         actions.push({
           label: "Chat with Seller (WhatsApp)",
-          href: buildWhatsAppUrl(`Hi Rabet Jewelry, regarding: ${prompt}`),
+          href: buildWhatsAppUrl(),
           external: true
         });
       }
@@ -576,7 +581,7 @@ if (!document.getElementById("rabet-ai-fab")) {
           { label: "Open Cart", href: "cart.html" },
           {
             label: "Chat with Seller (WhatsApp)",
-            href: buildWhatsAppUrl(`Hi Rabet Jewelry, I need help with: ${prompt}`),
+            href: buildWhatsAppUrl(),
             external: true
           }
         ]
