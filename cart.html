@@ -4,13 +4,14 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>Cart &amp; Order Tracker | Rabet Jewelry</title>
-  <link rel="icon" type="image/jpeg" href="/rabetjewelry/logo.jpeg" />
-  <link rel="shortcut icon" type="image/jpeg" href="/rabetjewelry/logo.jpeg" />
-  <link rel="apple-touch-icon" href="/rabetjewelry/logo.jpeg" />
+  <link rel="icon" type="image/jpeg" href="./logo.jpeg" />
+  <link rel="shortcut icon" type="image/jpeg" href="./logo.jpeg" />
+  <link rel="apple-touch-icon" href="./logo.jpeg" />
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Great+Vibes&display=swap" rel="stylesheet">
   <link rel="stylesheet" href="style.css" />
+  <link rel="stylesheet" href="welcome.css" />
 </head>
 <body>
   <header class="cart-topbar">
@@ -208,6 +209,7 @@
 
     const DELIVERY_FEE = 0;
     const CONCIERGE_ORDERS_KEY = "rabet_concierge_orders";
+    const DEFAULT_WA_MESSAGE = "Hello Rabet Jewelry I need your assistance";
 
     function getStageIndex(rawStatus = "") {
       const s = String(rawStatus).toLowerCase().trim();
@@ -271,7 +273,7 @@
       const subtotal = cart.reduce((sum, item) => sum + item.price * item.qty, 0);
       const note = noteInput?.value.trim();
 
-      let msg = `Hello Rabet Jewelry! I have a question about these items in my bag before ordering:\n\n`;
+      let msg = `${DEFAULT_WA_MESSAGE}\n\n`;
       msg += lines.join("\n");
       msg += `\n\nSubtotal: ${formatKES(subtotal)}`;
       if (note) msg += `\nNote/Location: ${note}`;
@@ -318,7 +320,7 @@
           );
           const syncLabel = order.savedToFirestore ? "Synced to Admin" : "Local only (send on WhatsApp)";
           const waHref = escapeHtml(buildConciergeOrderWhatsApp(order));
-          const trackHref = `track.html?ref=${encodeURIComponent(order.trackingCode || "")}`;
+          const trackHref = `track.html?code=${encodeURIComponent(order.trackingCode || "")}`;
 
           return `
             <div class="cart-item-row" style="grid-template-columns: 1fr auto; gap: 10px;">
@@ -354,6 +356,19 @@
           .join(" | ");
       }
 
+      if (cart.length) {
+        window.RABET_CATALOG_ITEMS = cart.map((item, idx) => ({
+          id: String(item.id || item.name || idx),
+          code: item.code || "",
+          name: item.name || "Jewelry Item",
+          category: item.category || "Bag",
+          price: Number(item.price || 0),
+          stock: Math.max(1, Number(item.stock ?? 99)),
+          image: item.image || item.img || item.imageUrl || item.photo || "./logo.jpeg",
+          href: "cart.html"
+        }));
+      }
+
       if (!cart.length) {
         listEl.innerHTML = `<p class="empty-cart-state">Your bag is currently empty.</p>`;
         return;
@@ -363,7 +378,7 @@
         .map((item, idx) => {
           const safeName = escapeHtml(item.name || "Jewelry Item");
           const rawImg = item.image || item.img || item.imageUrl || item.photo || "";
-          const safeImg = safeUrl(rawImg) || "/rabetjewelry/logo.jpeg";
+          const safeImg = safeUrl(rawImg) || "./logo.jpeg";
           const qty = Math.max(1, Number(item.qty || 1));
           const price = Number(item.price || 0);
 
@@ -390,7 +405,7 @@
         img.addEventListener("error", () => {
           if (img.dataset.fallbackApplied) return;
           img.dataset.fallbackApplied = "1";
-          img.src = "/rabetjewelry/logo.jpeg";
+          img.src = "./logo.jpeg";
         });
       });
     }
@@ -413,9 +428,7 @@
     // Chat with Seller BEFORE ordering
     document.getElementById("chat-seller-btn").addEventListener("click", () => {
       const cart = getCart();
-      const text = cart.length
-        ? buildCartText(cart)
-        : "Hello Rabet Jewelry! I'd like to ask about your jewelry before placing an order.";
+      const text = cart.length ? buildCartText(cart) : DEFAULT_WA_MESSAGE;
       window.open(`https://wa.me/${PAYMENT_CONFIG.whatsappSeller}?text=${encodeURIComponent(text)}`, "_blank", "noopener,noreferrer");
     });
 
@@ -545,5 +558,6 @@
   </script>
 
   <script type="module" src="ai-concierge.js"></script>
+  <script src="welcome-modal.js" defer></script>
 </body>
 </html>
