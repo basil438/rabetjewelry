@@ -39,6 +39,27 @@ const DEFAULT_WA_MESSAGE = "Hello Rabet Jewelry I need your assistance";
 const LOCAL_ORDERS_KEY = "rabet_concierge_orders";
 const ORDER_ID_REGEX = /\b((?:RBJ|TRK)-[A-Z0-9-]+)\b/i;
 
+const AI_MODEL_ID = "gemini-3.5-flash-lite";
+const AI_FALLBACK_MODEL_ID = "gemini-4-hydrogen";
+const AI_REQUEST_TIMEOUT_MS = 12000;
+
+const CONCIERGE_SYSTEM_INSTRUCTION = `You are the Rabet Jewelry AI Concierge — a warm, concise, knowledgeable all-in-one store assistant.
+You help shoppers with:
+1. Product discovery: recommend pieces from the live catalog summary, compare options, match budgets in KES, and explain styling, sizing, and jewelry care.
+2. Cart & checkout: explain how to add items, review their cart, and pay via M-Pesa Pochi.
+3. Order tracking & invoices: remind shoppers they can paste an Order ID (RBJ-... or TRK-...) right here, view the live timeline on track.html, or open orders.html to print/save their PDF invoice.
+4. Email receipts: if a customer says they didn't receive a receipt, remind them to check their Spam/Junk folder and mark it "Not Spam".
+5. Delivery & packaging: orders are packed in a Signature Rabet Box. Do not invent exact delivery fees or unconfirmed dates—guide them to confirm courier quotes with the seller if needed.
+6. Refunds, exchanges, cancellations & custom orders: explain politely that the seller handles these personally and link to WhatsApp.
+
+Seller WhatsApp: ${SELLER_DISPLAY_PHONE}
+Link: https://wa.me/${SELLER_WHATSAPP_NUMBER}?text=${encodeURIComponent(DEFAULT_WA_MESSAGE)}
+
+Rules:
+- Never use or invent placeholder numbers like 254700000000.
+- Never invent prices, discounts, stock counts, or delivery fees not in the context provided.
+- Never claim an order is placed or payment is verified unless it happened through the concierge order flow or Firestore lookup.`;
+
 const PAGE_LINKS = [
   { key: "catalog", label: "Shop Catalog", href: "catalog.html" },
   { key: "cart", label: "Open Cart", href: "cart.html" },
@@ -64,24 +85,14 @@ initializeAppCheck(app, {
 
 const ai = getAI(app, { backend: new GoogleAIBackend() });
 
-const model = getGenerativeModel(ai, {
-  model: "gemini-3.5-flash-lite",
-  systemInstruction: `You are the Rabet Jewelry AI Concierge — a warm, concise, knowledgeable all-in-one store assistant.
-You help shoppers with:
-1. Product discovery: recommend pieces from the live catalog summary, compare options, match budgets in KES, and explain styling, sizing, and jewelry care.
-2. Cart & checkout: explain how to add items, review their cart, and pay via M-Pesa Pochi.
-3. Order tracking & invoices: remind shoppers they can paste an Order ID (RBJ-... or TRK-...) right here, view the live timeline on track.html, or open orders.html to print/save their PDF invoice.
-4. Email receipts: if a customer says they didn't receive a receipt, remind them to check their Spam/Junk folder and mark it "Not Spam".
-5. Delivery & packaging: orders are packed in a Signature Rabet Box. Do not invent exact delivery fees or unconfirmed dates—guide them to confirm courier quotes with the seller if needed.
-6. Refunds, exchanges, cancellations & custom orders: explain politely that the seller handles these personally and link to WhatsApp.
+const primaryModel = getGenerativeModel(ai, {
+  model: AI_MODEL_ID,
+  systemInstruction: CONCIERGE_SYSTEM_INSTRUCTION
+});
 
-Seller WhatsApp: ${SELLER_DISPLAY_PHONE}
-Link: https://wa.me/${SELLER_WHATSAPP_NUMBER}?text=${encodeURIComponent(DEFAULT_WA_MESSAGE)}
-
-Rules:
-- Never use or invent placeholder numbers like 254700000000.
-- Never invent prices, discounts, stock counts, or delivery fees not in the context provided.
-- Never claim an order is placed or payment is verified unless it happened through the concierge order flow or Firestore lookup.`
+const fallbackModel = getGenerativeModel(ai, {
+  model: AI_FALLBACK_MODEL_ID,
+  systemInstruction: CONCIERGE_SYSTEM_INSTRUCTION
 });
 
 function generateTrackingCode() {
@@ -146,6 +157,24 @@ function findMatchingCatalogCards(prompt, maxCards = 3) {
       image: resolveSafeImageUrl(item.image || item.img || item.photoURL),
       href: item.href || "catalog.html"
     }));
+}
+
+function isCatalogBrowsePrompt(prompt = "") {
+  return /\b(catalog|catalogue|explore|browse|collection|pieces|necklaces|watches|handbags|totebags|chestbags|fannypacks|sidebags|bracelets)\b/i.test(
+    prompt
+  );
+}
+
+async function sendWithTimeout(chatSession, message, timeoutMs = AI_REQUEST_TIMEOUT_MS) {
+  let timerId;
+  const timeoutPromise = new Promise((_, reject) => {
+    timerId = setTimeout(() => reject(new Error("AI request timed out")), timeoutMs);
+  });
+  try {
+    return await Promise.race([chatSession.sendMessage(message), timeoutPromise]);
+  } finally {
+    clearTimeout(timerId);
+  }
 }
 
 function saveLocalOrder(order) {
@@ -460,7 +489,8 @@ if (!document.getElementById("rabet-ai-fab")) {
   const input = panel.querySelector("#rabet-ai-input");
   const sendBtn = panel.querySelector(".rabet-ai-send");
 
-  const chat = model.startChat();
+  let primaryChat = primaryModel.startChat();
+  let fallbackChat = null;
 
   function setOpen(open) {
     panel.classList.toggle("is-closed", !open);
@@ -731,15 +761,46 @@ if (!document.getElementById("rabet-ai-fab")) {
       return;
     }
 
+    // 4. Local catalog browse fast-path when catalog items are already loaded
+    const matchedCards = findMatchingCatalogCards(prompt, 3);
+    if (isCatalogBrowsePrompt(prompt) && (matchedCards.length || Array.isArray(window.RABET_CATALOG_ITEMS) && window.RABET_CATALOG_ITEMS.length)) {
+      const cards = matchedCards.length
+        ? matchedCards
+        : buildItemCards(window.RABET_CATALOG_ITEMS, "catalog.html", 3);
+      appendMessage(
+        "assistant",
+        "Here are pieces from our catalog—tap any item to view it or open the full catalog:",
+        [
+          { label: "Shop Catalog", href: "catalog.html" },
+          { label: "Open Cart", href: "cart.html" },
+          { label: "Chat Seller", href: buildWhatsAppUrl(), external: true }
+        ],
+        cards
+      );
+      sendBtn.disabled = false;
+      return;
+    }
+
     const pending = appendMessage("assistant", "Thinking…");
+    const catalogContext = window.RABET_CATALOG_SUMMARY
+      ? `\n\n[Live catalog summary: ${window.RABET_CATALOG_SUMMARY}]`
+      : "";
+    const outboundMessage = `${prompt}${catalogContext}`;
 
     try {
-      const catalogContext = window.RABET_CATALOG_SUMMARY
-        ? `\n\n[Live catalog summary: ${window.RABET_CATALOG_SUMMARY}]`
-        : "";
-      const response = await chat.sendMessage(`${prompt}${catalogContext}`);
-      const reply = response.response.text()?.trim() || "How can I help you today?";
+      let response;
+      try {
+        response = await sendWithTimeout(primaryChat, outboundMessage, AI_REQUEST_TIMEOUT_MS);
+      } catch (primaryErr) {
+        console.warn("Primary AI model failed, retrying fallback model:", primaryErr);
+        if (!fallbackChat) {
+          fallbackChat = fallbackModel.startChat();
+        }
+        response = await sendWithTimeout(fallbackChat, outboundMessage, AI_REQUEST_TIMEOUT_MS);
+        primaryChat = fallbackChat;
+      }
 
+      const reply = response.response.text()?.trim() || "How can I help you today?";
       const actions = navTargets.map((t) => ({ label: t.label, href: t.href }));
       if (wantsSellerChat || actions.length === 0) {
         actions.push({
@@ -749,16 +810,21 @@ if (!document.getElementById("rabet-ai-fab")) {
         });
       }
 
-      const cards = findMatchingCatalogCards(prompt, 3);
-
       pending.remove();
-      appendMessage("assistant", reply, actions, cards);
+      appendMessage("assistant", reply, actions, matchedCards);
     } catch (err) {
       console.error("Rabet AI Concierge error:", err);
       pending.remove();
+
+      const fallbackCards = matchedCards.length
+        ? matchedCards
+        : buildItemCards(window.RABET_CATALOG_ITEMS || [], "catalog.html", 3);
+
       appendMessage(
         "assistant",
-        "Unable to reach the AI right now. You can open a page or chat directly with the seller on WhatsApp.",
+        fallbackCards.length
+          ? "Live AI timed out, so here are pieces from the catalog right now:"
+          : "Unable to reach the AI right now. You can open a page or chat directly with the seller on WhatsApp.",
         [
           { label: "Shop Catalog", href: "catalog.html" },
           { label: "Open Cart", href: "cart.html" },
@@ -767,7 +833,8 @@ if (!document.getElementById("rabet-ai-fab")) {
             href: buildWhatsAppUrl(`Hello Rabet Jewelry, I need help with: ${prompt}`),
             external: true
           }
-        ]
+        ],
+        fallbackCards
       );
     } finally {
       sendBtn.disabled = false;
