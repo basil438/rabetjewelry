@@ -92,6 +92,62 @@ function buildWhatsAppUrl(text = DEFAULT_WA_MESSAGE) {
   return `https://wa.me/${SELLER_WHATSAPP_NUMBER}?text=${encodeURIComponent(text)}`;
 }
 
+function resolveSafeImageUrl(rawUrl, fallback = "./logo.jpeg") {
+  const val = String(rawUrl || "").trim();
+  if (!val) return fallback;
+  if (val.startsWith("./") || val.startsWith("image/") || val.startsWith("images/")) {
+    return val;
+  }
+  if (val.startsWith("/rabetjewelry/")) {
+    return "." + val.slice("/rabetjewelry".length);
+  }
+  try {
+    const parsed = new URL(val, window.location.origin);
+    if (parsed.protocol === "https:" || parsed.protocol === "http:") {
+      return parsed.href;
+    }
+  } catch {
+    // Fall through to fallback
+  }
+  return fallback;
+}
+
+function buildItemCards(items, fallbackHref = "catalog.html", maxCards = 3) {
+  if (!Array.isArray(items) || !items.length) return [];
+  return items.slice(0, maxCards).map((item) => ({
+    title: item.title || item.name || item.productName || "Rabet Jewelry Piece",
+    priceKes: Number(item.priceKes ?? item.price ?? 0),
+    image: resolveSafeImageUrl(item.image || item.img || item.photoURL || item.thumbnail),
+    href: item.href || fallbackHref
+  }));
+}
+
+function findMatchingCatalogCards(prompt, maxCards = 3) {
+  const items = Array.isArray(window.RABET_CATALOG_ITEMS) ? window.RABET_CATALOG_ITEMS : [];
+  if (!items.length) return [];
+
+  const terms = String(prompt || "")
+    .toLowerCase()
+    .split(/[^a-z0-9]+/)
+    .filter((t) => t.length >= 3 && !["show", "with", "for", "the", "and", "price", "kes", "ksh"].includes(t));
+
+  return items
+    .map((item) => {
+      const hay = `${item.name || ""} ${item.title || ""} ${item.category || ""}`.toLowerCase();
+      const score = terms.reduce((acc, t) => acc + (hay.includes(t) ? 1 : 0), 0);
+      return { item, score };
+    })
+    .filter((entry) => entry.score > 0)
+    .sort((a, b) => b.score - a.score)
+    .slice(0, maxCards)
+    .map(({ item }) => ({
+      title: item.name || item.title || "Rabet Jewelry Piece",
+      priceKes: Number(item.priceKes ?? item.price ?? 0),
+      image: resolveSafeImageUrl(item.image || item.img || item.photoURL),
+      href: item.href || "catalog.html"
+    }));
+}
+
 function saveLocalOrder(order) {
   try {
     const existing = JSON.parse(localStorage.getItem(LOCAL_ORDERS_KEY) || "[]");
@@ -103,21 +159,18 @@ function saveLocalOrder(order) {
 }
 
 function findLocalOrder(orderId) {
-  const keys = [LOCAL_ORDERS_KEY, "rabet_orders"];
-  for (const key of keys) {
-    try {
-      const existing = JSON.parse(localStorage.getItem(key) || "[]");
-      if (!Array.isArray(existing)) continue;
-      const hit = existing.find((o) => {
-        const codes = [o.orderId, o.trackingCode, o.tracking_code, o.orderCode, o.code, o.id];
-        return codes.some((c) => String(c || "").trim().toUpperCase() === orderId);
-      });
-      if (hit) return hit;
-    } catch {
-      // Ignore storage errors
-    }
+  try {
+    const existing = JSON.parse(localStorage.getItem(LOCAL_ORDERS_KEY) || "[]");
+    return (
+      existing.find(
+        (o) =>
+          String(o.orderId || "").toUpperCase() === orderId ||
+          String(o.trackingCode || "").toUpperCase() === orderId
+      ) || null
+    );
+  } catch {
+    return null;
   }
-  return null;
 }
 
 function extractOrderId(prompt = "") {
@@ -137,15 +190,15 @@ async function lookupOrderById(rawOrderId) {
     if (directSnap.exists()) {
       data = { id: directSnap.id, ...directSnap.data() };
     } else {
-      const fields = ["trackingCode", "orderId", "tracking_code", "orderCode", "code"];
-      for (const field of fields) {
-        const q = query(collection(db, "orders"), where(field, "==", orderId), limit(1));
-        const snap = await getDocs(q);
-        if (!snap.empty) {
-          const d = snap.docs[0];
-          data = { id: d.id, ...d.data() };
-          break;
-        }
+      const q = query(
+        collection(db, "orders"),
+        where("trackingCode", "==", orderId),
+        limit(1)
+      );
+      const snap = await getDocs(q);
+      if (!snap.empty) {
+        const d = snap.docs[0];
+        data = { id: d.id, ...d.data() };
       }
     }
   } catch (err) {
@@ -229,7 +282,7 @@ function formatOrderTrackingReply(result) {
         { label: "Sign In", href: "profile.html" },
         {
           label: "Chat Seller (WhatsApp)",
-          href: buildWhatsAppUrl(`${DEFAULT_WA_MESSAGE} — Order ${result.orderId}`),
+          href: buildWhatsAppUrl(`Hello Rabet Jewelry, I need help checking order ${result.orderId}.`),
           external: true
         }
       ]
@@ -246,7 +299,7 @@ function formatOrderTrackingReply(result) {
         { label: "Open Track Page", href: `track.html?code=${encodeURIComponent(result.orderId)}` },
         {
           label: "Ask Seller on WhatsApp",
-          href: buildWhatsAppUrl(`${DEFAULT_WA_MESSAGE} — Check order ${result.orderId}`),
+          href: buildWhatsAppUrl(`Hello Rabet Jewelry, could you check order ${result.orderId}?`),
           external: true
         }
       ]
@@ -277,12 +330,13 @@ function formatOrderTrackingReply(result) {
 
   return {
     text,
+    cards: Array.isArray(o.items) && o.items.length ? buildItemCards(o.items, "orders.html", 3) : [],
     actions: [
       { label: "Full Timeline", href: `track.html?code=${encodeURIComponent(code)}` },
       { label: "My Orders & Invoices", href: "orders.html" },
       {
         label: "WhatsApp Support",
-        href: buildWhatsAppUrl(`${DEFAULT_WA_MESSAGE} — Order ${code} (${status})`),
+        href: buildWhatsAppUrl(`Hello Rabet Jewelry, checking on order ${code} (Status: ${status}).`),
         external: true
       }
     ]
@@ -302,35 +356,19 @@ function parseOrderIntent(prompt) {
   const nameMatch = prompt.match(/(?:name\s*(?:is|:)\s*)([a-zA-Z]+(?:\s+[a-zA-Z]+){0,2})/i);
   const customerName = nameMatch ? nameMatch[1].trim() : "Concierge Shopper";
 
+  const catalogLines = String(window.RABET_CATALOG_SUMMARY || "")
+    .split("|")
+    .map((s) => s.trim())
+    .filter(Boolean);
+
   let matchedItem = null;
-  const catalogItems = Array.isArray(window.RABET_CATALOG_ITEMS) ? window.RABET_CATALOG_ITEMS : [];
-  for (const item of catalogItems) {
-    const cleanName = String(item?.name || "").trim();
+  for (const entry of catalogLines) {
+    const [rawName, rawPrice] = entry.split(":");
+    const cleanName = (rawName || "").trim();
     if (cleanName && lower.includes(cleanName.toLowerCase())) {
-      matchedItem = {
-        name: cleanName,
-        price: Number(item.price || 0),
-        qty: 1
-      };
+      const price = Number(String(rawPrice || "").replace(/[^\d.]/g, "")) || 0;
+      matchedItem = { name: cleanName, price, qty: 1 };
       break;
-    }
-  }
-
-  if (!matchedItem) {
-    const catalogLines = String(window.RABET_CATALOG_SUMMARY || "")
-      .split("|")
-      .map((s) => s.trim())
-      .filter(Boolean);
-
-    for (const entry of catalogLines) {
-      const normalizedEntry = entry.replace(/^in bag:\s*/i, "");
-      const [rawName, rawPrice] = normalizedEntry.split(":");
-      const cleanName = (rawName || "").trim();
-      if (cleanName && lower.includes(cleanName.toLowerCase())) {
-        const price = Number(String(rawPrice || "").replace(/[^\d.]/g, "")) || 0;
-        matchedItem = { name: cleanName, price, qty: 1 };
-        break;
-      }
     }
   }
 
@@ -432,13 +470,53 @@ if (!document.getElementById("rabet-ai-fab")) {
     }
   }
 
-  function appendMessage(role, text, actions = []) {
+  function appendMessage(role, text, actions = [], cards = []) {
     const bubble = document.createElement("div");
     bubble.className = `rabet-ai-msg ${role}`;
 
     const textNode = document.createElement("div");
     textNode.textContent = text;
     bubble.appendChild(textNode);
+
+    if (Array.isArray(cards) && cards.length) {
+      const cardList = document.createElement("div");
+      cardList.className = "rabet-ai-cards";
+
+      for (const c of cards) {
+        const card = document.createElement("a");
+        card.className = "rabet-ai-card";
+        card.href = c.href || "catalog.html";
+
+        const img = document.createElement("img");
+        img.src = resolveSafeImageUrl(c.image);
+        img.alt = c.title || "Jewelry item";
+        img.loading = "lazy";
+        img.onerror = () => {
+          img.onerror = null;
+          img.src = "./logo.jpeg";
+        };
+
+        const meta = document.createElement("div");
+        meta.className = "rabet-ai-card-meta";
+
+        const title = document.createElement("div");
+        title.className = "rabet-ai-card-title";
+        title.textContent = c.title || "Jewelry item";
+
+        meta.appendChild(title);
+        if (Number(c.priceKes) > 0) {
+          const price = document.createElement("div");
+          price.className = "rabet-ai-card-price";
+          price.textContent = `KES ${Number(c.priceKes).toLocaleString("en-KE")}`;
+          meta.appendChild(price);
+        }
+
+        card.append(img, meta);
+        cardList.appendChild(card);
+      }
+
+      bubble.appendChild(cardList);
+    }
 
     if (Array.isArray(actions) && actions.length) {
       const actionRow = document.createElement("div");
@@ -580,7 +658,7 @@ if (!document.getElementById("rabet-ai-fab")) {
       const result = await lookupOrderById(pastedOrderId);
       const reply = formatOrderTrackingReply(result);
       pending.remove();
-      appendMessage("assistant", reply.text, reply.actions);
+      appendMessage("assistant", reply.text, reply.actions, reply.cards || []);
       sendBtn.disabled = false;
       return;
     }
@@ -609,7 +687,7 @@ if (!document.getElementById("rabet-ai-fab")) {
         { label: "My Orders & Invoices", href: "orders.html" },
         {
           label: "Chat Seller (WhatsApp)",
-          href: buildWhatsAppUrl(`${DEFAULT_WA_MESSAGE} — ${prompt}`),
+          href: buildWhatsAppUrl(`Hello Rabet Jewelry, I need help with: ${prompt}`),
           external: true
         }
       ]);
@@ -656,16 +734,10 @@ if (!document.getElementById("rabet-ai-fab")) {
     const pending = appendMessage("assistant", "Thinking…");
 
     try {
-      const contextParts = [];
-      if (window.RABET_CATALOG_SUMMARY) {
-        contextParts.push(`Live catalog summary: ${window.RABET_CATALOG_SUMMARY}`);
-      }
-      if (window.RABET_TRACKING_CONTEXT) {
-        contextParts.push(`Active tracking context: ${window.RABET_TRACKING_CONTEXT}`);
-      }
-      const extraContext = contextParts.length ? `\n\n[${contextParts.join(" | ")}]` : "";
-
-      const response = await chat.sendMessage(`${prompt}${extraContext}`);
+      const catalogContext = window.RABET_CATALOG_SUMMARY
+        ? `\n\n[Live catalog summary: ${window.RABET_CATALOG_SUMMARY}]`
+        : "";
+      const response = await chat.sendMessage(`${prompt}${catalogContext}`);
       const reply = response.response.text()?.trim() || "How can I help you today?";
 
       const actions = navTargets.map((t) => ({ label: t.label, href: t.href }));
@@ -677,8 +749,10 @@ if (!document.getElementById("rabet-ai-fab")) {
         });
       }
 
+      const cards = findMatchingCatalogCards(prompt, 3);
+
       pending.remove();
-      appendMessage("assistant", reply, actions);
+      appendMessage("assistant", reply, actions, cards);
     } catch (err) {
       console.error("Rabet AI Concierge error:", err);
       pending.remove();
@@ -690,7 +764,7 @@ if (!document.getElementById("rabet-ai-fab")) {
           { label: "Open Cart", href: "cart.html" },
           {
             label: "Chat with Seller (WhatsApp)",
-            href: buildWhatsAppUrl(`${DEFAULT_WA_MESSAGE} — ${prompt}`),
+            href: buildWhatsAppUrl(`Hello Rabet Jewelry, I need help with: ${prompt}`),
             external: true
           }
         ]
