@@ -22,7 +22,6 @@ import {
   where
 } from "https://www.gstatic.com/firebasejs/13.5.1/firebase-firestore.js";
 
-// Reuse your existing rabet-jewelry Firebase configuration
 const firebaseConfig = {
   apiKey: "AIzaSyCcVt5b4ynabq9V4LtofnZhkjNW90tfBsQ",
   authDomain: "rabet-jewelry.firebaseapp.com",
@@ -44,7 +43,7 @@ const PAGE_LINKS = [
   { key: "catalog", label: "Shop Catalog", href: "catalog.html" },
   { key: "cart", label: "Open Cart", href: "cart.html" },
   { key: "track", label: "Track Order", href: "track.html" },
-  { key: "orders", label: "Orders & Activity", href: "orders.html" },
+  { key: "orders", label: "Orders & Invoices", href: "orders.html" },
   { key: "profile", label: "Customer Profile", href: "profile.html" },
   { key: "admin", label: "Admin Dashboard", href: "admin.html" }
 ];
@@ -58,7 +57,6 @@ if (isLocalhost) {
   self.FIREBASE_APPCHECK_DEBUG_TOKEN = true;
 }
 
-// Protect Firebase AI Logic with Fraud Defense (reCAPTCHA Enterprise)
 initializeAppCheck(app, {
   provider: new ReCaptchaEnterpriseProvider("6LcAv1AuAAAAAHS5p3CCq5gv3Mj27byoZ2Ml2ynz"),
   isTokenAutoRefreshEnabled: true
@@ -68,15 +66,22 @@ const ai = getAI(app, { backend: new GoogleAIBackend() });
 
 const model = getGenerativeModel(ai, {
   model: "gemini-3.5-flash-lite",
-  systemInstruction: `You are the Rabet Jewelry AI Concierge.
-Be warm, concise, and helpful. Help shoppers compare pieces, explain sizing and care,
-guide them to checkout or order tracking, and recommend WhatsApp for custom orders.
-When sharing the seller's WhatsApp contact, ALWAYS use ${SELLER_DISPLAY_PHONE} and the link:
-https://wa.me/${SELLER_WHATSAPP_NUMBER}?text=${encodeURIComponent(DEFAULT_WA_MESSAGE)}
-Never use or invent placeholder numbers like 254700000000.
-Never invent prices, discounts, or stock counts that are not in the catalog summary.
-Do NOT claim an order is recorded or that a payment prompt was sent unless the user actually
-submitted an order through the concierge order flow.`
+  systemInstruction: `You are the Rabet Jewelry AI Concierge — a warm, concise, knowledgeable all-in-one store assistant.
+You help shoppers with:
+1. Product discovery: recommend pieces from the live catalog summary, compare options, match budgets in KES, and explain styling, sizing, and jewelry care.
+2. Cart & checkout: explain how to add items, review their cart, and pay via M-Pesa Pochi.
+3. Order tracking & invoices: remind shoppers they can paste an Order ID (RBJ-... or TRK-...) right here, view the live timeline on track.html, or open orders.html to print/save their PDF invoice.
+4. Email receipts: if a customer says they didn't receive a receipt, remind them to check their Spam/Junk folder and mark it "Not Spam".
+5. Delivery & packaging: orders are packed in a Signature Rabet Box. Do not invent exact delivery fees or unconfirmed dates—guide them to confirm courier quotes with the seller if needed.
+6. Refunds, exchanges, cancellations & custom orders: explain politely that the seller handles these personally and link to WhatsApp.
+
+Seller WhatsApp: ${SELLER_DISPLAY_PHONE}
+Link: https://wa.me/${SELLER_WHATSAPP_NUMBER}?text=${encodeURIComponent(DEFAULT_WA_MESSAGE)}
+
+Rules:
+- Never use or invent placeholder numbers like 254700000000.
+- Never invent prices, discounts, stock counts, or delivery fees not in the context provided.
+- Never claim an order is placed or payment is verified unless it happened through the concierge order flow or Firestore lookup.`
 });
 
 function generateTrackingCode() {
@@ -125,12 +130,10 @@ async function lookupOrderById(rawOrderId) {
   let firestoreBlocked = false;
 
   try {
-    // 1. Direct doc lookup (used by pochiCheckout.js: doc(db, "orders", orderId))
     const directSnap = await getDoc(doc(db, "orders", orderId));
     if (directSnap.exists()) {
       data = { id: directSnap.id, ...directSnap.data() };
     } else {
-      // 2. Fallback query for legacy trackingCode documents
       const q = query(
         collection(db, "orders"),
         where("trackingCode", "==", orderId),
@@ -147,7 +150,6 @@ async function lookupOrderById(rawOrderId) {
     firestoreBlocked = true;
   }
 
-  // 3. Fallback to localStorage orders saved on this device
   if (!data) {
     data = findLocalOrder(orderId);
   }
@@ -156,7 +158,6 @@ async function lookupOrderById(rawOrderId) {
     return { notFound: true, firestoreBlocked, orderId };
   }
 
-  // Owner check when signed in (admin claim can view any order)
   const currentUser = auth.currentUser;
   if (currentUser && data.userId && data.userId !== currentUser.uid) {
     const token = await currentUser.getIdTokenResult().catch(() => null);
@@ -168,6 +169,55 @@ async function lookupOrderById(rawOrderId) {
   return { notFound: false, order: data, orderId };
 }
 
+async function lookupMyRecentOrders() {
+  const user = auth.currentUser;
+  if (!user) {
+    return {
+      text: "Sign in on your Profile page so I can pull up your recent orders and invoices.",
+      actions: [
+        { label: "Sign In", href: "profile.html" },
+        { label: "Track by Code", href: "track.html" }
+      ]
+    };
+  }
+
+  try {
+    const q = query(
+      collection(db, "orders"),
+      where("userId", "==", user.uid),
+      limit(3)
+    );
+    const snap = await getDocs(q);
+    if (snap.empty) {
+      return {
+        text: "You haven't placed any orders on this account yet. Ready to browse?",
+        actions: [{ label: "Shop Catalog", href: "catalog.html" }]
+      };
+    }
+
+    const lines = snap.docs.map((d) => {
+      const o = d.data();
+      const code = o.trackingCode || o.orderId || d.id;
+      const total = Number(o.verifiedAmountKes ?? o.totalKes ?? o.totalAmount ?? o.total ?? 0);
+      return `• ${code} — ${o.status || "Pending"} (KES ${total.toLocaleString("en-KE")})`;
+    });
+
+    return {
+      text: `Here are your recent orders:\n${lines.join("\n")}\n\nPaste any code to track it, or open My Orders for printable invoices.`,
+      actions: [
+        { label: "My Orders & Invoices", href: "orders.html" },
+        { label: "Track Order", href: "track.html" }
+      ]
+    };
+  } catch (err) {
+    console.warn("Recent orders lookup error:", err);
+    return {
+      text: "I couldn't load your orders right now. You can view them directly on the Orders page.",
+      actions: [{ label: "Open My Orders", href: "orders.html" }]
+    };
+  }
+}
+
 function formatOrderTrackingReply(result) {
   if (result.unauthorized) {
     return {
@@ -176,7 +226,7 @@ function formatOrderTrackingReply(result) {
         { label: "Sign In", href: "profile.html" },
         {
           label: "Chat Seller (WhatsApp)",
-          href: buildWhatsAppUrl(`Hi Rabet Jewelry, I need help checking order ${result.orderId}.`),
+          href: buildWhatsAppUrl(`Hello Rabet Jewelry, I need help checking order ${result.orderId}.`),
           external: true
         }
       ]
@@ -190,10 +240,10 @@ function formatOrderTrackingReply(result) {
     return {
       text: reason,
       actions: [
-        { label: "Open Track Page", href: `track.html?ref=${encodeURIComponent(result.orderId)}` },
+        { label: "Open Track Page", href: `track.html?code=${encodeURIComponent(result.orderId)}` },
         {
           label: "Ask Seller on WhatsApp",
-          href: buildWhatsAppUrl(`Hi Rabet Jewelry, could you check order ${result.orderId}?`),
+          href: buildWhatsAppUrl(`Hello Rabet Jewelry, could you check order ${result.orderId}?`),
           external: true
         }
       ]
@@ -204,7 +254,7 @@ function formatOrderTrackingReply(result) {
   const code = o.orderId || o.trackingCode || result.orderId;
   const status = String(o.status || "pending");
   const isPaid = status.toLowerCase() === "paid";
-  const total = Number(o.totalKes ?? o.totalAmount ?? o.total ?? 0);
+  const total = Number(o.verifiedAmountKes ?? o.totalKes ?? o.totalAmount ?? o.total ?? 0);
   const itemsText =
     Array.isArray(o.items) && o.items.length
       ? o.items.map((i) => `${i.title || i.name || "Item"} x${Number(i.qty || 1)}`).join(", ")
@@ -225,11 +275,11 @@ function formatOrderTrackingReply(result) {
   return {
     text,
     actions: [
-      { label: "Full Timeline", href: `track.html?ref=${encodeURIComponent(code)}` },
-      { label: "My Orders", href: "orders.html" },
+      { label: "Full Timeline", href: `track.html?code=${encodeURIComponent(code)}` },
+      { label: "My Orders & Invoices", href: "orders.html" },
       {
         label: "WhatsApp Support",
-        href: buildWhatsAppUrl(`Hi Rabet Jewelry, checking on order ${code} (Status: ${status}).`),
+        href: buildWhatsAppUrl(`Hello Rabet Jewelry, checking on order ${code} (Status: ${status}).`),
         external: true
       }
     ]
@@ -240,7 +290,7 @@ function parseOrderIntent(prompt) {
   const lower = prompt.toLowerCase();
   const wantsOrder =
     /\b(order|buy|purchase|checkout|place an order|book)\b/.test(lower) &&
-    !/\b(track|status|where is my order|cancel)\b/.test(lower);
+    !/\b(track|status|where is my order|cancel|my orders|recent orders|order history)\b/.test(lower);
   if (!wantsOrder) return null;
 
   const phoneMatch = prompt.match(/(?:\+?254|0)[17]\d{8}/);
@@ -290,7 +340,7 @@ function detectNavigationTargets(prompt) {
     { key: "cart", re: /\b(cart|bag|basket|checkout)\b/ },
     { key: "catalog", re: /\b(shop|catalog|store|products|jewelry|collection|browse)\b/ },
     { key: "track", re: /\b(track|tracking|where is my order|status)\b/ },
-    { key: "orders", re: /\b(orders|activity|history|my orders)\b/ },
+    { key: "orders", re: /\b(orders|activity|history|my orders|invoice)\b/ },
     { key: "profile", re: /\b(profile|account|login|sign in)\b/ },
     { key: "admin", re: /\b(admin|dashboard|inventory)\b/ }
   ];
@@ -329,6 +379,7 @@ if (!document.getElementById("rabet-ai-fab")) {
       <button type="button" class="rabet-concierge-chip" data-nav="catalog.html">Shop</button>
       <button type="button" class="rabet-concierge-chip" data-nav="cart.html">Cart</button>
       <button type="button" class="rabet-concierge-chip" data-nav="track.html">Track Order</button>
+      <button type="button" class="rabet-concierge-chip" data-nav="orders.html">Invoices</button>
       <a class="rabet-concierge-chip" href="${buildWhatsAppUrl()}" target="_blank" rel="noopener noreferrer">Chat Seller</a>
     </div>
     <div id="rabet-ai-messages" aria-live="polite"></div>
@@ -408,10 +459,10 @@ if (!document.getElementById("rabet-ai-fab")) {
 
   appendMessage(
     "assistant",
-    "Welcome to Rabet Jewelry. Ask about pieces, paste an Order ID (RBJ-... or TRK-...) to track it, or jump to a page.",
+    "Welcome to Rabet Jewelry. Ask about pieces, paste an Order ID (RBJ-... or TRK-...) to track it, check your invoices, or chat with the seller.",
     [
       { label: "Shop Catalog", href: "catalog.html" },
-      { label: "Cart", href: "cart.html" },
+      { label: "My Orders & Invoices", href: "orders.html" },
       { label: "Chat Seller", href: buildWhatsAppUrl(), external: true }
     ]
   );
@@ -440,6 +491,8 @@ if (!document.getElementById("rabet-ai-fab")) {
     const totalAmount = Number(orderDraft.item.price || 0) * Number(orderDraft.item.qty || 1);
     const orderDoc = {
       trackingCode,
+      userId: auth.currentUser?.uid || null,
+      userEmail: auth.currentUser?.email || "",
       customerName: orderDraft.customerName,
       customerPhone: orderDraft.customerPhone,
       source: "ai-concierge",
@@ -513,6 +566,38 @@ if (!document.getElementById("rabet-ai-fab")) {
       return;
     }
 
+    // 2. Intercept "my orders" / payment status queries
+    if (/\b(my orders|recent orders|order history|did my payment|payment status)\b/i.test(prompt)) {
+      const pending = appendMessage("assistant", "Checking your orders…");
+      const reply = await lookupMyRecentOrders();
+      pending.remove();
+      appendMessage("assistant", reply.text, reply.actions);
+      sendBtn.disabled = false;
+      return;
+    }
+
+    // 3. Intercept invoice / receipt / refund / cancel requests
+    if (/\b(invoice|receipt|pdf|spam|refund|return|exchange|cancel|damaged|missing)\b/i.test(prompt)) {
+      const isReceiptIssue = /\b(receipt|spam|email)\b/i.test(prompt);
+      const isInvoice = /\b(invoice|pdf)\b/i.test(prompt);
+      const msg = isInvoice
+        ? "You can view, print, or save a PDF invoice for any order inside My Orders."
+        : isReceiptIssue
+          ? "Email receipts occasionally land in Spam/Junk — please check there and mark it \"Not Spam\". You can also download your invoice directly from My Orders."
+          : "For refunds, exchanges, cancellations, or order issues, our seller will sort you out directly on WhatsApp.";
+
+      appendMessage("assistant", msg, [
+        { label: "My Orders & Invoices", href: "orders.html" },
+        {
+          label: "Chat Seller (WhatsApp)",
+          href: buildWhatsAppUrl(`Hello Rabet Jewelry, I need help with: ${prompt}`),
+          external: true
+        }
+      ]);
+      sendBtn.disabled = false;
+      return;
+    }
+
     const navTargets = detectNavigationTargets(prompt);
     const wantsSellerChat = /\b(chat with seller|talk to seller|whatsapp|human|agent|support)\b/i.test(prompt);
     const orderDraft = parseOrderIntent(prompt);
@@ -530,7 +615,7 @@ if (!document.getElementById("rabet-ai-fab")) {
         `Order recorded with tracking code ${trackingCode}. ${syncNote} Tap below to open WhatsApp or track your order.`,
         [
           { label: "Send Order on WhatsApp", href: waUrl, external: true },
-          { label: "Track Order", href: `track.html?ref=${encodeURIComponent(trackingCode)}` },
+          { label: "Track Order", href: `track.html?code=${encodeURIComponent(trackingCode)}` },
           { label: "Open Cart", href: "cart.html" }
         ]
       );
@@ -538,7 +623,6 @@ if (!document.getElementById("rabet-ai-fab")) {
       return;
     }
 
-    // Direct navigation when the user explicitly asks to open/go to a page
     if (/\b(open|go to|take me to|show me)\b/i.test(prompt) && navTargets.length === 1) {
       const target = navTargets[0];
       appendMessage("assistant", `Opening ${target.label}…`, [
@@ -581,7 +665,7 @@ if (!document.getElementById("rabet-ai-fab")) {
           { label: "Open Cart", href: "cart.html" },
           {
             label: "Chat with Seller (WhatsApp)",
-            href: buildWhatsAppUrl(),
+            href: buildWhatsAppUrl(`Hello Rabet Jewelry, I need help with: ${prompt}`),
             external: true
           }
         ]
