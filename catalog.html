@@ -12,7 +12,6 @@
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,600;0,700;1,600&family=Playfair+Display:wght@400;600;700&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet" />
   <link rel="stylesheet" href="style.css?v=7" />
-  <link rel="stylesheet" href="welcome.css" />
 </head>
 <body>
 
@@ -578,6 +577,29 @@
       recsEl.innerHTML = picks.map((p) => productCardMarkup(p, true)).join("");
     }
 
+    function publishCatalogForConcierge(items) {
+      if (!Array.isArray(items) || !items.length) return;
+
+      const capped = items.slice(0, 40).map((p) => ({
+        id: p.id || p.code || p.name || "",
+        code: p.code || p.sku || "",
+        name: p.name || p.title || "Jewelry Piece",
+        category: p.category || "",
+        priceKes: Number(p.price ?? p.priceKes ?? 0),
+        image: p.image || p.imageUrl || p.img || "./logo.jpeg",
+        href: "catalog.html"
+      }));
+
+      window.RABET_CATALOG_ITEMS = capped;
+      window.RABET_CATALOG_SUMMARY = capped
+        .map((p) => {
+          const codePart = p.code ? ` [${p.code}]` : "";
+          const pricePart = Number(p.priceKes || 0).toLocaleString("en-KE");
+          return `${p.name}${codePart}: KES ${pricePart}`;
+        })
+        .join(" | ");
+    }
+
     async function loadProducts() {
       let items = [];
       try {
@@ -600,30 +622,7 @@
       }
 
       allProducts = items;
-      if (items.length) {
-        window.RABET_CATALOG_SUMMARY = items
-          .slice(0, 40)
-          .map((p) => {
-            const name = p.name || p.title || "Jewelry Piece";
-            const code = p.code || p.sku || "";
-            const price = Number(p.price || 0).toLocaleString("en-KE");
-            const stock = Number(p.stock ?? 0) > 0 ? `in stock (${Number(p.stock)})` : "out of stock";
-            return `${name}${code ? ` [${code}]` : ""}: KES ${price} [${stock}]`;
-          })
-          .join(" | ");
-
-        window.RABET_CATALOG_ITEMS = items.slice(0, 60).map((p) => ({
-          id: String(p.id || p.code || p.name || ""),
-          code: p.code || p.sku || "",
-          name: p.name || p.title || "Jewelry Piece",
-          category: p.category || "Collection",
-          price: Number(p.price || 0),
-          stock: Number(p.stock ?? 0),
-          image: p.image || p.imageUrl || "",
-          href: "catalog.html"
-        }));
-        window.dispatchEvent(new CustomEvent("rabet:catalog-loaded", { detail: { items: window.RABET_CATALOG_ITEMS } }));
-      }
+      publishCatalogForConcierge(items);
       renderProducts();
       renderRecommendations();
       await hydrateAllReviewSummaries(items);
@@ -915,8 +914,8 @@
         return `• ${entry.name} x${qty} (${formatKes(Number(entry.price || 0) * qty)})`;
       });
       const message = activeCart.length
-        ? `Hello Rabet Jewelry I need your assistance\n${lines.join("\n")}`
-        : "Hello Rabet Jewelry I need your assistance";
+        ? `Hello Rabet Jewelry! Before ordering, I'd like to ask about:\n${lines.join("\n")}`
+        : "Hello Rabet Jewelry! I'd like to inquire about your pieces before ordering.";
       window.open(`https://wa.me/${PAYMENT_CONFIG.whatsappSeller}?text=${encodeURIComponent(message)}`, "_blank", "noopener,noreferrer");
     });
 
