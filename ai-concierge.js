@@ -103,18 +103,21 @@ function saveLocalOrder(order) {
 }
 
 function findLocalOrder(orderId) {
-  try {
-    const existing = JSON.parse(localStorage.getItem(LOCAL_ORDERS_KEY) || "[]");
-    return (
-      existing.find(
-        (o) =>
-          String(o.orderId || "").toUpperCase() === orderId ||
-          String(o.trackingCode || "").toUpperCase() === orderId
-      ) || null
-    );
-  } catch {
-    return null;
+  const keys = [LOCAL_ORDERS_KEY, "rabet_orders"];
+  for (const key of keys) {
+    try {
+      const existing = JSON.parse(localStorage.getItem(key) || "[]");
+      if (!Array.isArray(existing)) continue;
+      const hit = existing.find((o) => {
+        const codes = [o.orderId, o.trackingCode, o.tracking_code, o.orderCode, o.code, o.id];
+        return codes.some((c) => String(c || "").trim().toUpperCase() === orderId);
+      });
+      if (hit) return hit;
+    } catch {
+      // Ignore storage errors
+    }
   }
+  return null;
 }
 
 function extractOrderId(prompt = "") {
@@ -134,15 +137,15 @@ async function lookupOrderById(rawOrderId) {
     if (directSnap.exists()) {
       data = { id: directSnap.id, ...directSnap.data() };
     } else {
-      const q = query(
-        collection(db, "orders"),
-        where("trackingCode", "==", orderId),
-        limit(1)
-      );
-      const snap = await getDocs(q);
-      if (!snap.empty) {
-        const d = snap.docs[0];
-        data = { id: d.id, ...d.data() };
+      const fields = ["trackingCode", "orderId", "tracking_code", "orderCode", "code"];
+      for (const field of fields) {
+        const q = query(collection(db, "orders"), where(field, "==", orderId), limit(1));
+        const snap = await getDocs(q);
+        if (!snap.empty) {
+          const d = snap.docs[0];
+          data = { id: d.id, ...d.data() };
+          break;
+        }
       }
     }
   } catch (err) {
@@ -226,7 +229,7 @@ function formatOrderTrackingReply(result) {
         { label: "Sign In", href: "profile.html" },
         {
           label: "Chat Seller (WhatsApp)",
-          href: buildWhatsAppUrl(`Hello Rabet Jewelry, I need help checking order ${result.orderId}.`),
+          href: buildWhatsAppUrl(`${DEFAULT_WA_MESSAGE} — Order ${result.orderId}`),
           external: true
         }
       ]
@@ -243,7 +246,7 @@ function formatOrderTrackingReply(result) {
         { label: "Open Track Page", href: `track.html?code=${encodeURIComponent(result.orderId)}` },
         {
           label: "Ask Seller on WhatsApp",
-          href: buildWhatsAppUrl(`Hello Rabet Jewelry, could you check order ${result.orderId}?`),
+          href: buildWhatsAppUrl(`${DEFAULT_WA_MESSAGE} — Check order ${result.orderId}`),
           external: true
         }
       ]
@@ -279,7 +282,7 @@ function formatOrderTrackingReply(result) {
       { label: "My Orders & Invoices", href: "orders.html" },
       {
         label: "WhatsApp Support",
-        href: buildWhatsAppUrl(`Hello Rabet Jewelry, checking on order ${code} (Status: ${status}).`),
+        href: buildWhatsAppUrl(`${DEFAULT_WA_MESSAGE} — Order ${code} (${status})`),
         external: true
       }
     ]
@@ -299,19 +302,35 @@ function parseOrderIntent(prompt) {
   const nameMatch = prompt.match(/(?:name\s*(?:is|:)\s*)([a-zA-Z]+(?:\s+[a-zA-Z]+){0,2})/i);
   const customerName = nameMatch ? nameMatch[1].trim() : "Concierge Shopper";
 
-  const catalogLines = String(window.RABET_CATALOG_SUMMARY || "")
-    .split("|")
-    .map((s) => s.trim())
-    .filter(Boolean);
-
   let matchedItem = null;
-  for (const entry of catalogLines) {
-    const [rawName, rawPrice] = entry.split(":");
-    const cleanName = (rawName || "").trim();
+  const catalogItems = Array.isArray(window.RABET_CATALOG_ITEMS) ? window.RABET_CATALOG_ITEMS : [];
+  for (const item of catalogItems) {
+    const cleanName = String(item?.name || "").trim();
     if (cleanName && lower.includes(cleanName.toLowerCase())) {
-      const price = Number(String(rawPrice || "").replace(/[^\d.]/g, "")) || 0;
-      matchedItem = { name: cleanName, price, qty: 1 };
+      matchedItem = {
+        name: cleanName,
+        price: Number(item.price || 0),
+        qty: 1
+      };
       break;
+    }
+  }
+
+  if (!matchedItem) {
+    const catalogLines = String(window.RABET_CATALOG_SUMMARY || "")
+      .split("|")
+      .map((s) => s.trim())
+      .filter(Boolean);
+
+    for (const entry of catalogLines) {
+      const normalizedEntry = entry.replace(/^in bag:\s*/i, "");
+      const [rawName, rawPrice] = normalizedEntry.split(":");
+      const cleanName = (rawName || "").trim();
+      if (cleanName && lower.includes(cleanName.toLowerCase())) {
+        const price = Number(String(rawPrice || "").replace(/[^\d.]/g, "")) || 0;
+        matchedItem = { name: cleanName, price, qty: 1 };
+        break;
+      }
     }
   }
 
@@ -590,7 +609,7 @@ if (!document.getElementById("rabet-ai-fab")) {
         { label: "My Orders & Invoices", href: "orders.html" },
         {
           label: "Chat Seller (WhatsApp)",
-          href: buildWhatsAppUrl(`Hello Rabet Jewelry, I need help with: ${prompt}`),
+          href: buildWhatsAppUrl(`${DEFAULT_WA_MESSAGE} — ${prompt}`),
           external: true
         }
       ]);
@@ -637,10 +656,16 @@ if (!document.getElementById("rabet-ai-fab")) {
     const pending = appendMessage("assistant", "Thinking…");
 
     try {
-      const catalogContext = window.RABET_CATALOG_SUMMARY
-        ? `\n\n[Live catalog summary: ${window.RABET_CATALOG_SUMMARY}]`
-        : "";
-      const response = await chat.sendMessage(`${prompt}${catalogContext}`);
+      const contextParts = [];
+      if (window.RABET_CATALOG_SUMMARY) {
+        contextParts.push(`Live catalog summary: ${window.RABET_CATALOG_SUMMARY}`);
+      }
+      if (window.RABET_TRACKING_CONTEXT) {
+        contextParts.push(`Active tracking context: ${window.RABET_TRACKING_CONTEXT}`);
+      }
+      const extraContext = contextParts.length ? `\n\n[${contextParts.join(" | ")}]` : "";
+
+      const response = await chat.sendMessage(`${prompt}${extraContext}`);
       const reply = response.response.text()?.trim() || "How can I help you today?";
 
       const actions = navTargets.map((t) => ({ label: t.label, href: t.href }));
@@ -665,7 +690,7 @@ if (!document.getElementById("rabet-ai-fab")) {
           { label: "Open Cart", href: "cart.html" },
           {
             label: "Chat with Seller (WhatsApp)",
-            href: buildWhatsAppUrl(`Hello Rabet Jewelry, I need help with: ${prompt}`),
+            href: buildWhatsAppUrl(`${DEFAULT_WA_MESSAGE} — ${prompt}`),
             external: true
           }
         ]
