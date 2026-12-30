@@ -4,10 +4,14 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>Tracking | Rabet Jewelry</title>
-  <link rel="icon" type="image/jpeg" href="/rabetjewelry/logo.jpeg" />
-  <link rel="shortcut icon" type="image/jpeg" href="/rabetjewelry/logo.jpeg" />
-  <link rel="apple-touch-icon" href="/rabetjewelry/logo.jpeg" />
+  <link rel="icon" type="image/jpeg" href="./logo.jpeg" />
+  <link rel="shortcut icon" type="image/jpeg" href="./logo.jpeg" />
+  <link rel="apple-touch-icon" href="./logo.jpeg" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Great+Vibes&display=swap" rel="stylesheet" />
   <link rel="stylesheet" href="style.css" />
+  <link rel="stylesheet" href="welcome.css" />
 </head>
 <body>
 
@@ -127,6 +131,19 @@
             <span class="detail-label">Packaging</span>
             <strong class="detail-value">Signature Rabet Box</strong>
           </div>
+        </div>
+
+        <div class="track-support-row" style="margin-top: 16px; display: flex; flex-wrap: wrap; gap: 10px;">
+          <a
+            id="track-whatsapp-help"
+            href="https://wa.me/254119871223?text=Hello%20Rabet%20Jewelry%20I%20need%20your%20assistance"
+            target="_blank"
+            rel="noopener noreferrer"
+            class="order-action-link"
+          >
+            Chat Seller on WhatsApp
+          </a>
+          <a href="orders.html" class="order-action-link">My Orders &amp; Invoices</a>
         </div>
       </div>
     </section>
@@ -278,6 +295,16 @@
     const detailStage = document.getElementById("detail-stage");
     const timelineEl = document.getElementById("track-timeline");
     const stepNodes = document.querySelectorAll(".track-step");
+    const waHelpLink = document.getElementById("track-whatsapp-help");
+
+    function syncTrackingWhatsAppLink(code) {
+      if (!waHelpLink) return;
+      const clean = String(code || "").trim().toUpperCase();
+      const msg = clean
+        ? `Hello Rabet Jewelry I need your assistance — Tracking ${clean}`
+        : "Hello Rabet Jewelry I need your assistance";
+      waHelpLink.href = `https://wa.me/254119871223?text=${encodeURIComponent(msg)}`;
+    }
 
     window.updateTrackingTimeline = function ({ code, title = "Rabet Jewelry Order", status = "placed" }) {
       const mappedStatus = normalizeStatus(status);
@@ -289,6 +316,7 @@
       if (orderStatusText) orderStatusText.textContent = meta.label;
       if (detailEta) detailEta.textContent = meta.eta;
       if (detailStage) detailStage.textContent = meta.stage;
+      syncTrackingWhatsAppLink(code);
 
       window.RABET_TRACKING_CONTEXT = `Code: ${code.toUpperCase()} | Status: ${meta.label} | Stage: ${meta.stage} | ETA: ${meta.eta} | Items: ${title}`;
 
@@ -325,7 +353,6 @@
       const fields = ["trackingCode", "orderId", "tracking_code", "orderCode", "code"];
 
       if (user && !isStoreAdmin(user)) {
-        // Scope to the signed-in customer's own orders first to satisfy Firestore rules
         for (const field of fields) {
           const snap = await getDocs(
             query(collection(db, "orders"), where("userId", "==", user.uid), where(field, "==", rawCode))
@@ -387,6 +414,18 @@
         });
 
         if (!matchedOrder) {
+          try {
+            const conciergeOrders = JSON.parse(localStorage.getItem("rabet_concierge_orders") || "[]");
+            matchedOrder = conciergeOrders.find((o) => {
+              const c = String(o.trackingCode || o.orderId || o.id || "").trim().toUpperCase();
+              return c === rawCode;
+            });
+          } catch {
+            // Ignore storage errors
+          }
+        }
+
+        if (!matchedOrder) {
           matchedOrder = await queryOrdersByCode(rawCode, user);
         }
       } catch (err) {
@@ -414,6 +453,7 @@
         if (orderStatusText) orderStatusText.textContent = errMsg ? "Sign In" : "Not Found";
         if (detailEta) detailEta.textContent = "—";
         if (detailStage) detailStage.textContent = errMsg || "Check tracking code or create order in Admin";
+        syncTrackingWhatsAppLink(rawCode);
         if (timelineEl) timelineEl.style.setProperty("--progress", "0%");
         stepNodes.forEach((stepEl, idx) => {
           stepEl.classList.remove("completed", "active");
@@ -452,6 +492,7 @@
     }
   </script>
 
-  <script type="module" src="ai-concierge.js"></script>
+  <script type="module" src="./ai-concierge.js"></script>
+  <script src="welcome-modal.js" defer></script>
 </body>
 </html>
