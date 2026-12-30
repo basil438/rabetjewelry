@@ -4,14 +4,15 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>Orders and Activities | Rabet Jewelry</title>
-  <link rel="icon" type="image/jpeg" href="/rabetjewelry/logo.jpeg" />
-  <link rel="shortcut icon" type="image/jpeg" href="/rabetjewelry/logo.jpeg" />
-  <link rel="apple-touch-icon" href="/rabetjewelry/logo.jpeg" />
+  <link rel="icon" type="image/jpeg" href="./logo.jpeg" />
+  <link rel="shortcut icon" type="image/jpeg" href="./logo.jpeg" />
+  <link rel="apple-touch-icon" href="./logo.jpeg" />
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Great+Vibes&display=swap" rel="stylesheet">
   <link rel="stylesheet" href="style.css" />
   <link rel="stylesheet" href="orders.css" />
+  <link rel="stylesheet" href="welcome.css" />
 </head>
 <body>
 
@@ -226,8 +227,7 @@
 
       ordersBox.innerHTML = filtered.map((order) => {
         const trackHref = `track.html?code=${encodeURIComponent(order.trackingCode)}`;
-        const supportSubject = encodeURIComponent(`Order Support: ${order.trackingCode}`);
-        const supportHref = `mailto:${encodeURIComponent(ADMIN_EMAIL || "basilosieko@gmail.com")}?subject=${supportSubject}`;
+        const supportWa = `https://wa.me/254119871223?text=${encodeURIComponent(`Hello Rabet Jewelry I need your assistance — Order ${order.trackingCode}`)}`;
 
         return `
           <div class="order-row" data-order-doc-id="${escapeHtml(order.id)}">
@@ -245,7 +245,7 @@
                 <a class="order-action-link" href="${escapeHtml(trackHref)}">Track Order</a>
                 <button type="button" class="order-action-btn copy-code-btn" data-code="${escapeHtml(order.trackingCode)}">Copy Code</button>
                 <button type="button" class="order-action-btn primary invoice-btn" data-order-id="${escapeHtml(order.id)}">Invoice</button>
-                <a class="order-action-link" href="${escapeHtml(supportHref)}">Need Help</a>
+                <a class="order-action-link" href="${escapeHtml(supportWa)}" target="_blank" rel="noopener noreferrer">Need Help</a>
               </div>
             </div>
             <div class="order-status"><span class="badge">${escapeHtml(order.status)}</span></div>
@@ -502,5 +502,8 @@
       });
     }
   </script>
+
+  <script type="module" src="./ai-concierge.js"></script>
+  <script src="welcome-modal.js" defer></script>
 </body>
 </html>
