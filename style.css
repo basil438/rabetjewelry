@@ -4492,6 +4492,266 @@ aside#rabet-ai-panel[aria-hidden="true"],
   cursor: pointer;
 }
 
+/* Glassy Welcome Popup Modal */
+dialog.rabet-welcome-dialog {
+  width: min(460px, calc(100vw - 28px));
+  padding: 0;
+  border: 1px solid rgba(212, 175, 55, 0.42);
+  border-radius: 26px;
+  background: rgba(255, 255, 255, 0.86);
+  backdrop-filter: blur(22px);
+  -webkit-backdrop-filter: blur(22px);
+  color: #111827;
+  box-shadow: 0 28px 70px rgba(15, 23, 42, 0.25);
+  overflow: hidden;
+  position: relative;
+}
+
+body.dark-theme dialog.rabet-welcome-dialog {
+  background: rgba(17, 24, 39, 0.88);
+  border-color: rgba(212, 175, 55, 0.45);
+  color: #f9fafb;
+  box-shadow: 0 28px 80px rgba(0, 0, 0, 0.55);
+}
+
+dialog.rabet-welcome-dialog::backdrop {
+  background: rgba(15, 23, 42, 0.5);
+  backdrop-filter: blur(6px);
+}
+
+dialog.rabet-welcome-dialog[open] {
+  animation: welcomePopIn 0.45s cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+
+@keyframes welcomePopIn {
+  0% {
+    opacity: 0;
+    transform: translateY(20px) scale(0.92);
+  }
+  100% {
+    opacity: 1;
+    transform: translateY(0) scale(1);
+  }
+}
+
+/* Celebration emoji burst layer */
+.welcome-confetti-layer {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  overflow: hidden;
+  z-index: 1;
+}
+
+.confetti-emoji {
+  position: absolute;
+  bottom: -24px;
+  font-size: 1.35rem;
+  opacity: 0;
+  animation: floatCelebrate 3.4s ease-in-out infinite;
+}
+
+@keyframes floatCelebrate {
+  0% {
+    transform: translateY(0) rotate(0deg) scale(0.8);
+    opacity: 0;
+  }
+  18% {
+    opacity: 1;
+  }
+  80% {
+    opacity: 0.9;
+  }
+  100% {
+    transform: translateY(-360px) rotate(26deg) scale(1.15);
+    opacity: 0;
+  }
+}
+
+/* Inner layout */
+.welcome-inner {
+  position: relative;
+  z-index: 2;
+  padding: 28px 24px 24px;
+  text-align: center;
+}
+
+.welcome-close-btn {
+  position: absolute;
+  top: 14px;
+  right: 14px;
+  width: 34px;
+  height: 34px;
+  border-radius: 999px;
+  border: 1px solid rgba(148, 163, 184, 0.3);
+  background: rgba(255, 255, 255, 0.6);
+  color: inherit;
+  font-size: 1.2rem;
+  line-height: 1;
+  cursor: pointer;
+  display: grid;
+  place-items: center;
+  transition: transform 0.15s ease, background 0.2s ease;
+}
+
+body.dark-theme .welcome-close-btn {
+  background: rgba(255, 255, 255, 0.08);
+  border-color: rgba(212, 175, 55, 0.3);
+}
+
+.welcome-close-btn:hover {
+  transform: scale(1.08);
+}
+
+.welcome-pill-badge {
+  display: inline-block;
+  padding: 4px 12px;
+  border-radius: 999px;
+  font-size: 0.72rem;
+  font-weight: 700;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  background: linear-gradient(135deg, rgba(109, 93, 252, 0.16), rgba(212, 175, 55, 0.22));
+  border: 1px solid rgba(212, 175, 55, 0.35);
+  margin-bottom: 12px;
+}
+
+/* Dancing avatar */
+.welcome-avatar-stage {
+  display: flex;
+  justify-content: center;
+  margin-bottom: 8px;
+}
+
+.dancing-avatar {
+  font-size: 3.1rem;
+  display: inline-block;
+  transform-origin: bottom center;
+  animation: avatarDance 1.15s ease-in-out infinite;
+  filter: drop-shadow(0 8px 16px rgba(212, 175, 55, 0.35));
+}
+
+@keyframes avatarDance {
+  0%, 100% {
+    transform: translateY(0) rotate(-7deg) scale(1);
+  }
+  25% {
+    transform: translateY(-9px) rotate(6deg) scale(1.07);
+  }
+  50% {
+    transform: translateY(0) rotate(8deg) scale(1);
+  }
+  75% {
+    transform: translateY(-7px) rotate(-6deg) scale(1.06);
+  }
+}
+
+/* Mixed typography */
+.welcome-heading {
+  margin: 0;
+  line-height: 1.15;
+}
+
+.welcome-script {
+  display: block;
+  font-family: "Great Vibes", cursive;
+  font-size: 2.35rem;
+  font-weight: 400;
+  color: #b48a1c;
+  margin-bottom: 2px;
+}
+
+body.dark-theme .welcome-script {
+  color: #d4af37;
+}
+
+.welcome-brand-title {
+  display: block;
+  font-size: 1.5rem;
+  font-weight: 800;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  background: linear-gradient(135deg, #6d5dfc 0%, #d4af37 100%);
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+}
+
+.welcome-message {
+  margin: 14px auto 18px;
+  font-size: 0.96rem;
+  line-height: 1.62;
+  max-width: 39ch;
+  opacity: 0.92;
+}
+
+.welcome-message .highlight-script {
+  font-family: "Great Vibes", cursive;
+  font-size: 1.45rem;
+  color: #b48a1c;
+  padding: 0 2px;
+}
+
+body.dark-theme .welcome-message .highlight-script {
+  color: #f3d26b;
+}
+
+.welcome-message strong {
+  font-weight: 700;
+}
+
+/* Glassy action buttons */
+.welcome-actions {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 10px;
+  margin-top: 6px;
+}
+
+.welcome-btn {
+  padding: 10px 18px;
+  border-radius: 999px;
+  font-size: 0.88rem;
+  font-weight: 600;
+  text-decoration: none;
+  cursor: pointer;
+  border: 1px solid rgba(148, 163, 184, 0.3);
+  transition: transform 0.15s ease, box-shadow 0.2s ease;
+}
+
+.welcome-btn:hover {
+  transform: translateY(-2px);
+}
+
+.welcome-btn-primary {
+  background: linear-gradient(135deg, #6d5dfc 0%, #5643e4 100%);
+  color: #ffffff;
+  border-color: rgba(255, 255, 255, 0.28);
+  box-shadow: 0 10px 24px rgba(92, 72, 232, 0.32);
+}
+
+.welcome-btn-seller {
+  background: linear-gradient(135deg, rgba(212, 175, 55, 0.94) 0%, rgba(180, 138, 28, 0.94) 100%);
+  color: #111827;
+  border-color: rgba(255, 255, 255, 0.35);
+  box-shadow: 0 10px 24px rgba(212, 175, 55, 0.28);
+}
+
+.welcome-dismiss-note {
+  margin: 14px 0 0;
+  font-size: 0.78rem;
+  opacity: 0.65;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .confetti-emoji,
+  .dancing-avatar,
+  dialog.rabet-welcome-dialog[open] {
+    animation: none;
+  }
+}
+
 /* =========================================================
    RESPONSIVE BREAKPOINTS
    ========================================================= */
