@@ -139,6 +139,14 @@ body.dark-theme {
 
   --heading-grad: linear-gradient(115deg, #FFFFFF 0%, #67E8F9 40%, #C4B5FD 74%, #F472B6 100%);
   --subtitle-grad: linear-gradient(90deg, #7DD3FC 0%, #C4B5FD 55%, #F9A8D4 100%);
+
+  background-color: #07080F;
+  background-image:
+    radial-gradient(ellipse 65% 50% at 8% 6%, rgba(56, 189, 248, 0.24) 0%, transparent 62%),
+    radial-gradient(ellipse 55% 45% at 92% 14%, rgba(167, 139, 250, 0.24) 0%, transparent 62%),
+    radial-gradient(ellipse 50% 45% at 52% 48%, rgba(244, 114, 182, 0.12) 0%, transparent 68%),
+    radial-gradient(ellipse 60% 50% at 16% 90%, rgba(52, 211, 153, 0.14) 0%, transparent 65%),
+    radial-gradient(ellipse 55% 45% at 86% 92%, rgba(242, 201, 107, 0.16) 0%, transparent 62%);
 }
 
 *,
@@ -155,7 +163,7 @@ html {
   min-height: 100dvh;
   background-color: var(--bg-main);
   max-width: 100%;
-  overflow-x: hidden;
+  overflow-x: clip;
 }
 
 /* Ambient multi-hue backdrop so frosted glass visibly refracts color */
@@ -174,7 +182,7 @@ body {
   color: var(--text-primary);
   line-height: 1.48;
   max-width: 100%;
-  overflow-x: hidden;
+  overflow-x: clip;
   -webkit-font-smoothing: antialiased;
   position: relative;
   transition: background-color 0.3s ease, color 0.3s ease;
@@ -190,16 +198,6 @@ body::before {
   background-image: inherit;
   background-repeat: no-repeat;
   background-size: cover;
-}
-
-body.dark-theme {
-  background-color: #07080F;
-  background-image:
-    radial-gradient(ellipse 65% 50% at 8% 6%, rgba(56, 189, 248, 0.24) 0%, transparent 62%),
-    radial-gradient(ellipse 55% 45% at 92% 14%, rgba(167, 139, 250, 0.24) 0%, transparent 62%),
-    radial-gradient(ellipse 50% 45% at 52% 48%, rgba(244, 114, 182, 0.12) 0%, transparent 68%),
-    radial-gradient(ellipse 60% 50% at 16% 90%, rgba(52, 211, 153, 0.14) 0%, transparent 65%),
-    radial-gradient(ellipse 55% 45% at 86% 92%, rgba(242, 201, 107, 0.16) 0%, transparent 62%);
 }
 
 body.dark-theme::before {
@@ -353,7 +351,8 @@ img {
 
 .announcement-bar {
   margin-top: calc(68px + env(safe-area-inset-top));
-  margin-bottom: 8px;
+  margin-bottom: 0;
+  border-radius: 0;
   position: relative;
   z-index: 2;
   overflow: hidden;
@@ -632,24 +631,57 @@ body.light-theme .cart-count {
 }
 
 /* =========================================================
-   1. HERO
+   1. WALL-TO-WALL HERO SLIDER (ATTACHED TO ANNOUNCEMENT BAR)
    ========================================================= */
-.posh-hero {
+.posh-hero,
+.store-main > .posh-hero,
+.posh-hero.is-wall-to-wall {
   position: relative;
-  width: auto;
-  min-height: 380px;
-  height: 58vh;
-  max-height: 540px;
+  width: 100%;
+  max-width: none;
+  min-height: 400px;
+  height: 62vh;
+  max-height: 600px;
   display: flex;
   align-items: center;
-  padding: 24px 24px;
-  margin: 10px clamp(12px, 3vw, 48px) 0;
+  padding: 28px clamp(20px, 4vw, 56px);
+  margin: 0;
   overflow: hidden;
-  border-radius: var(--r-xl);
-  border: 1px solid rgba(255, 255, 255, 0.24);
+  border-radius: 0;
+  border-left: 0;
+  border-right: 0;
+  border-top: 0;
+  border-bottom: 1px solid rgba(255, 255, 255, 0.22);
   box-shadow: var(--shadow-lg);
   background: #090B14;
   isolation: isolate;
+}
+
+.hero-slides {
+  position: relative;
+  width: 100%;
+  height: 100%;
+  min-height: inherit;
+}
+
+.hero-slide {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  opacity: 0;
+  visibility: hidden;
+  transform: translateX(28px);
+  transition: opacity 0.45s ease, transform 0.45s ease, visibility 0.45s ease;
+  pointer-events: none;
+}
+
+.hero-slide.is-active {
+  position: relative;
+  opacity: 1;
+  visibility: visible;
+  transform: translateX(0);
+  pointer-events: auto;
 }
 
 .hero-image-bg {
@@ -732,22 +764,37 @@ body.light-theme .cart-count {
 }
 
 .hero-pagination {
+  position: relative;
+  z-index: 4;
   display: flex;
   align-items: center;
   gap: 10px;
-  margin-top: 6px;
-  font-size: 0.66rem;
+  margin-top: 10px;
+  font-size: 0.68rem;
   letter-spacing: 0.1em;
   color: rgba(255, 255, 255, 0.68);
 }
 
-.hero-pagination span.active {
+.hero-page-btn {
+  background: transparent;
+  border: 0;
+  color: inherit;
+  opacity: 0.65;
+  cursor: pointer;
+  padding: 2px 4px;
+  font: inherit;
+  transition: opacity 0.2s ease, color 0.2s ease;
+}
+
+.hero-pagination span.active,
+.hero-page-btn.active {
   color: #FFFFFF;
+  opacity: 1;
   font-weight: 700;
 }
 
 .hero-pagination .page-bar {
-  width: 54px;
+  width: 96px;
   height: 3px;
   border-radius: 999px;
   background: rgba(255, 255, 255, 0.24);
@@ -756,13 +803,13 @@ body.light-theme .cart-count {
 }
 
 .hero-pagination .page-progress {
-  width: 40%;
+  width: 33.333%;
   height: 100%;
   background: linear-gradient(90deg, #38BDF8, #C084FC, #F472B6);
   position: absolute;
   top: 0;
   left: 0;
-  transition: width 0.45s ease;
+  transition: transform 0.35s ease, width 0.35s ease;
 }
 
 /* =========================================================
@@ -779,7 +826,7 @@ body.light-theme .cart-count {
   grid-template-columns: repeat(2, 1fr);
   gap: 12px;
   padding: 14px 16px;
-  margin: 12px clamp(12px, 3vw, 48px) 0;
+  margin: 14px clamp(12px, 3vw, 48px) 0;
 }
 
 .trust-item {
@@ -2800,22 +2847,40 @@ aside#cart-section.is-hidden,
   white-space: nowrap;
 }
 
-#activity-feed > div {
+.activity-row {
   display: grid;
-  grid-template-columns: auto minmax(140px, 1fr) 2fr auto;
+  grid-template-columns: auto minmax(0, 1fr);
+  gap: 6px 12px;
   align-items: center;
-  gap: 12px;
-  padding: 10px 16px;
+  padding: 11px 16px;
   border-bottom: 1px solid var(--glass-border);
-  font-size: 0.9rem;
-  transition: background-color 0.2s ease;
+  min-width: 0;
 }
 
-#activity-feed .activity-time {
+.activity-row:last-child {
+  border-bottom: none;
+}
+
+.activity-user {
+  min-width: 0;
+  overflow-wrap: anywhere;
+  font-size: 0.88rem;
+}
+
+.activity-details {
+  grid-column: 1 / -1;
+  min-width: 0;
+  overflow-wrap: anywhere;
+  line-height: 1.42;
+  font-size: 0.88rem;
+  opacity: 0.92;
+}
+
+.activity-time {
+  grid-column: 1 / -1;
+  font-size: 0.78rem;
+  opacity: 0.68;
   color: var(--text-secondary);
-  font-size: 0.8rem;
-  text-align: right;
-  white-space: nowrap;
 }
 
 /* =========================================================
@@ -3231,46 +3296,6 @@ aside#cart-section.is-hidden,
   color: #FFFFFF;
   border-color: transparent;
   font-weight: 700;
-}
-
-/* Activity Log */
-#activity-feed {
-  overflow: hidden;
-}
-
-.activity-row {
-  display: grid;
-  grid-template-columns: auto minmax(0, 1fr);
-  gap: 6px 12px;
-  align-items: center;
-  padding: 11px 0;
-  border-bottom: 1px solid var(--glass-border);
-  min-width: 0;
-}
-
-.activity-row:last-child {
-  border-bottom: none;
-}
-
-.activity-user {
-  min-width: 0;
-  overflow-wrap: anywhere;
-  font-size: 0.88rem;
-}
-
-.activity-details {
-  grid-column: 1 / -1;
-  min-width: 0;
-  overflow-wrap: anywhere;
-  line-height: 1.42;
-  font-size: 0.88rem;
-  opacity: 0.92;
-}
-
-.activity-time {
-  grid-column: 1 / -1;
-  font-size: 0.78rem;
-  opacity: 0.68;
 }
 
 /* Invoice dialog */
@@ -4852,7 +4877,8 @@ dialog.rabet-welcome-dialog[open] {
 
   .announcement-bar {
     margin-top: calc(68px + env(safe-area-inset-top));
-    margin-bottom: 8px;
+    margin-bottom: 0;
+    border-radius: 0;
   }
 
   .store-main {
@@ -4918,12 +4944,15 @@ dialog.rabet-welcome-dialog[open] {
     font-size: 0.68rem;
   }
 
-  .posh-hero {
+  .posh-hero,
+  .store-main > .posh-hero,
+  .posh-hero.is-wall-to-wall {
     height: auto;
-    min-height: 280px;
-    max-height: 365px;
-    padding: 16px;
-    border-radius: var(--r-lg);
+    min-height: 300px;
+    max-height: 390px;
+    padding: 18px 16px;
+    margin: 0;
+    border-radius: 0;
   }
 
   .hero-copy h1 { font-size: 1.62rem; line-height: 1.1; }
@@ -5027,11 +5056,13 @@ dialog.rabet-welcome-dialog[open] {
 
 @media (min-width: 769px) {
   .store-main { width: 100%; max-width: 100%; margin: 0; padding: 0 0 28px; }
-  .store-main > :not(.posh-hero):not(.trust-strip):not(.stats-strip):not(.newsletter-bar) {
+  .store-main > :not(.posh-hero):not(.announcement-bar):not(.trust-strip):not(.stats-strip):not(.newsletter-bar) {
     padding-left: clamp(16px, 3vw, 48px);
     padding-right: clamp(16px, 3vw, 48px);
   }
-  .posh-hero { height: 64vh; max-height: 590px; }
+  .posh-hero,
+  .store-main > .posh-hero,
+  .posh-hero.is-wall-to-wall { height: 64vh; max-height: 620px; }
   .hero-copy h1 { font-size: 2.9rem; }
   .hero-copy p { font-size: 0.94rem; max-width: 440px; }
   .trust-strip { grid-template-columns: repeat(4, 1fr); padding: 18px 22px; }
