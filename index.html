@@ -51,37 +51,68 @@
       </div>
     </header>
 
-    <div class="announcement-bar" aria-label="Store announcements">
-        <div class="announcement-track">
-            <span>Complimentary Gift Packaging</span>
-            <span>Nairobi &amp; Ongata Rongai Dispatch</span>
-            <span>Budget friendly; Fine Finishes</span>
-            <span>Complimentary Gift Packaging</span>
-            <span>Nairobi &amp; Ongata Rongai Dispatch</span>
-            <span>Stylish &amp; Fine Finishes</span>
-        </div>
-    </div>
-
     <main class="store-main" id="top">
       <div id="alert-box"></div>
 
-      <!-- 1. FULL-BLEED EDITORIAL HERO -->
-      <section class="posh-hero">
-        <div class="hero-image-bg">
-          <img src="images/watchcombo1.jpeg" alt="Timeless Elegance Jewelry" class="hero-bg-img">
-        </div>
-        <div class="hero-overlay"></div>
-        <div class="hero-copy">
-          <span class="hero-eyebrow">TIMELESS ELEGANCE</span>
-          <h1>Jewelry That<br>Tells Your Story</h1>
-          <p>Discover exquisite pieces crafted for your unique moments.</p>
-          <a href="catalog.html" class="btn-primary">SHOP THE COLLECTION →</a>
-          <div class="hero-pagination">
-            <span class="active">01</span>
-            <span>02</span>
-            <span>03</span>
-            <div class="page-bar"><div class="page-progress"></div></div>
+      <div class="announcement-bar is-hero-docked" aria-label="Store announcements">
+          <div class="announcement-track">
+              <span>Complimentary Gift Packaging</span>
+              <span>Nairobi &amp; Ongata Rongai Dispatch</span>
+              <span>Budget friendly; Fine Finishes</span>
+              <span>Complimentary Gift Packaging</span>
+              <span>Nairobi &amp; Ongata Rongai Dispatch</span>
+              <span>Stylish &amp; Fine Finishes</span>
           </div>
+      </div>
+
+      <!-- 1. FULL-BLEED WALL-TO-WALL HERO SLIDER -->
+      <section class="posh-hero hero-slider" aria-roledescription="carousel" aria-label="Featured jewelry slides">
+        <div class="hero-slides" id="hero-slides">
+          <div class="hero-slide is-active" data-slide="0">
+            <div class="hero-image-bg">
+              <img src="images/watchcombo1.jpeg" alt="Timeless Elegance Watch Combination" class="hero-bg-img">
+            </div>
+            <div class="hero-overlay"></div>
+            <div class="hero-copy">
+              <span class="hero-eyebrow">TIMELESS ELEGANCE</span>
+              <h1>Jewelry That<br>Tells Your Story</h1>
+              <p>Discover exquisite pieces crafted for your unique moments.</p>
+              <a href="catalog.html" class="btn-primary">SHOP THE COLLECTION →</a>
+            </div>
+          </div>
+
+          <div class="hero-slide" data-slide="1">
+            <div class="hero-image-bg">
+              <img src="images/watchpair1.jpeg" alt="Paired Watch Collection" class="hero-bg-img">
+            </div>
+            <div class="hero-overlay"></div>
+            <div class="hero-copy">
+              <span class="hero-eyebrow">PAIRED PRECISION</span>
+              <h1>Crafted For<br>Shared Moments</h1>
+              <p>Signature watch pairings ready for Nairobi &amp; Rongai dispatch.</p>
+              <a href="catalog.html?category=Watches" class="btn-primary">EXPLORE WATCHES →</a>
+            </div>
+          </div>
+
+          <div class="hero-slide" data-slide="2">
+            <div class="hero-image-bg">
+              <img src="images/LEDbracelet.jpeg" alt="LED Watch & Bracelet Edit" class="hero-bg-img">
+            </div>
+            <div class="hero-overlay"></div>
+            <div class="hero-copy">
+              <span class="hero-eyebrow">EVENING EDIT</span>
+              <h1>Radiant Finishes,<br>Zero Compromise</h1>
+              <p>Gift-boxed pieces with M-Pesa Pochi la Biashara checkout.</p>
+              <a href="catalog.html" class="btn-primary">VIEW NEW ARRIVALS →</a>
+            </div>
+          </div>
+        </div>
+
+        <div class="hero-pagination" role="tablist" aria-label="Slide selector">
+          <button type="button" class="hero-page-btn active" data-index="0" aria-selected="true">01</button>
+          <button type="button" class="hero-page-btn" data-index="1" aria-selected="false">02</button>
+          <button type="button" class="hero-page-btn" data-index="2" aria-selected="false">03</button>
+          <div class="page-bar"><div class="page-progress" id="hero-page-progress"></div></div>
         </div>
       </section>
 
@@ -506,6 +537,65 @@
             .map((item) => `${item.name}: KSh ${item.priceKes.toLocaleString("en-KE")}`)
             .join(" | ");
         }
+      })();
+    </script>
+
+    <script>
+      (() => {
+        const hero = document.querySelector(".posh-hero.hero-slider");
+        if (!hero) return;
+
+        const slides = Array.from(hero.querySelectorAll(".hero-slide"));
+        const buttons = Array.from(hero.querySelectorAll(".hero-page-btn"));
+        const progressEl = document.getElementById("hero-page-progress");
+        if (!slides.length) return;
+
+        const reducedMotion = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+        let current = 0;
+        let timer = null;
+
+        function goTo(index) {
+          current = ((index % slides.length) + slides.length) % slides.length;
+          slides.forEach((slide, i) => {
+            slide.classList.toggle("is-active", i === current);
+          });
+          buttons.forEach((btn, i) => {
+            const active = i === current;
+            btn.classList.toggle("active", active);
+            btn.setAttribute("aria-selected", String(active));
+          });
+          if (progressEl) {
+            progressEl.style.transform = `translateX(${current * 100}%)`;
+          }
+        }
+
+        function startAuto() {
+          stopAuto();
+          if (reducedMotion || slides.length < 2) return;
+          timer = window.setInterval(() => goTo(current + 1), 5000);
+        }
+
+        function stopAuto() {
+          if (timer) {
+            window.clearInterval(timer);
+            timer = null;
+          }
+        }
+
+        buttons.forEach((btn) => {
+          btn.addEventListener("click", () => {
+            goTo(Number(btn.dataset.index || 0));
+            startAuto();
+          });
+        });
+
+        hero.addEventListener("mouseenter", stopAuto);
+        hero.addEventListener("mouseleave", startAuto);
+        hero.addEventListener("focusin", stopAuto);
+        hero.addEventListener("focusout", startAuto);
+
+        goTo(0);
+        startAuto();
       })();
     </script>
 
