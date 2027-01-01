@@ -33,9 +33,10 @@ const firebaseConfig = {
   measurementId: "G-19M2CSZM7N"
 };
 
+const ASSISTANT_NAME = "Jiffy";
 const SELLER_WHATSAPP_NUMBER = "254119871223";
 const SELLER_DISPLAY_PHONE = "+254 119 871 223";
-const DEFAULT_WA_MESSAGE = "Hello Rabet Jewelry I need your assistance";
+const DEFAULT_WA_MESSAGE = `Hello Rabet Jewelry, ${ASSISTANT_NAME} sent me for assistance`;
 const LOCAL_ORDERS_KEY = "rabet_concierge_orders";
 const ORDER_ID_REGEX = /\b((?:RBJ|TRK)-[A-Z0-9-]+)\b/i;
 
@@ -43,7 +44,7 @@ const AI_MODEL_ID = "gemini-3.5-flash-lite";
 const AI_FALLBACK_MODEL_ID = "gemini-4-hydrogen";
 const AI_REQUEST_TIMEOUT_MS = 12000;
 
-const CONCIERGE_SYSTEM_INSTRUCTION = `You are the Rabet Jewelry AI Concierge — a warm, concise, knowledgeable all-in-one store assistant.
+const CONCIERGE_SYSTEM_INSTRUCTION = `You are ${ASSISTANT_NAME}, the Rabet Jewelry AI Concierge — a warm, concise, knowledgeable all-in-one store assistant.
 You help shoppers with:
 1. Product discovery: recommend pieces from the live catalog summary, compare options, match budgets in KES, and explain styling, sizing, and jewelry care.
 2. Cart & checkout: explain how to add items, review their cart, and pay via M-Pesa Pochi.
@@ -444,22 +445,22 @@ if (!document.getElementById("rabet-ai-fab")) {
   const fab = document.createElement("button");
   fab.id = "rabet-ai-fab";
   fab.type = "button";
-  fab.setAttribute("aria-label", "Open Rabet AI Concierge");
+  fab.setAttribute("aria-label", `Open ${ASSISTANT_NAME}, Rabet AI Concierge`);
   fab.setAttribute("aria-expanded", "false");
-  fab.textContent = "Ask AI";
+  fab.textContent = `Ask ${ASSISTANT_NAME}`;
 
   const panel = document.createElement("aside");
   panel.id = "rabet-ai-panel";
   panel.className = "is-closed";
   panel.setAttribute("role", "dialog");
-  panel.setAttribute("aria-label", "Rabet Jewelry AI Concierge");
+  panel.setAttribute("aria-label", `${ASSISTANT_NAME} — Rabet Jewelry AI Concierge`);
   panel.innerHTML = `
     <div class="rabet-ai-header">
       <div class="rabet-ai-title-wrap">
         <span class="rabet-ai-dot" aria-hidden="true"></span>
-        <h3>Rabet Concierge</h3>
+        <h3>${ASSISTANT_NAME}</h3>
       </div>
-      <button id="rabet-ai-close" class="rabet-ai-close" type="button" aria-label="Close concierge">×</button>
+      <button id="rabet-ai-close" class="rabet-ai-close" type="button" aria-label="Close ${ASSISTANT_NAME}">×</button>
     </div>
     <div class="rabet-concierge-prompts" aria-label="Quick actions">
       <button type="button" class="rabet-concierge-chip" data-nav="catalog.html">Shop</button>
@@ -474,7 +475,7 @@ if (!document.getElementById("rabet-ai-fab")) {
         id="rabet-ai-input"
         type="text"
         autocomplete="off"
-        placeholder="Ask, paste order ID, or order…"
+        placeholder="Ask ${ASSISTANT_NAME}, paste order ID, or order…"
         required
       />
       <button class="rabet-ai-send" type="submit">Send</button>
@@ -586,7 +587,7 @@ if (!document.getElementById("rabet-ai-fab")) {
 
   appendMessage(
     "assistant",
-    "Welcome to Rabet Jewelry. Ask about pieces, paste an Order ID (RBJ-... or TRK-...) to track it, check your invoices, or chat with the seller.",
+    `Hi, I’m ${ASSISTANT_NAME} — your Rabet Jewelry concierge. Ask about pieces, paste an Order ID (RBJ-... or TRK-...) to track it, check your invoices, or chat with the seller.`,
     [
       { label: "Shop Catalog", href: "catalog.html" },
       { label: "My Orders & Invoices", href: "orders.html" },
@@ -623,6 +624,7 @@ if (!document.getElementById("rabet-ai-fab")) {
       customerName: orderDraft.customerName,
       customerPhone: orderDraft.customerPhone,
       source: "ai-concierge",
+      assistantName: ASSISTANT_NAME,
       items: [
         {
           id: "concierge-request",
@@ -652,7 +654,7 @@ if (!document.getElementById("rabet-ai-fab")) {
     });
 
     const waMessage = [
-      "*NEW ORDER - RABET JEWELRY (AI CONCIERGE)*",
+      `*NEW ORDER - RABET JEWELRY (${ASSISTANT_NAME.toUpperCase()} CONCIERGE)*`,
       `*Ref:* ${trackingCode}`,
       `*Customer:* ${orderDraft.customerName}`,
       `*Phone:* ${orderDraft.customerPhone}`,
