@@ -9,593 +9,847 @@
   <link rel="apple-touch-icon" href="./logo.jpeg" />
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-  <link href="https://fonts.googleapis.com/css2?family=Great+Vibes&display=swap" rel="stylesheet" />
+  <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,600;0,700;1,600&family=Great+Vibes&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet" />
   <link rel="stylesheet" href="style.css" />
   <link rel="stylesheet" href="welcome.css" />
+  <link rel="stylesheet" href="admin-dashboard.css" />
 </head>
-<body>
-    <aside class="sidebar closed" id="sidebar">
-        <div class="brand">RABET JEWELRY</div>
-        <nav class="nav-links">
-            <a href="index.html">Products Catalog</a>
-            <a href="catalog.html">Catalog</a>
-            <a href="orders.html">Orders &amp; Activity</a>
-            <a href="track.html">Order Tracking</a>
-            <a href="profile.html">Customer Profile</a>
-            <a href="about.html">About Store</a>
-            <a href="admin.html" class="admin-link active">Admin Dashboard</a>
-        </nav>
-        <div class="user-badge" id="sidebar-user">Loading account...</div>
+<body class="dark-theme rabet-admin-body">
+  <div class="adm-shell" id="adm-shell">
+    <!-- LEFT SIDEBAR -->
+    <aside class="adm-sidebar sidebar closed" id="sidebar" aria-label="Admin navigation">
+      <div class="adm-brand">
+        <img src="./logo.jpeg" alt="Rabet Jewelry" class="adm-brand-logo" />
+        <div>
+          <div class="adm-brand-name">RABET</div>
+          <div class="adm-brand-sub">JEWELRY</div>
+        </div>
+      </div>
+
+      <nav class="nav-links adm-nav">
+        <a href="index.html" class="adm-nav-item">Products Catalog</a>
+        <a href="catalog.html" class="adm-nav-item">Catalog</a>
+        <a href="orders.html" class="adm-nav-item">Orders &amp; Activity</a>
+        <a href="track.html" class="adm-nav-item">Order Tracking</a>
+        <a href="profile.html" class="adm-nav-item">Customer Profile</a>
+        <a href="about.html" class="adm-nav-item">About Store</a>
+        <a href="admin.html" class="adm-nav-item admin-link is-active">
+          <span>Admin Dashboard</span>
+          <span class="adm-pill" id="nav-inv-count">0</span>
+        </a>
+        <a href="#admin-orders-tbody" class="adm-nav-item">
+          <span>Pochi Queue</span>
+          <span class="adm-pill adm-pill-warn" id="nav-ord-count">0</span>
+        </a>
+      </nav>
+
+      <div class="adm-sidebar-badge user-badge" id="sidebar-user">Loading account...</div>
+
+      <div class="adm-promo-card">
+        <img src="./logo.jpeg" alt="Rabet Dispatch Hub" />
+        <strong>Rabet Premium</strong>
+        <p style="font-size:0.75rem;color:#94a3b8;margin:4px 0 0;">Dispatch &amp; Logistics Hub</p>
+        <a href="track.html" class="adm-promo-btn">Manage Dispatch</a>
+      </div>
     </aside>
 
-    <header class="posh-header">
-      <div class="nav-row">
-        <button type="button" class="menu-toggle" id="sidebar-toggle" aria-label="Open menu">☰</button>
-        <nav class="pill-nav" aria-label="Main navigation">
-          <a href="index.html">Catalog</a>
-          <a href="orders.html">Orders</a>
-          <a href="track.html">Tracking</a>
-          <a href="profile.html">Profile</a>
-          <a href="admin.html" class="admin-link active">Admin</a>
-        </nav>
-      </div>
+    <!-- RIGHT WORKSPACE -->
+    <div class="adm-main main-content" id="main-content">
+      <header class="adm-topbar">
+        <button type="button" class="adm-burger menu-toggle" id="sidebar-toggle" aria-label="Open menu">☰</button>
 
-      <a href="index.html" class="brand" aria-label="Rabet Jewelry Home">
-        <h1>RABET</h1>
-        <p>JEWELRY</p>
-      </a>
-
-      <div class="header-actions">
-        <button type="button" id="theme-toggle" class="theme-pill" aria-label="Toggle theme" aria-pressed="false">☾ Dark Gold</button>
-      </div>
-    </header>
-
-    <main class="main-content">
-
-        <section class="page-banner">
-          <h1>Store Admin <em class="banner-script">Dashboard</em></h1>
-          <p class="subtitle">Manage inventory, reconcile M-Pesa Pochi la Biashara payments, issue invoices, and update order statuses.</p>
-        </section>
-
-        <!-- Access Denied Notice -->
-        <div id="access-denied" class="card" style="border-color:#ef4444; display:none;">
-            <h2 style="color:#ef4444;">Admin Access Restricted</h2>
-            <p>You must sign in with the authorized store administrator account on the <a href="profile.html" style="color:#d4af37;">Customer Profile</a> page to access this panel.</p>
+        <div class="adm-search-wrap">
+          <input
+            type="search"
+            id="adm-global-search"
+            placeholder="Search products, orders, customers, or M-Pesa codes..."
+            aria-label="Global admin search"
+          />
         </div>
 
-        <!-- Authorized Admin Controls -->
-        <div id="admin-panel" style="display:none;">
-            <div id="admin-alert"></div>
-
-            <!-- Add New Product & Inventory Summary -->
-            <div class="grid-2">
-                <div class="card">
-                    <h2>Add New Jewelry Item</h2>
-                    <form id="add-product-form">
-                        <input type="text" id="prod-code" placeholder="Product Code (e.g. JWL-105)" required>
-                        <input type="text" id="prod-name" placeholder="Jewelry Name" required>
-                        <select id="prod-category" required>
-                            <option value="Necklaces">Necklaces</option>
-                            <option value="Watches">Watches</option>
-                            <option value="Handbags">Handbags</option>
-                            <option value="Totebags">Totebags</option>
-                            <option value="Chestbags">Chestbags</option>
-                            <option value="Fannypacks">Fannypacks</option>
-                            <option value="Sidebags">Sidebags</option>
-                            <option value="Bracelets">Bracelets</option>
-                        </select>
-                        <input type="number" id="prod-price" placeholder="Price in KES (e.g. 4200)" required>
-                        <input type="number" id="prod-stock" placeholder="Initial Stock Quantity" value="10" required>
-                        <input type="text" id="prod-image" placeholder="Image path (e.g. image/ring.jpg) or URL" required>
-                        <button type="submit" class="btn">Add Product to Store</button>
-                    </form>
-                </div>
-
-                <div class="card">
-                    <h2>Current Store Inventory</h2>
-                    <div id="admin-inventory-list">Loading inventory...</div>
-                </div>
+        <div class="adm-topbar-right">
+          <span class="adm-date-meta" id="adm-date-label">Sat, Jan 2, 2027<br><small>Ongata Rongai &amp; Nairobi</small></span>
+          <button type="button" id="theme-toggle" class="theme-pill" aria-label="Toggle theme" aria-pressed="false">☾ Dark Gold</button>
+          <div class="adm-profile-chip">
+            <img src="./logo.jpeg" alt="Basil Osieko" />
+            <div>
+              <strong style="display:block;font-size:0.8rem;line-height:1.1;">Basil Osieko</strong>
+              <small style="font-size:0.68rem;color:#94a3b8;">Store Admin</small>
             </div>
-
-            <!-- Customer Orders Management & Pochi Reconciliation -->
-            <div class="card">
-                <h2>All Customer Orders (Pochi Reconciliation &amp; Status)</h2>
-                <div class="table-wrapper">
-                    <table>
-                        <thead>
-                            <tr>
-                                <th>Order / Ref</th>
-                                <th>Customer</th>
-                                <th>Item</th>
-                                <th>Amount</th>
-                                <th>Status &amp; M-Pesa</th>
-                                <th>Verify Paid / Update</th>
-                            </tr>
-                        </thead>
-                        <tbody id="admin-orders-tbody">
-                            <tr><td colspan="6">Loading orders...</td></tr>
-                        </tbody>
-                    </table>
-                </div>
-            </div>
+          </div>
         </div>
-    </main>
+      </header>
 
-    <nav class="glass-bottom-nav" aria-label="Primary mobile navigation">
-      <a href="index.html" class="glass-nav-item">
-        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true">
-          <path d="M3 10.5L12 3l9 7.5V20a1 1 0 0 1-1 1h-5.5v-6h-5v6H4a1 1 0 0 1-1-1v-9.5Z"/>
-        </svg>
-        <span>Home</span>
-      </a>
+      <!-- WELCOME BANNER -->
+      <section class="adm-welcome-banner page-banner">
+        <div>
+          <h1 style="margin:0 0 4px;">Store Admin <em class="banner-script">Dashboard</em></h1>
+          <p class="subtitle" style="margin:0;">Manage inventory, reconcile M-Pesa Pochi la Biashara payments, issue invoices, and update order statuses.</p>
+        </div>
+        <div style="text-align:right;">
+          <span class="adm-script-line">Wear The Moment</span>
+          <small style="color:#cbd5e1;font-size:0.78rem;">Fine Finishes</small>
+        </div>
+      </section>
 
-      <a href="catalog.html" class="glass-nav-item">
-        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true">
-          <rect x="3" y="3" width="7" height="7" rx="1.5"/>
-          <rect x="14" y="3" width="7" height="7" rx="1.5"/>
-          <rect x="3" y="14" width="7" height="7" rx="1.5"/>
-          <rect x="14" y="14" width="7" height="7" rx="1.5"/>
-        </svg>
-        <span>Shop</span>
-      </a>
+      <!-- KPI ROW -->
+      <section class="adm-kpi-grid" aria-label="Store key metrics">
+        <article class="adm-kpi-card">
+          <div>
+            <span style="font-size:0.76rem;color:#94a3b8;">Total Sales</span>
+            <strong class="adm-kpi-value" id="kpi-total-sales">KES 0</strong>
+            <small style="font-size:0.72rem;color:#34d399;">Live Firestore orders</small>
+          </div>
+          <div class="adm-kpi-icon" aria-hidden="true">🛍️</div>
+        </article>
 
-      <a href="orders.html" class="glass-nav-item">
-        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true">
-          <path d="M20 7l-8-4-8 4m16 0l-8 4m8-4v10l-8 4m0-10L4 7m8 4v10M4 7v10l8 4"/>
-        </svg>
-        <span>Orders</span>
-      </a>
+        <article class="adm-kpi-card">
+          <div>
+            <span style="font-size:0.76rem;color:#94a3b8;">Pending Pochi Orders</span>
+            <strong class="adm-kpi-value" id="kpi-pending-orders">0 Pending</strong>
+            <small style="font-size:0.72rem;color:#fde68a;">Requires M-Pesa verification</small>
+          </div>
+          <div class="adm-kpi-icon" aria-hidden="true">📱</div>
+        </article>
 
-      <a href="profile.html" class="glass-nav-item">
-        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true">
-          <circle cx="12" cy="8" r="4"/>
-          <path d="M4 20c0-3.8 3.6-6 8-6s8 2.2 8 6"/>
-        </svg>
-        <span>Profile</span>
-      </a>
+        <article class="adm-kpi-card">
+          <div>
+            <span style="font-size:0.76rem;color:#94a3b8;">Avg. Order Value</span>
+            <strong class="adm-kpi-value" id="kpi-aov">KES 0</strong>
+            <small style="font-size:0.72rem;color:#34d399;">Across recorded orders</small>
+          </div>
+          <div class="adm-kpi-icon" aria-hidden="true">💎</div>
+        </article>
 
-      <a href="cart.html" class="glass-nav-item">
-        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true">
-          <path d="M6 7h12l-1 13H7L6 7Z"/>
-          <path d="M9 7a3 3 0 0 1 6 0"/>
-        </svg>
-        <span>Cart</span>
-      </a>
-    </nav>
+        <article class="adm-kpi-card">
+          <div>
+            <span style="font-size:0.76rem;color:#94a3b8;">Active Products</span>
+            <strong class="adm-kpi-value" id="kpi-active-products">0 Pieces</strong>
+            <small style="font-size:0.72rem;color:#34d399;">Catalog inventory</small>
+          </div>
+          <div class="adm-kpi-icon" aria-hidden="true">⌚</div>
+        </article>
+      </section>
 
-    <script type="module">
-        import { auth, db, ADMIN_EMAIL, logStoreActivity, escapeHtml } from "./firebase-config.js";
-        import { onAuthStateChanged } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-auth.js";
-        import {
-            collection,
-            addDoc,
-            getDoc,
-            getDocs,
-            doc,
-            updateDoc,
-            deleteDoc,
-            orderBy,
-            query,
-            where,
-            serverTimestamp
-        } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
-        import { openPrintableInvoice, downloadInvoiceHtml } from "./js/invoiceGenerator.js";
-        import { PAYMENT_CONFIG } from "./config/payment.js";
+      <!-- CHARTS ROW -->
+      <section class="adm-charts-grid">
+        <article class="adm-panel">
+          <div class="adm-panel-head">
+            <div>
+              <h2 style="margin:0;">Revenue &amp; Sales Trends</h2>
+              <p style="margin:2px 0 0;font-size:0.78rem;color:#94a3b8;">Order totals across recent days</p>
+            </div>
+          </div>
+          <div class="adm-legend-row">
+            <span><i style="background:#38bdf8"></i>Watches</span>
+            <span><i style="background:#f2c96b"></i>Necklaces</span>
+            <span><i style="background:#f472b6"></i>Bags &amp; Accessories</span>
+          </div>
+          <canvas id="adm-trend-canvas" height="210"></canvas>
+        </article>
 
-        const RECEIPT_WORKER_URL = "https://rabet-receipt-worker.rabet-jewelry.workers.dev";
+        <article class="adm-panel">
+          <div class="adm-panel-head">
+            <div>
+              <h2 style="margin:0;">Inventory by Category</h2>
+              <p style="margin:2px 0 0;font-size:0.78rem;color:#94a3b8;">Live stock share from Firestore</p>
+            </div>
+          </div>
+          <div class="adm-donut-layout">
+            <div class="adm-donut-wrap">
+              <canvas id="adm-donut-canvas" width="160" height="160"></canvas>
+              <div class="adm-donut-center">
+                <strong id="adm-donut-total" style="font-size:1.35rem;">0</strong>
+                <small style="font-size:0.74rem;color:#94a3b8;">Stock</small>
+              </div>
+            </div>
+            <ul class="adm-category-breakdown" id="adm-category-breakdown"></ul>
+          </div>
+        </article>
+      </section>
 
-        const accessDenied = document.getElementById("access-denied");
-        const adminPanel = document.getElementById("admin-panel");
-        const adminAlert = document.getElementById("admin-alert");
-        const sidebarUser = document.getElementById("sidebar-user");
+      <!-- Access Denied Notice -->
+      <div id="access-denied" class="card adm-panel" style="border-color:#ef4444; display:none;">
+        <h2 style="color:#ef4444;">Admin Access Restricted</h2>
+        <p>You must sign in with the authorized store administrator account on the <a href="profile.html" style="color:#d4af37;">Customer Profile</a> page to access this panel.</p>
+      </div>
 
-        function showAlert(message, type = "success") {
-            const color = type === "error" ? "#ef4444" : "#10b981";
-            adminAlert.innerHTML = `<div class="card" style="border-color:${color};">${message}</div>`;
-        }
+      <!-- Authorized Admin Controls -->
+      <div id="admin-panel" style="display:none;">
+        <div id="admin-alert"></div>
 
-        function buildInvoicePayload(rawOrder, orderId, fallbackSubtotal, fallbackDelivery, fallbackTotal) {
-            const items = Array.isArray(rawOrder.items) && rawOrder.items.length
-                ? rawOrder.items.map((entry) => ({
-                      id: entry.id || "",
-                      title: entry.title || entry.name || "Jewelry Item",
-                      variant: entry.variant || "",
-                      qty: Math.max(1, Number(entry.qty || 1)),
-                      priceKes: Number(entry.priceKes ?? entry.price ?? 0)
-                  }))
-                : [
-                      {
-                          title: rawOrder.productName || "Item",
-                          qty: 1,
-                          priceKes: fallbackTotal
-                      }
-                  ];
+        <!-- Add New Product & Inventory Summary -->
+        <div class="grid-2 adm-workspace-grid">
+          <div class="card adm-panel">
+            <h2>Add New Jewelry Item</h2>
+            <form id="add-product-form">
+              <input type="text" id="prod-code" placeholder="Product Code (e.g. JWL-105)" required>
+              <input type="text" id="prod-name" placeholder="Jewelry Name" required>
+              <select id="prod-category" required>
+                <option value="Necklaces">Necklaces</option>
+                <option value="Watches">Watches</option>
+                <option value="Handbags">Handbags</option>
+                <option value="Totebags">Totebags</option>
+                <option value="Chestbags">Chestbags</option>
+                <option value="Fannypacks">Fannypacks</option>
+                <option value="Sidebags">Sidebags</option>
+                <option value="Bracelets">Bracelets</option>
+              </select>
+              <input type="number" id="prod-price" placeholder="Price in KES (e.g. 4200)" required>
+              <input type="number" id="prod-stock" placeholder="Initial Stock Quantity" value="10" required>
+              <input type="text" id="prod-image" placeholder="Image path (e.g. image/ring.jpg) or URL" required>
+              <button type="submit" class="btn">Add Product to Store</button>
+            </form>
+          </div>
 
-            return {
-                orderId,
-                status: rawOrder.status || "pending",
-                userEmail: rawOrder.userEmail || rawOrder.customerName || rawOrder.userId || "Customer",
-                userId: rawOrder.userId || "",
-                pochiPhone: rawOrder.pochiPhone || PAYMENT_CONFIG.pochiPhone,
-                mpesaCode: rawOrder.mpesaCode || "",
-                verifiedAmountKes: rawOrder.verifiedAmountKes ?? null,
-                customerNote: rawOrder.customerNote || "",
-                subtotalKes: Number(rawOrder.subtotalKes ?? fallbackSubtotal),
-                deliveryFeeKes: Number(rawOrder.deliveryFeeKes ?? fallbackDelivery),
-                totalKes: Number(rawOrder.totalKes ?? fallbackTotal),
-                holdHours: rawOrder.holdHours ?? PAYMENT_CONFIG.holdHours,
-                items
-            };
-        }
+          <div class="card adm-panel">
+            <h2>Current Store Inventory</h2>
+            <div id="admin-inventory-list">Loading inventory...</div>
+          </div>
+        </div>
 
-        async function sendPaidReceiptViaWorker(payload) {
-            const res = await fetch(RECEIPT_WORKER_URL, {
-                method: "POST",
-                headers: { "Content-Type": "application/json" },
-                body: JSON.stringify(payload)
-            });
+        <!-- Customer Orders Management & Pochi Reconciliation -->
+        <div class="card adm-panel">
+          <h2>All Customer Orders (Pochi Reconciliation &amp; Status)</h2>
+          <div class="table-wrapper">
+            <table>
+              <thead>
+                <tr>
+                  <th>Order / Ref</th>
+                  <th>Customer</th>
+                  <th>Item</th>
+                  <th>Amount</th>
+                  <th>Status &amp; M-Pesa</th>
+                  <th>Verify Paid / Update</th>
+                </tr>
+              </thead>
+              <tbody id="admin-orders-tbody">
+                <tr><td colspan="6">Loading orders...</td></tr>
+              </tbody>
+            </table>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
 
-            const data = await res.json().catch(() => ({}));
-            if (!res.ok || !data.ok) {
-                throw new Error(data.error || `Receipt worker failed (${res.status})`);
+  <nav class="glass-bottom-nav" aria-label="Primary mobile navigation">
+    <a href="index.html" class="glass-nav-item">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true">
+        <path d="M3 10.5L12 3l9 7.5V20a1 1 0 0 1-1 1h-5.5v-6h-5v6H4a1 1 0 0 1-1-1v-9.5Z"/>
+      </svg>
+      <span>Home</span>
+    </a>
+
+    <a href="catalog.html" class="glass-nav-item">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true">
+        <rect x="3" y="3" width="7" height="7" rx="1.5"/>
+        <rect x="14" y="3" width="7" height="7" rx="1.5"/>
+        <rect x="3" y="14" width="7" height="7" rx="1.5"/>
+        <rect x="14" y="14" width="7" height="7" rx="1.5"/>
+      </svg>
+      <span>Shop</span>
+    </a>
+
+    <a href="orders.html" class="glass-nav-item">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true">
+        <path d="M20 7l-8-4-8 4m16 0l-8 4m8-4v10l-8 4m0-10L4 7m8 4v10M4 7v10l8 4"/>
+      </svg>
+      <span>Orders</span>
+    </a>
+
+    <a href="profile.html" class="glass-nav-item">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true">
+        <circle cx="12" cy="8" r="4"/>
+        <path d="M4 20c0-3.8 3.6-6 8-6s8 2.2 8 6"/>
+      </svg>
+      <span>Profile</span>
+    </a>
+
+    <a href="cart.html" class="glass-nav-item">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true">
+        <path d="M6 7h12l-1 13H7L6 7Z"/>
+        <path d="M9 7a3 3 0 0 1 6 0"/>
+      </svg>
+      <span>Cart</span>
+    </a>
+  </nav>
+
+  <script type="module">
+    import { auth, db, ADMIN_EMAIL, logStoreActivity, escapeHtml } from "./firebase-config.js";
+    import { onAuthStateChanged } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-auth.js";
+    import {
+      collection,
+      addDoc,
+      getDoc,
+      getDocs,
+      doc,
+      updateDoc,
+      deleteDoc,
+      orderBy,
+      query,
+      where,
+      serverTimestamp
+    } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
+    import { openPrintableInvoice, downloadInvoiceHtml } from "./js/invoiceGenerator.js";
+    import { PAYMENT_CONFIG } from "./config/payment.js";
+
+    const RECEIPT_WORKER_URL = "https://rabet-receipt-worker.rabet-jewelry.workers.dev";
+
+    const accessDenied = document.getElementById("access-denied");
+    const adminPanel = document.getElementById("admin-panel");
+    const adminAlert = document.getElementById("admin-alert");
+    const sidebarUser = document.getElementById("sidebar-user");
+
+    let cachedProducts = [];
+    let cachedOrders = [];
+    let searchFilter = "";
+
+    function showAlert(message, type = "success") {
+      const color = type === "error" ? "#ef4444" : "#10b981";
+      adminAlert.innerHTML = `<div class="card" style="border-color:${color};">${message}</div>`;
+    }
+
+    function buildInvoicePayload(rawOrder, orderId, fallbackSubtotal, fallbackDelivery, fallbackTotal) {
+      const items = Array.isArray(rawOrder.items) && rawOrder.items.length
+        ? rawOrder.items.map((entry) => ({
+            id: entry.id || "",
+            title: entry.title || entry.name || "Jewelry Item",
+            variant: entry.variant || "",
+            qty: Math.max(1, Number(entry.qty || 1)),
+            priceKes: Number(entry.priceKes ?? entry.price ?? 0)
+          }))
+        : [
+            {
+              title: rawOrder.productName || "Item",
+              qty: 1,
+              priceKes: fallbackTotal
             }
-            return data;
-        }
+          ];
 
-        async function verifyAndMarkOrderPaid({ orderId, mpesaCode, verifiedAmountKes }) {
-            const adminUser = auth.currentUser;
-            if (!adminUser) throw new Error("Admin sign-in required.");
+      return {
+        orderId,
+        status: rawOrder.status || "pending",
+        userEmail: rawOrder.userEmail || rawOrder.customerName || rawOrder.userId || "Customer",
+        userId: rawOrder.userId || "",
+        pochiPhone: rawOrder.pochiPhone || PAYMENT_CONFIG.pochiPhone,
+        mpesaCode: rawOrder.mpesaCode || "",
+        verifiedAmountKes: rawOrder.verifiedAmountKes ?? null,
+        customerNote: rawOrder.customerNote || "",
+        subtotalKes: Number(rawOrder.subtotalKes ?? fallbackSubtotal),
+        deliveryFeeKes: Number(rawOrder.deliveryFeeKes ?? fallbackDelivery),
+        totalKes: Number(rawOrder.totalKes ?? fallbackTotal),
+        holdHours: rawOrder.holdHours ?? PAYMENT_CONFIG.holdHours,
+        items
+      };
+    }
 
-            const code = String(mpesaCode || "").trim().toUpperCase();
-            if (!/^[A-Z0-9]{8,14}$/.test(code)) {
-                throw new Error("Enter a valid M-Pesa confirmation code (8-14 alphanumeric chars).");
-            }
+    async function sendPaidReceiptViaWorker(payload) {
+      const res = await fetch(RECEIPT_WORKER_URL, {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify(payload)
+      });
 
-            const amount = Number(verifiedAmountKes);
-            if (!Number.isFinite(amount) || amount <= 0) {
-                throw new Error("Enter the verified KES amount received.");
-            }
+      const data = await res.json().catch(() => ({}));
+      if (!res.ok || !data.ok) {
+        throw new Error(data.error || `Receipt worker failed (${res.status})`);
+      }
+      return data;
+    }
 
-            const dupSnap = await getDocs(
-                query(collection(db, "orders"), where("mpesaCode", "==", code))
-            );
-            const conflict = dupSnap.docs.find((d) => d.id !== orderId);
-            if (conflict) {
-                throw new Error(`M-Pesa code ${code} is already attached to order ${conflict.id}.`);
-            }
+    async function verifyAndMarkOrderPaid({ orderId, mpesaCode, verifiedAmountKes }) {
+      const adminUser = auth.currentUser;
+      if (!adminUser) throw new Error("Admin sign-in required.");
 
-            const orderRef = doc(db, "orders", orderId);
-            const latestSnap = await getDoc(orderRef);
-            const latestOrder = latestSnap.exists() ? latestSnap.data() : {};
+      const code = String(mpesaCode || "").trim().toUpperCase();
+      if (!/^[A-Z0-9]{8,14}$/.test(code)) {
+        throw new Error("Enter a valid M-Pesa confirmation code (8-14 alphanumeric chars).");
+      }
 
-            const baseUpdate = {
-                mpesaCode: code,
-                verifiedAmountKes: amount,
-                status: "paid",
-                paidAt: latestOrder.paidAt || serverTimestamp(),
-                verifiedBy: adminUser.uid
-            };
+      const amount = Number(verifiedAmountKes);
+      if (!Number.isFinite(amount) || amount <= 0) {
+        throw new Error("Enter the verified KES amount received.");
+      }
 
-            let receiptStatus = "already_sent";
-            if (!latestOrder.receiptSentAt) {
-                const customerEmail = latestOrder.userEmail || latestOrder.email || "";
-                const items = Array.isArray(latestOrder.items) && latestOrder.items.length
-                    ? latestOrder.items
-                    : [{ title: latestOrder.productName || "Jewelry Item", qty: 1, priceKes: amount }];
+      const dupSnap = await getDocs(
+        query(collection(db, "orders"), where("mpesaCode", "==", code))
+      );
+      const conflict = dupSnap.docs.find((d) => d.id !== orderId);
+      if (conflict) {
+        throw new Error(`M-Pesa code ${code} is already attached to order ${conflict.id}.`);
+      }
 
-                const receiptRes = await sendPaidReceiptViaWorker({
-                    orderId: latestOrder.orderId || latestOrder.trackingCode || orderId,
-                    userEmail: customerEmail,
-                    mpesaCode: code,
-                    verifiedAmountKes: amount,
-                    totalKes: Number(latestOrder.totalKes ?? amount),
-                    items
-                });
+      const orderRef = doc(db, "orders", orderId);
+      const latestSnap = await getDoc(orderRef);
+      const latestOrder = latestSnap.exists() ? latestSnap.data() : {};
 
-                baseUpdate.receiptSentAt = serverTimestamp();
-                baseUpdate.receiptId = receiptRes.id || null;
-                receiptStatus = "sent";
-            }
+      const baseUpdate = {
+        mpesaCode: code,
+        verifiedAmountKes: amount,
+        status: "paid",
+        paidAt: latestOrder.paidAt || serverTimestamp(),
+        verifiedBy: adminUser.uid
+      };
 
-            await updateDoc(orderRef, baseUpdate);
+      let receiptStatus = "already_sent";
+      if (!latestOrder.receiptSentAt) {
+        const customerEmail = latestOrder.userEmail || latestOrder.email || "";
+        const items = Array.isArray(latestOrder.items) && latestOrder.items.length
+          ? latestOrder.items
+          : [{ title: latestOrder.productName || "Jewelry Item", qty: 1, priceKes: amount }];
 
-            await addDoc(collection(db, "orders", orderId, "auditLog"), {
-                action: "marked_paid",
-                mpesaCode: code,
-                verifiedAmountKes: amount,
-                receiptStatus,
-                actorUid: adminUser.uid,
-                createdAt: serverTimestamp()
-            });
-
-            return { receiptStatus };
-        }
-
-        onAuthStateChanged(auth, async (user) => {
-            if (sidebarUser) {
-                sidebarUser.textContent = user ? (user.email || "Signed in") : "Guest";
-            }
-
-            if (!user) {
-                adminPanel.style.display = "none";
-                accessDenied.style.display = "block";
-                return;
-            }
-
-            let isAuthorizedAdmin = user.email === ADMIN_EMAIL;
-            try {
-                const tokenResult = await user.getIdTokenResult();
-                if (tokenResult?.claims?.admin === true) {
-                    isAuthorizedAdmin = true;
-                }
-            } catch {
-                // Keep email fallback if token refresh fails
-            }
-
-            if (isAuthorizedAdmin) {
-                accessDenied.style.display = "none";
-                adminPanel.style.display = "block";
-                loadAdminInventory();
-                loadAllOrders();
-            } else {
-                adminPanel.style.display = "none";
-                accessDenied.style.display = "block";
-            }
+        const receiptRes = await sendPaidReceiptViaWorker({
+          orderId: latestOrder.orderId || latestOrder.trackingCode || orderId,
+          userEmail: customerEmail,
+          mpesaCode: code,
+          verifiedAmountKes: amount,
+          totalKes: Number(latestOrder.totalKes ?? amount),
+          items
         });
 
-        // Add Product (writes both legacy `price` and hardened `priceKes` + `active`)
-        document.getElementById("add-product-form").addEventListener("submit", async (e) => {
-            e.preventDefault();
-            const code = document.getElementById("prod-code").value.trim().toUpperCase();
-            const name = document.getElementById("prod-name").value.trim();
-            const category = document.getElementById("prod-category").value;
-            const price = Number(document.getElementById("prod-price").value);
-            const stock = Number(document.getElementById("prod-stock").value);
-            const image = document.getElementById("prod-image").value.trim();
+        baseUpdate.receiptSentAt = serverTimestamp();
+        baseUpdate.receiptId = receiptRes.id || null;
+        receiptStatus = "sent";
+      }
 
-            try {
-                await addDoc(collection(db, "products"), {
-                    code,
-                    name,
-                    title: name,
-                    category,
-                    price,
-                    priceKes: price,
-                    active: true,
-                    stock,
-                    image
-                });
+      await updateDoc(orderRef, baseUpdate);
 
-                await logStoreActivity("ADMIN_ADD_PRODUCT", `Added new item: ${name} (${code})`, ADMIN_EMAIL);
-                showAlert(`Added <strong>${escapeHtml(name)}</strong> to the store catalog.`);
-                e.target.reset();
-                loadAdminInventory();
-            } catch (err) {
-                console.error("Failed to add product:", err);
-                showAlert(`Could not add product: ${escapeHtml(err.code || err.message)}`, "error");
-            }
-        });
+      await addDoc(collection(db, "orders", orderId, "auditLog"), {
+        action: "marked_paid",
+        mpesaCode: code,
+        verifiedAmountKes: amount,
+        receiptStatus,
+        actorUid: adminUser.uid,
+        createdAt: serverTimestamp()
+      });
 
-        // Load & Delete Inventory
-        async function loadAdminInventory() {
-            const list = document.getElementById("admin-inventory-list");
-            try {
-                const snap = await getDocs(collection(db, "products"));
-                list.innerHTML = "";
+      return { receiptStatus };
+    }
 
-                if (snap.empty) {
-                    list.innerHTML = `<p style="color:#94a3b8;">No products in inventory yet.</p>`;
-                    return;
-                }
+    function updateAdminAnalytics() {
+      const totalSales = cachedOrders.reduce((sum, o) => {
+        const amt = Number(o.totalKes ?? o.totalAmount ?? o.total ?? o.price ?? 0);
+        return sum + (Number.isFinite(amt) ? amt : 0);
+      }, 0);
 
-                snap.forEach(docSnap => {
-                    const p = docSnap.data();
-                    const safeName = escapeHtml(p.name || p.title || "Item");
-                    const safeCode = escapeHtml(p.code || "");
-                    const safePrice = Number(p.priceKes ?? p.price ?? 0).toLocaleString();
-                    const safeStock = Number(p.stock || 0);
+      const pendingCount = cachedOrders.filter(
+        (o) => String(o.status || "pending").toLowerCase() === "pending"
+      ).length;
 
-                    const row = document.createElement("div");
-                    row.style.cssText = "display:flex; justify-content:space-between; align-items:center; padding:10px 0; border-bottom:1px solid #262b38;";
-                    row.innerHTML = `
-                        <div>
-                            <strong>${safeName}</strong> (${safeCode})<br>
-                            <span style="font-size:0.85rem; color:#94a3b8;">KES ${safePrice} • Stock: ${safeStock}</span>
-                        </div>
-                        <button type="button" class="btn btn-danger">Delete</button>
-                    `;
-                    row.querySelector("button").addEventListener("click", async () => {
-                        try {
-                            await deleteDoc(doc(db, "products", docSnap.id));
-                            await logStoreActivity("ADMIN_DELETE_PRODUCT", `Removed item: ${p.name || p.title} (${p.code})`, ADMIN_EMAIL);
-                            showAlert(`Removed <strong>${safeName}</strong> from inventory.`);
-                            loadAdminInventory();
-                        } catch (err) {
-                            console.error("Failed to delete product:", err);
-                            showAlert(`Could not delete product: ${escapeHtml(err.code || err.message)}`, "error");
-                        }
-                    });
-                    list.appendChild(row);
-                });
-            } catch (err) {
-                console.error("Failed to load inventory:", err);
-                list.innerHTML = `<p style="color:#ef4444;">Failed to load inventory.</p>`;
-            }
-        }
+      const aov = cachedOrders.length ? Math.round(totalSales / cachedOrders.length) : 0;
+      const activeCount = cachedProducts.length;
+      const totalStock = cachedProducts.reduce((sum, p) => sum + Number(p.stock || 0), 0);
 
-        // Load All Customer Orders, Verify Pochi M-Pesa Codes, Issue Invoices & Update Status
-        async function loadAllOrders() {
-            const tbody = document.getElementById("admin-orders-tbody");
-            try {
-                const q = query(collection(db, "orders"), orderBy("createdAt", "desc"));
-                const snap = await getDocs(q);
+      const setText = (id, val) => {
+        const el = document.getElementById(id);
+        if (el) el.textContent = val;
+      };
 
-                if (snap.empty) {
-                    tbody.innerHTML = `<tr><td colspan="6">No customer orders yet.</td></tr>`;
-                    return;
-                }
+      setText("kpi-total-sales", `KES ${totalSales.toLocaleString()}`);
+      setText("kpi-pending-orders", `${pendingCount} Pending`);
+      setText("kpi-aov", `KES ${aov.toLocaleString()}`);
+      setText("kpi-active-products", `${activeCount} Pieces`);
+      setText("nav-inv-count", String(activeCount));
+      setText("nav-ord-count", String(pendingCount));
+      setText("adm-donut-total", String(totalStock));
 
-                tbody.innerHTML = "";
-                snap.forEach(docSnap => {
-                    const o = docSnap.data();
-                    const orderId = o.orderId || o.trackingCode || docSnap.id;
-                    const currentStatus = o.status || "pending";
-                    const statuses = ["pending", "paid", "Order Confirmed", "Processing", "Shipped", "Delivered"];
-                    const options = statuses
-                        .map(s => `<option value="${escapeHtml(s)}" ${currentStatus === s ? "selected" : ""}>${escapeHtml(s)}</option>`)
-                        .join("");
+      drawDonutFromProducts();
+      drawTrendCanvas();
+    }
 
-                    const customerLabel =
-                        o.customerName ||
-                        o.userEmail ||
-                        o.customerPhone ||
-                        o.userId ||
-                        "Unknown Customer";
+    function drawDonutFromProducts() {
+      const canvas = document.getElementById("adm-donut-canvas");
+      const listEl = document.getElementById("adm-category-breakdown");
+      if (!canvas || !listEl) return;
 
-                    const itemLabel =
-                        Array.isArray(o.items) && o.items.length
-                            ? o.items
-                                  .map((entry) => `${entry.name || entry.title || "Item"} (x${Number(entry.qty || 1)})`)
-                                  .join(", ")
-                            : o.productName || "Item";
+      const ctx = canvas.getContext("2d");
+      const palette = ["#38bdf8", "#f2c96b", "#a78bfa", "#f472b6", "#34d399"];
+      const counts = new Map();
 
-                    const computedItemsTotal = Array.isArray(o.items)
-                        ? o.items.reduce(
-                              (sum, entry) => sum + Number(entry.priceKes ?? entry.price ?? 0) * Number(entry.qty || 1),
-                              0
-                          )
-                        : 0;
+      cachedProducts.forEach((p) => {
+        const cat = p.category || "Other";
+        counts.set(cat, (counts.get(cat) || 0) + Math.max(1, Number(p.stock || 1)));
+      });
 
-                    const rawAmount =
-                        o.totalKes ??
-                        o.totalAmount ??
-                        o.total ??
-                        o.price ??
-                        (Array.isArray(o.items) ? computedItemsTotal : 0);
+      const entries = Array.from(counts.entries()).slice(0, 5);
+      const total = entries.reduce((s, [, v]) => s + v, 0) || 1;
 
-                    const numericAmount = Number(rawAmount);
-                    const safeAmount = Number.isFinite(numericAmount) ? numericAmount : 0;
-                    const deliveryFee = Number(o.deliveryFeeKes || 0);
-                    const subtotal = Number(o.subtotalKes ?? Math.max(0, safeAmount - deliveryFee));
-                    const pochiLine = o.pochiPhone || PAYMENT_CONFIG.pochiPhone;
+      ctx.clearRect(0, 0, canvas.width, canvas.height);
+      let start = -Math.PI / 2;
+      entries.forEach(([label, val], i) => {
+        const angle = (val / total) * Math.PI * 2;
+        ctx.beginPath();
+        ctx.arc(canvas.width / 2, canvas.height / 2, 62, start, start + angle);
+        ctx.strokeStyle = palette[i % palette.length];
+        ctx.lineWidth = 16;
+        ctx.stroke();
+        start += angle;
+      });
 
-                    const tr = document.createElement("tr");
-                    tr.innerHTML = `
-                        <td><strong style="color:#d4af37;">${escapeHtml(orderId)}</strong></td>
-                        <td>${escapeHtml(customerLabel)}</td>
-                        <td>${escapeHtml(itemLabel)}</td>
-                        <td>KES ${safeAmount.toLocaleString()}</td>
-                        <td>
-                            <span class="badge">${escapeHtml(currentStatus)}</span>
-                            <div style="font-size:0.75rem; color:#94a3b8; margin-top:4px;">
-                                Pochi: ${escapeHtml(pochiLine)}<br>
-                                Code: ${escapeHtml(o.mpesaCode || "Unverified")}<br>
-                                Receipt: ${o.receiptSentAt ? "Sent" : "Pending"}
-                            </div>
-                        </td>
-                        <td>
-                            <div style="display:flex; flex-direction:column; gap:6px; min-width:210px;">
-                                <div style="display:flex; gap:6px;">
-                                    <input type="text" class="mpesa-code-input" placeholder="M-Pesa Code" value="${escapeHtml(o.mpesaCode || "")}" style="margin:0; padding:6px; width:110px; text-transform:uppercase;">
-                                    <input type="number" class="mpesa-amt-input" placeholder="KES" value="${o.verifiedAmountKes ?? safeAmount}" style="margin:0; padding:6px; width:86px;">
-                                    <button type="button" class="btn verify-paid-btn" style="padding:6px 10px; width:auto;">Verify Paid</button>
-                                </div>
-                                <div style="display:flex; gap:6px; align-items:center;">
-                                    <select class="status-select" style="margin:0; padding:6px; width:auto;">${options}</select>
-                                    <button type="button" class="btn save-status-btn" style="padding:6px 10px; width:auto;">Save</button>
-                                    <button type="button" class="btn-outline invoice-btn" style="padding:6px 8px; width:auto;">Invoice</button>
-                                    <button type="button" class="btn-outline dl-invoice-btn" style="padding:6px 8px; width:auto;">HTML</button>
-                                </div>
-                            </div>
-                        </td>
-                    `;
+      listEl.innerHTML = entries.length
+        ? entries
+            .map(
+              ([label, val], i) =>
+                `<li><span><i style="display:inline-block;width:9px;height:9px;border-radius:50%;background:${palette[i % palette.length]};margin-right:8px;"></i>${escapeHtml(label)}</span><strong>${Math.round((val / total) * 100)}%</strong></li>`
+            )
+            .join("")
+        : `<li style="color:#94a3b8;">No inventory data yet</li>`;
+    }
 
-                    tr.querySelector(".verify-paid-btn").addEventListener("click", async () => {
-                        const codeVal = tr.querySelector(".mpesa-code-input").value;
-                        const amtVal = tr.querySelector(".mpesa-amt-input").value;
-                        try {
-                            const { receiptStatus } = await verifyAndMarkOrderPaid({
-                                orderId: docSnap.id,
-                                mpesaCode: codeVal,
-                                verifiedAmountKes: amtVal
-                            });
-                            await logStoreActivity("ADMIN_VERIFY_PAID", `Verified M-Pesa ${codeVal.trim().toUpperCase()} for ${orderId}`, ADMIN_EMAIL);
-                            const receiptNote = receiptStatus === "sent"
-                                ? "Email receipt sent."
-                                : "Receipt was already sent earlier.";
-                            showAlert(`Order <strong>${escapeHtml(orderId)}</strong> verified and marked <strong>paid</strong>. ${receiptNote}`);
-                            loadAllOrders();
-                        } catch (err) {
-                            console.error("Failed to verify M-Pesa payment:", err);
-                            showAlert(`Verification failed: ${escapeHtml(err.code || err.message)}`, "error");
-                        }
-                    });
+    function drawTrendCanvas() {
+      const canvas = document.getElementById("adm-trend-canvas");
+      if (!canvas) return;
+      const ctx = canvas.getContext("2d");
+      const dpr = window.devicePixelRatio || 1;
+      const w = canvas.clientWidth || 560;
+      const h = 210;
+      canvas.width = w * dpr;
+      canvas.height = h * dpr;
+      ctx.scale(dpr, dpr);
+      ctx.clearRect(0, 0, w, h);
 
-                    tr.querySelector(".save-status-btn").addEventListener("click", async () => {
-                        const newStatus = tr.querySelector(".status-select").value;
-                        try {
-                            await updateDoc(doc(db, "orders", docSnap.id), { status: newStatus });
-                            await logStoreActivity("ADMIN_ORDER_UPDATE", `Updated ${orderId} to "${newStatus}"`, ADMIN_EMAIL);
-                            showAlert(`Order <strong>${escapeHtml(orderId)}</strong> updated to <strong>${escapeHtml(newStatus)}</strong>.`);
-                            loadAllOrders();
-                        } catch (err) {
-                            console.error("Failed to update order:", err);
-                            showAlert(`Could not update order: ${escapeHtml(err.code || err.message)}`, "error");
-                        }
-                    });
+      const base = cachedOrders.length
+        ? cachedOrders.slice(0, 7).reverse().map((o) => Number(o.totalKes ?? o.total ?? 0))
+        : [0, 0, 0, 0, 0, 0, 0];
+      const maxVal = Math.max(1000, ...base);
 
-                    const invoiceDoc = buildInvoicePayload(o, orderId, subtotal, deliveryFee, safeAmount);
-                    tr.querySelector(".invoice-btn").addEventListener("click", () => {
-                        openPrintableInvoice(invoiceDoc, { autoPrint: false });
-                    });
-                    tr.querySelector(".dl-invoice-btn").addEventListener("click", () => {
-                        downloadInvoiceHtml(invoiceDoc);
-                    });
+      ctx.strokeStyle = "#38bdf8";
+      ctx.lineWidth = 2.5;
+      ctx.beginPath();
+      base.forEach((val, idx) => {
+        const x = 32 + ((w - 48) / Math.max(1, base.length - 1)) * idx;
+        const y = h - 26 - ((val / maxVal) * (h - 52));
+        if (idx === 0) ctx.moveTo(x, y);
+        else ctx.lineTo(x, y);
+      });
+      ctx.stroke();
+    }
 
-                    tbody.appendChild(tr);
-                });
-            } catch (err) {
-                console.error("Failed to load orders:", err);
-                tbody.innerHTML = `<tr><td colspan="6" style="color:#ef4444;">Failed to load orders (${escapeHtml(err.code || err.message)}).</td></tr>`;
-            }
-        }
+    function renderFilteredInventory() {
+      const list = document.getElementById("admin-inventory-list");
+      list.innerHTML = "";
 
-        const sidebarToggle = document.getElementById("sidebar-toggle");
-        const sidebarEl = document.querySelector(".sidebar");
-        const mainEl = document.querySelector(".main-content");
+      const rows = cachedProducts.filter(({ data }) => {
+        if (!searchFilter) return true;
+        return `${data.name || ""} ${data.code || ""} ${data.category || ""}`.toLowerCase().includes(searchFilter);
+      });
 
-        if (sidebarToggle && sidebarEl && mainEl) {
-            sidebarToggle.addEventListener("click", () => {
-                sidebarEl.classList.toggle("closed");
-                mainEl.classList.toggle("expanded");
-            });
-        }
+      if (!rows.length) {
+        list.innerHTML = `<p style="color:#94a3b8;">No products in inventory match.</p>`;
+        return;
+      }
 
-        const THEME_STORAGE_KEY = "rabet_theme";
-        const themeToggle = document.getElementById("theme-toggle");
+      rows.forEach(({ id, data: p }) => {
+        const safeName = escapeHtml(p.name || p.title || "Item");
+        const safeCode = escapeHtml(p.code || "");
+        const safePrice = Number(p.priceKes ?? p.price ?? 0).toLocaleString();
+        const safeStock = Number(p.stock || 0);
 
-        function applyRabetTheme(theme) {
-          const isDark = theme === "dark";
-          document.body.classList.toggle("dark-theme", isDark);
-          document.body.classList.toggle("light-theme", !isDark);
-          if (themeToggle) {
-            themeToggle.textContent = isDark ? "☀︎ Light" : "☾ Dark Gold";
-            themeToggle.setAttribute("aria-pressed", String(isDark));
+        const row = document.createElement("div");
+        row.style.cssText = "display:flex; justify-content:space-between; align-items:center; padding:10px 0; border-bottom:1px solid #262b38;";
+        row.innerHTML = `
+          <div>
+            <strong>${safeName}</strong> (${safeCode})<br>
+            <span style="font-size:0.85rem; color:#94a3b8;">KES ${safePrice} • Stock: ${safeStock}</span>
+          </div>
+          <button type="button" class="btn btn-danger">Delete</button>
+        `;
+        row.querySelector("button").addEventListener("click", async () => {
+          try {
+            await deleteDoc(doc(db, "products", id));
+            await logStoreActivity("ADMIN_DELETE_PRODUCT", `Removed item: ${p.name || p.title} (${p.code})`, ADMIN_EMAIL);
+            showAlert(`Removed <strong>${safeName}</strong> from inventory.`);
+            loadAdminInventory();
+          } catch (err) {
+            console.error("Failed to delete product:", err);
+            showAlert(`Could not delete product: ${escapeHtml(err.code || err.message)}`, "error");
           }
+        });
+        list.appendChild(row);
+      });
+    }
+
+    function renderFilteredOrders() {
+      const tbody = document.getElementById("admin-orders-tbody");
+      const rows = cachedOrders.filter((o) => {
+        if (!searchFilter) return true;
+        return `${o.orderId || ""} ${o.userEmail || ""} ${o.customerName || ""} ${o.mpesaCode || ""} ${o.status || ""}`
+          .toLowerCase()
+          .includes(searchFilter);
+      });
+
+      if (!rows.length) {
+        tbody.innerHTML = `<tr><td colspan="6">No customer orders match.</td></tr>`;
+        return;
+      }
+
+      tbody.innerHTML = "";
+      rows.forEach((entry) => {
+        const { docId, data: o } = entry;
+        const orderId = o.orderId || o.trackingCode || docId;
+        const currentStatus = o.status || "pending";
+        const statuses = ["pending", "paid", "Order Confirmed", "Processing", "Shipped", "Delivered"];
+        const options = statuses
+          .map(s => `<option value="${escapeHtml(s)}" ${currentStatus === s ? "selected" : ""}>${escapeHtml(s)}</option>`)
+          .join("");
+
+        const customerLabel =
+          o.customerName ||
+          o.userEmail ||
+          o.customerPhone ||
+          o.userId ||
+          "Unknown Customer";
+
+        const itemLabel =
+          Array.isArray(o.items) && o.items.length
+            ? o.items
+                .map((item) => `${item.name || item.title || "Item"} (x${Number(item.qty || 1)})`)
+                .join(", ")
+            : o.productName || "Item";
+
+        const computedItemsTotal = Array.isArray(o.items)
+          ? o.items.reduce(
+              (sum, item) => sum + Number(item.priceKes ?? item.price ?? 0) * Number(item.qty || 1),
+              0
+            )
+          : 0;
+
+        const rawAmount =
+          o.totalKes ??
+          o.totalAmount ??
+          o.total ??
+          o.price ??
+          (Array.isArray(o.items) ? computedItemsTotal : 0);
+
+        const numericAmount = Number(rawAmount);
+        const safeAmount = Number.isFinite(numericAmount) ? numericAmount : 0;
+        const deliveryFee = Number(o.deliveryFeeKes || 0);
+        const subtotal = Number(o.subtotalKes ?? Math.max(0, safeAmount - deliveryFee));
+        const pochiLine = o.pochiPhone || PAYMENT_CONFIG.pochiPhone;
+
+        const tr = document.createElement("tr");
+        tr.innerHTML = `
+          <td><strong style="color:#d4af37;">${escapeHtml(orderId)}</strong></td>
+          <td>${escapeHtml(customerLabel)}</td>
+          <td>${escapeHtml(itemLabel)}</td>
+          <td>KES ${safeAmount.toLocaleString()}</td>
+          <td>
+            <span class="badge">${escapeHtml(currentStatus)}</span>
+            <div style="font-size:0.75rem; color:#94a3b8; margin-top:4px;">
+              Pochi: ${escapeHtml(pochiLine)}<br>
+              Code: ${escapeHtml(o.mpesaCode || "Unverified")}<br>
+              Receipt: ${o.receiptSentAt ? "Sent" : "Pending"}
+            </div>
+          </td>
+          <td>
+            <div style="display:flex; flex-direction:column; gap:6px; min-width:210px;">
+              <div style="display:flex; gap:6px;">
+                <input type="text" class="mpesa-code-input" placeholder="M-Pesa Code" value="${escapeHtml(o.mpesaCode || "")}" style="margin:0; padding:6px; width:110px; text-transform:uppercase;">
+                <input type="number" class="mpesa-amt-input" placeholder="KES" value="${o.verifiedAmountKes ?? safeAmount}" style="margin:0; padding:6px; width:86px;">
+                <button type="button" class="btn verify-paid-btn" style="padding:6px 10px; width:auto;">Verify Paid</button>
+              </div>
+              <div style="display:flex; gap:6px; align-items:center;">
+                <select class="status-select" style="margin:0; padding:6px; width:auto;">${options}</select>
+                <button type="button" class="btn save-status-btn" style="padding:6px 10px; width:auto;">Save</button>
+                <button type="button" class="btn-outline invoice-btn" style="padding:6px 8px; width:auto;">Invoice</button>
+                <button type="button" class="btn-outline dl-invoice-btn" style="padding:6px 8px; width:auto;">HTML</button>
+              </div>
+            </div>
+          </td>
+        `;
+
+        tr.querySelector(".verify-paid-btn").addEventListener("click", async () => {
+          const codeVal = tr.querySelector(".mpesa-code-input").value;
+          const amtVal = tr.querySelector(".mpesa-amt-input").value;
+          try {
+            const { receiptStatus } = await verifyAndMarkOrderPaid({
+              orderId: docId,
+              mpesaCode: codeVal,
+              verifiedAmountKes: amtVal
+            });
+            await logStoreActivity("ADMIN_VERIFY_PAID", `Verified M-Pesa ${codeVal.trim().toUpperCase()} for ${orderId}`, ADMIN_EMAIL);
+            const receiptNote = receiptStatus === "sent"
+              ? "Email receipt sent."
+              : "Receipt was already sent earlier.";
+            showAlert(`Order <strong>${escapeHtml(orderId)}</strong> verified and marked <strong>paid</strong>. ${receiptNote}`);
+            loadAllOrders();
+          } catch (err) {
+            console.error("Failed to verify M-Pesa payment:", err);
+            showAlert(`Verification failed: ${escapeHtml(err.code || err.message)}`, "error");
+          }
+        });
+
+        tr.querySelector(".save-status-btn").addEventListener("click", async () => {
+          const newStatus = tr.querySelector(".status-select").value;
+          try {
+            await updateDoc(doc(db, "orders", docId), { status: newStatus });
+            await logStoreActivity("ADMIN_ORDER_UPDATE", `Updated ${orderId} to "${newStatus}"`, ADMIN_EMAIL);
+            showAlert(`Order <strong>${escapeHtml(orderId)}</strong> updated to <strong>${escapeHtml(newStatus)}</strong>.`);
+            loadAllOrders();
+          } catch (err) {
+            console.error("Failed to update order:", err);
+            showAlert(`Could not update order: ${escapeHtml(err.code || err.message)}`, "error");
+          }
+        });
+
+        const invoiceDoc = buildInvoicePayload(o, orderId, subtotal, deliveryFee, safeAmount);
+        tr.querySelector(".invoice-btn").addEventListener("click", () => {
+          openPrintableInvoice(invoiceDoc, { autoPrint: false });
+        });
+        tr.querySelector(".dl-invoice-btn").addEventListener("click", () => {
+          downloadInvoiceHtml(invoiceDoc);
+        });
+
+        tbody.appendChild(tr);
+      });
+    }
+
+    onAuthStateChanged(auth, async (user) => {
+      if (sidebarUser) {
+        sidebarUser.textContent = user ? (user.email || "Signed in") : "Guest";
+      }
+
+      if (!user) {
+        adminPanel.style.display = "none";
+        accessDenied.style.display = "block";
+        return;
+      }
+
+      let isAuthorizedAdmin = user.email === ADMIN_EMAIL;
+      try {
+        const tokenResult = await user.getIdTokenResult();
+        if (tokenResult?.claims?.admin === true) {
+          isAuthorizedAdmin = true;
         }
+      } catch {
+        // Keep email fallback if token refresh fails
+      }
 
-        const savedTheme = localStorage.getItem(THEME_STORAGE_KEY) || "light";
-        applyRabetTheme(savedTheme);
+      if (isAuthorizedAdmin) {
+        accessDenied.style.display = "none";
+        adminPanel.style.display = "block";
+        loadAdminInventory();
+        loadAllOrders();
+      } else {
+        adminPanel.style.display = "none";
+        accessDenied.style.display = "block";
+      }
+    });
 
-        if (themeToggle) {
-          themeToggle.addEventListener("click", () => {
-            const nextTheme = document.body.classList.contains("dark-theme") ? "light" : "dark";
-            localStorage.setItem(THEME_STORAGE_KEY, nextTheme);
-            applyRabetTheme(nextTheme);
-          });
+    // Add Product (writes both legacy `price` and hardened `priceKes` + `active`)
+    document.getElementById("add-product-form").addEventListener("submit", async (e) => {
+      e.preventDefault();
+      const code = document.getElementById("prod-code").value.trim().toUpperCase();
+      const name = document.getElementById("prod-name").value.trim();
+      const category = document.getElementById("prod-category").value;
+      const price = Number(document.getElementById("prod-price").value);
+      const stock = Number(document.getElementById("prod-stock").value);
+      const image = document.getElementById("prod-image").value.trim();
+
+      try {
+        await addDoc(collection(db, "products"), {
+          code,
+          name,
+          title: name,
+          category,
+          price,
+          priceKes: price,
+          active: true,
+          stock,
+          image
+        });
+
+        await logStoreActivity("ADMIN_ADD_PRODUCT", `Added new item: ${name} (${code})`, ADMIN_EMAIL);
+        showAlert(`Added <strong>${escapeHtml(name)}</strong> to the store catalog.`);
+        e.target.reset();
+        loadAdminInventory();
+      } catch (err) {
+        console.error("Failed to add product:", err);
+        showAlert(`Could not add product: ${escapeHtml(err.code || err.message)}`, "error");
+      }
+    });
+
+    // Load & Delete Inventory
+    async function loadAdminInventory() {
+      const list = document.getElementById("admin-inventory-list");
+      try {
+        const snap = await getDocs(collection(db, "products"));
+        cachedProducts = snap.docs.map((docSnap) => ({ id: docSnap.id, data: docSnap.data() }));
+        renderFilteredInventory();
+        updateAdminAnalytics();
+      } catch (err) {
+        console.error("Failed to load inventory:", err);
+        list.innerHTML = `<p style="color:#ef4444;">Failed to load inventory.</p>`;
+      }
+    }
+
+    // Load All Customer Orders, Verify Pochi M-Pesa Codes, Issue Invoices & Update Status
+    async function loadAllOrders() {
+      const tbody = document.getElementById("admin-orders-tbody");
+      try {
+        const q = query(collection(db, "orders"), orderBy("createdAt", "desc"));
+        const snap = await getDocs(q);
+        cachedOrders = snap.docs.map((docSnap) => ({ docId: docSnap.id, data: docSnap.data() }));
+        renderFilteredOrders();
+        updateAdminAnalytics();
+      } catch (err) {
+        console.error("Failed to load orders:", err);
+        tbody.innerHTML = `<tr><td colspan="6" style="color:#ef4444;">Failed to load orders (${escapeHtml(err.code || err.message)}).</td></tr>`;
+      }
+    }
+
+    document.getElementById("adm-global-search")?.addEventListener("input", (e) => {
+      searchFilter = e.target.value.trim().toLowerCase();
+      renderFilteredInventory();
+      renderFilteredOrders();
+    });
+
+    const sidebarToggle = document.getElementById("sidebar-toggle");
+    const sidebarEl = document.querySelector(".sidebar");
+    const shellEl = document.getElementById("adm-shell");
+    const mainEl = document.querySelector(".main-content");
+
+    if (sidebarToggle && sidebarEl && mainEl) {
+      sidebarToggle.addEventListener("click", () => {
+        if (window.innerWidth <= 820) {
+          sidebarEl.classList.toggle("is-open");
+          sidebarEl.classList.toggle("closed");
+        } else {
+          shellEl?.classList.toggle("sidebar-collapsed");
+          sidebarEl.classList.toggle("closed");
+          mainEl.classList.toggle("expanded");
         }
-    </script>
+      });
+    }
 
-    <script src="welcome-modal.js" defer></script>
+    const THEME_STORAGE_KEY = "rabet_theme";
+    const themeToggle = document.getElementById("theme-toggle");
+
+    function applyRabetTheme(theme) {
+      const isDark = theme === "dark";
+      document.body.classList.toggle("dark-theme", isDark);
+      document.body.classList.toggle("light-theme", !isDark);
+      if (themeToggle) {
+        themeToggle.textContent = isDark ? "☀︎ Light" : "☾ Dark Gold";
+        themeToggle.setAttribute("aria-pressed", String(isDark));
+      }
+    }
+
+    const savedTheme = localStorage.getItem(THEME_STORAGE_KEY) || "light";
+    applyRabetTheme(savedTheme);
+
+    if (themeToggle) {
+      themeToggle.addEventListener("click", () => {
+        const nextTheme = document.body.classList.contains("dark-theme") ? "light" : "dark";
+        localStorage.setItem(THEME_STORAGE_KEY, nextTheme);
+        applyRabetTheme(nextTheme);
+      });
+    }
+
+    window.addEventListener("resize", drawTrendCanvas);
+  </script>
+
+  <script src="welcome-modal.js" defer></script>
 </body>
 </html>
