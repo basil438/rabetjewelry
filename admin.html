@@ -51,6 +51,47 @@
       </div>
     </aside>
 
+    <nav class="adm-rail" aria-label="Quick Admin Jump Rail">
+      <a class="adm-rail-brand" href="#main-content" title="Rabet Jewelry Admin">RJ</a>
+
+      <button class="adm-rail-btn is-active" type="button" data-admin-jump="overview" title="Overview">
+        <span aria-hidden="true">◈</span>
+        <span class="adm-rail-label">Overview</span>
+      </button>
+
+      <button class="adm-rail-btn" type="button" data-admin-jump="orders" title="Pochi la Biashara Orders">
+        <span aria-hidden="true">🧾</span>
+        <span class="adm-rail-label">Orders</span>
+        <span class="adm-rail-badge" id="adm-rail-pending-count">12</span>
+      </button>
+
+      <button class="adm-rail-btn" type="button" data-admin-jump="add-product" title="Add Piece">
+        <span aria-hidden="true">＋</span>
+        <span class="adm-rail-label">Add Piece</span>
+      </button>
+
+      <button class="adm-rail-btn" type="button" data-admin-jump="invoices" title="Invoices">
+        <span aria-hidden="true">📄</span>
+        <span class="adm-rail-label">Invoices</span>
+      </button>
+
+      <a class="adm-rail-btn" href="index.html" title="Storefront">
+        <span aria-hidden="true">🛍</span>
+        <span class="adm-rail-label">Store</span>
+      </a>
+
+      <div class="adm-rail-footer">
+        <button class="adm-rail-btn" type="button" id="adm-rail-print" title="Print View">
+          <span aria-hidden="true">🖨</span>
+          <span class="adm-rail-label">Print</span>
+        </button>
+        <button class="adm-rail-btn" type="button" id="adm-rail-export" title="Export Orders CSV">
+          <span aria-hidden="true">⬇</span>
+          <span class="adm-rail-label">CSV</span>
+        </button>
+      </div>
+    </nav>
+
     <!-- RIGHT WORKSPACE -->
     <div class="adm-main main-content" id="main-content">
       <header class="adm-topbar">
