@@ -1958,6 +1958,166 @@ main.main-content section.card > div:last-child > a:hover {
   opacity: 0.94;
 }
 
+/* Quick Admin Jump Rail (replaces collapsed .adm-sidebar slot) */
+.rabet-admin-body .adm-sidebar,
+.rabet-admin-body .glass-bottom-nav {
+  display: none;
+}
+
+.rabet-admin-body .adm-shell {
+  grid-template-columns: 76px minmax(0, 1fr);
+}
+
+.rabet-admin-body .adm-shell.sidebar-collapsed {
+  grid-template-columns: minmax(0, 1fr);
+}
+
+.rabet-admin-body .adm-shell.sidebar-collapsed .adm-rail {
+  display: none;
+}
+
+.adm-rail {
+  position: sticky;
+  top: 16px;
+  height: calc(100dvh - 32px);
+  margin: 16px 0 16px 14px;
+  padding: 12px 8px;
+  border-radius: 22px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 8px;
+  background: var(--glass-bg-strong);
+  backdrop-filter: var(--glass-blur);
+  -webkit-backdrop-filter: var(--glass-blur);
+  border: 1px solid var(--glass-border-strong);
+  box-shadow: var(--shadow-lg);
+  z-index: 1100;
+}
+
+.adm-rail-brand {
+  width: 44px;
+  height: 44px;
+  border-radius: 14px;
+  display: grid;
+  place-items: center;
+  text-decoration: none;
+  font-family: var(--font-serif);
+  font-weight: 700;
+  font-size: 0.95rem;
+  letter-spacing: 0.08em;
+  color: #090D16;
+  background: linear-gradient(135deg, var(--accent-gold), var(--accent-gold-bright));
+  margin-bottom: 4px;
+}
+
+.adm-rail-btn {
+  position: relative;
+  width: 58px;
+  padding: 8px 4px;
+  border-radius: 14px;
+  border: 1px solid transparent;
+  background: transparent;
+  color: var(--text-secondary);
+  text-decoration: none;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 3px;
+  cursor: pointer;
+  transition: background 0.2s ease, color 0.2s ease, border-color 0.2s ease, transform 0.15s ease;
+}
+
+.adm-rail-btn:hover,
+.adm-rail-btn.is-active {
+  color: var(--text-primary);
+  background: linear-gradient(180deg, rgba(56, 189, 248, 0.22), rgba(167, 139, 250, 0.18));
+  border-color: var(--glass-highlight);
+  transform: translateY(-1px);
+}
+
+.adm-rail-label {
+  font-size: 0.64rem;
+  font-weight: 700;
+  letter-spacing: 0.02em;
+  line-height: 1;
+}
+
+.adm-rail-badge {
+  position: absolute;
+  top: 3px;
+  right: 5px;
+  min-width: 17px;
+  height: 17px;
+  padding: 0 4px;
+  border-radius: 999px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  font-family: var(--font-mono);
+  font-size: 0.62rem;
+  font-weight: 800;
+  color: #090D16;
+  background: var(--accent-gold-bright);
+  border: 1px solid rgba(9, 13, 22, 0.35);
+}
+
+.adm-rail-footer {
+  margin-top: auto;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.rabet-admin-body .adm-shell > .adm-main.main-content {
+  grid-column: 2;
+  width: auto;
+  min-width: 0;
+  max-width: none;
+  margin: 0;
+  padding: 16px 22px 48px;
+}
+
+.rabet-admin-body .adm-shell.sidebar-collapsed > .adm-main.main-content {
+  grid-column: 1 / -1;
+}
+
+@media (max-width: 820px) {
+  .rabet-admin-body .adm-shell {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .adm-rail {
+    position: fixed;
+    left: 12px;
+    right: 12px;
+    bottom: calc(12px + env(safe-area-inset-bottom));
+    top: auto;
+    height: auto;
+    margin: 0;
+    padding: 6px 8px;
+    flex-direction: row;
+    justify-content: space-around;
+    border-radius: 999px;
+  }
+
+  .adm-rail-brand,
+  .adm-rail-footer {
+    display: none;
+  }
+
+  .adm-rail-btn {
+    width: auto;
+    min-width: 52px;
+    padding: 6px 8px;
+  }
+
+  .rabet-admin-body .adm-shell > .adm-main.main-content {
+    grid-column: 1 / -1;
+    padding: 12px 12px 92px;
+  }
+}
+
 /* Customer concierge */
 .concierge-card {
   margin-top: 18px;
